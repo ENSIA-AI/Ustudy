@@ -35,7 +35,7 @@ uStudy helps students organize their learning journey by offering:
 
 - **Frontend:** html,css,js,react
 - **Backend:** Express.js
-- **Database:** Mongo
+- **Database:** PostgreSQL
 - **Design:** Figma-Figmamaker
 - **Version Control:** GitHub
 
