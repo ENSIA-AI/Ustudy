@@ -2,12 +2,16 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import Layout from '../components/layout/Layout';
 import CommunityForm from '../components/forums/community/CommunityForm';
 import CommunityPost from '../components/forums/post/CommunityPost';
+import CommunityPostList from '../components/forums/post/CommunityPostList';
 import {communityPostLoader} from '../loaders/forums/demoCommunityPostLoader';
+import communityPostListLoader from "../loaders/forums/demoCommunityPostListLoader";
+import CommunityPage from '../pages/forums/CommunityPage';
+import communityPageLoader from "../loaders/forums/demoCommunityPageLoader";
 
 function ErrorPage(){
   return(
     <>
-    404 Error
+    <h1 style={{color: "yellow", fontSize: "48px"}}>Error</h1>
     </>
   )
 }
@@ -19,6 +23,11 @@ const router = createBrowserRouter([
       {
         path: "/forums/new",
         element: <CommunityForm/>
+      },
+      {
+        path: "/forums/:communityName",
+        element: <CommunityPage/>,
+        loader: communityPageLoader,
       },
       {
         path: "/forums/posts/:postId",

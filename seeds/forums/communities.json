@@ -4,34 +4,39 @@
     "name": "ReactFans",
     "description": "A community for React enthusiasts to share tips and projects.",
     "createdBy": "Alice",
-    "createdAt": "2025-10-20T12:00:00Z"
+    "createdAt": "2025-10-20T12:00:00Z",
+    "membersCount": 842
   },
   {
     "id": 2,
     "name": "JSMasters",
     "description": "Discuss advanced JavaScript concepts and best practices.",
     "createdBy": "Bob",
-    "createdAt": "2025-10-19T15:30:00Z"
+    "createdAt": "2025-10-19T15:30:00Z",
+    "membersCount": 1245
   },
   {
     "id": 3,
     "name": "FrontendHeroes",
     "description": "Showcase frontend projects and collaborate with other devs.",
     "createdBy": "Charlie",
-    "createdAt": "2025-10-18T09:45:00Z"
+    "createdAt": "2025-10-18T09:45:00Z",
+    "membersCount": 631
   },
   {
     "id": 4,
     "name": "PythonPals",
     "description": "All about Python programming, libraries, and frameworks.",
     "createdBy": "Dana",
-    "createdAt": "2025-10-17T20:15:00Z"
+    "createdAt": "2025-10-17T20:15:00Z",
+    "membersCount": 978
   },
   {
     "id": 5,
     "name": "DataScienceCrew",
     "description": "A community for data science projects, tutorials, and discussions.",
     "createdBy": "Eve",
-    "createdAt": "2025-10-16T14:50:00Z"
+    "createdAt": "2025-10-16T14:50:00Z",
+    "membersCount": 430
   }
 ]
