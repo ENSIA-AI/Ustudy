@@ -1,0 +1,202 @@
+[
+  {
+    "id": 1,
+    "communityName": "ReactFans",
+    "postedBy": "Alice",
+    "createdAt": "2025-10-21T10:00:00Z",
+    "title": "React 18 Features",
+    "textContent": "Let's discuss the new features in React 18 and how they improve performance."
+  },
+  {
+    "id": 2,
+    "communityName": "ReactFans",
+    "postedBy": "Bob",
+    "createdAt": "2025-10-21T11:15:00Z",
+    "title": "State Management Tips",
+    "textContent": "What are your favorite strategies for managing state in large React apps?"
+  },
+  {
+    "id": 3,
+    "communityName": "ReactFans",
+    "postedBy": "Charlie",
+    "createdAt": "2025-10-21T12:30:00Z",
+    "title": "React vs Vue",
+    "textContent": "How do you compare React with Vue for new projects?"
+  },
+  {
+    "id": 4,
+    "communityName": "ReactFans",
+    "postedBy": "Dana",
+    "createdAt": "2025-10-21T13:45:00Z",
+    "title": "Hooks Best Practices",
+    "textContent": "Share your best practices for using React Hooks efficiently."
+  },
+  {
+    "id": 5,
+    "communityName": "ReactFans",
+    "postedBy": "Eve",
+    "createdAt": "2025-10-21T15:00:00Z",
+    "title": "React Performance Optimization",
+    "textContent": "Tips for optimizing performance in React applications."
+  },
+  {
+    "id": 6,
+    "communityName": "JSMasters",
+    "postedBy": "Alice",
+    "createdAt": "2025-10-22T09:00:00Z",
+    "title": "Async/Await Patterns",
+    "textContent": "How do you handle asynchronous code elegantly in JavaScript?"
+  },
+  {
+    "id": 7,
+    "communityName": "JSMasters",
+    "postedBy": "Bob",
+    "createdAt": "2025-10-22T10:20:00Z",
+    "title": "ES2025 Features",
+    "textContent": "Discuss the most exciting new features in ES2025."
+  },
+  {
+    "id": 8,
+    "communityName": "JSMasters",
+    "postedBy": "Charlie",
+    "createdAt": "2025-10-22T11:35:00Z",
+    "title": "Event Loop Deep Dive",
+    "textContent": "Understanding the JavaScript event loop in depth."
+  },
+  {
+    "id": 9,
+    "communityName": "JSMasters",
+    "postedBy": "Dana",
+    "createdAt": "2025-10-22T12:50:00Z",
+    "title": "Memory Management",
+    "textContent": "Tips to manage memory and avoid leaks in JavaScript applications."
+  },
+  {
+    "id": 10,
+    "communityName": "JSMasters",
+    "postedBy": "Eve",
+    "createdAt": "2025-10-22T14:05:00Z",
+    "title": "Functional Programming",
+    "textContent": "How do you incorporate functional programming principles in JS?"
+  },
+  {
+    "id": 11,
+    "communityName": "FrontendHeroes",
+    "postedBy": "Alice",
+    "createdAt": "2025-10-23T09:10:00Z",
+    "title": "CSS Grid vs Flexbox",
+    "textContent": "When do you choose Grid over Flexbox for layout design?"
+  },
+  {
+    "id": 12,
+    "communityName": "FrontendHeroes",
+    "postedBy": "Bob",
+    "createdAt": "2025-10-23T10:25:00Z",
+    "title": "Responsive Design",
+    "textContent": "Best practices for building responsive frontends."
+  },
+  {
+    "id": 13,
+    "communityName": "FrontendHeroes",
+    "postedBy": "Charlie",
+    "createdAt": "2025-10-23T11:40:00Z",
+    "title": "Accessibility Tips",
+    "textContent": "How do you make your frontend projects accessible?"
+  },
+  {
+    "id": 14,
+    "communityName": "FrontendHeroes",
+    "postedBy": "Dana",
+    "createdAt": "2025-10-23T12:55:00Z",
+    "title": "Web Performance",
+    "textContent": "Techniques to speed up your website loading times."
+  },
+  {
+    "id": 15,
+    "communityName": "FrontendHeroes",
+    "postedBy": "Eve",
+    "createdAt": "2025-10-23T14:10:00Z",
+    "title": "Modern JS Frameworks",
+    "textContent": "Comparing modern frontend frameworks for new projects."
+  },
+  {
+    "id": 16,
+    "communityName": "PythonPals",
+    "postedBy": "Alice",
+    "createdAt": "2025-10-24T09:05:00Z",
+    "title": "Python 3.12 Features",
+    "textContent": "Let's explore new features in Python 3.12."
+  },
+  {
+    "id": 17,
+    "communityName": "PythonPals",
+    "postedBy": "Bob",
+    "createdAt": "2025-10-24T10:20:00Z",
+    "title": "Data Classes Tips",
+    "textContent": "Best practices for using data classes in Python projects."
+  },
+  {
+    "id": 18,
+    "communityName": "PythonPals",
+    "postedBy": "Charlie",
+    "createdAt": "2025-10-24T11:35:00Z",
+    "title": "Async in Python",
+    "textContent": "How to effectively use async/await in Python applications."
+  },
+  {
+    "id": 19,
+    "communityName": "PythonPals",
+    "postedBy": "Dana",
+    "createdAt": "2025-10-24T12:50:00Z",
+    "title": "Python Packaging",
+    "textContent": "Tips for creating and distributing Python packages."
+  },
+  {
+    "id": 20,
+    "communityName": "PythonPals",
+    "postedBy": "Eve",
+    "createdAt": "2025-10-24T14:05:00Z",
+    "title": "Python vs JS",
+    "textContent": "Discussion on when to choose Python over JavaScript and vice versa."
+  },
+  {
+    "id": 21,
+    "communityName": "DataScienceCrew",
+    "postedBy": "Alice",
+    "createdAt": "2025-10-25T09:00:00Z",
+    "title": "Data Visualization Tools",
+    "textContent": "Favorite tools for visualizing complex datasets."
+  },
+  {
+    "id": 22,
+    "communityName": "DataScienceCrew",
+    "postedBy": "Bob",
+    "createdAt": "2025-10-25T10:15:00Z",
+    "title": "Machine Learning Pipelines",
+    "textContent": "How to structure a clean ML pipeline for production."
+  },
+  {
+    "id": 23,
+    "communityName": "DataScienceCrew",
+    "postedBy": "Charlie",
+    "createdAt": "2025-10-25T11:30:00Z",
+    "title": "Data Cleaning Strategies",
+    "textContent": "Techniques for handling messy datasets effectively."
+  },
+  {
+    "id": 24,
+    "communityName": "DataScienceCrew",
+    "postedBy": "Dana",
+    "createdAt": "2025-10-25T12:45:00Z",
+    "title": "Feature Engineering",
+    "textContent": "Tips for creating meaningful features in ML projects."
+  },
+  {
+    "id": 25,
+    "communityName": "DataScienceCrew",
+    "postedBy": "Eve",
+    "createdAt": "2025-10-25T14:00:00Z",
+    "title": "Big Data Tools",
+    "textContent": "Which tools do you use for large-scale data processing?"
+  }
+]

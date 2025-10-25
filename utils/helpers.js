@@ -1,5 +1,4 @@
-export default function getPassedTime(timeStamp){
-    const now = new Date();
+export function getPassedTime(timeStamp, now){
     const creationTime = new Date(timeStamp);
     const diffMs = now - creationTime;  // result in milliseconds
     
