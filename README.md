@@ -48,7 +48,7 @@ uStudy helps students organize their learning journey by offering:
 | Name                   | Role                   | Contact                     |
 | ---------------------- | ---------------------- | --------------------------- |
 | Zalegh Mohammed Imrane | home page , Event page | https://github.com/user9160 |
-| Benyahia Lyes          | FOrums page            | https://github.com/user9160 |
+| Benyahia Lyes          | Forums page            | https://github.com/user9160 |
 | Saadouni Zakaryae      | groups / roadmap page  | https://github.com/user9160 |
 | Amalou Yanis           | courses page           | https://github.com/user9160 |
 
