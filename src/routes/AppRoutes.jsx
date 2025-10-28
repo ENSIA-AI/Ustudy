@@ -7,6 +7,7 @@ import {communityPostLoader} from '../loaders/forums/demoCommunityPostLoader';
 import communityPostListLoader from "../loaders/forums/demoCommunityPostListLoader";
 import CommunityPage from '../pages/forums/CommunityPage';
 import communityPageLoader from "../loaders/forums/demoCommunityPageLoader";
+import GroupsPage from '../pages/groups/GroupsPage';
 
 function ErrorPage(){
   return(
@@ -20,6 +21,10 @@ const router = createBrowserRouter([
     element: <Layout/>,
     errorElement: <ErrorPage/>,
     children: [
+      {
+        path: "/groups",
+        element: <GroupsPage/>,
+      },
       {
         path: "/forums/new",
         element: <CommunityForm/>

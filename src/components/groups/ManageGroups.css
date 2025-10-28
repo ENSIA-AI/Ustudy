@@ -1,0 +1,397 @@
+.manage-groups {
+  width: 80%;
+  background-color: rgba(15, 23, 42, 0.8);
+  border-radius: 40px;
+  padding: 10px 20px;
+  display: flex;
+  flex-direction: column;
+  border: calc(4px * 1/3) solid oklab(0.715 -0.116822 -0.0824726 / 0.3);
+  box-shadow:0 0 12px rgba(6, 182, 212, 0.4);
+  min-height: 400px;
+}
+
+.manage-groups-header {
+  color: rgb(163 , 230 ,53);
+  text-shadow: 0 0 8px rgb(163 , 230 ,53);
+  border-bottom: calc(4px * 1/3) solid oklab(0.715 -0.116822 -0.0824726 / 0.3);
+  display: block;
+  display: flex;
+  justify-content: space-between;
+  padding:6px 0 16px 0;
+}
+
+.create-group {
+  color: #121212;
+  background: linear-gradient(135deg, rgb(6, 182, 212), rgb(139, 92, 246));
+  box-shadow: 0 0 10px rgb(6, 182, 212);
+  font-weight: 700;
+  border: none;
+  padding: 8px 24px;
+  border-radius: 70px;
+}
+
+.manage-header {
+  font-weight: 900;
+  font-size: 30px;
+  padding-left: 30px;
+}
+
+.owned-groups-list {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.owned-group-card {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  border: calc(4px * 1/3) solid oklab(0.715 -0.116822 -0.0824726 / 0.3);
+  border-radius: 20px;
+  background-color: rgba(26, 39, 70, 0.8);
+  width: 100%;
+  margin-top: 30px;
+  height: 200px;
+  box-shadow:0 0 12px rgba(6, 182, 212, 0.4);
+
+}
+
+.owned-group-card-left {
+  object-fit: fill;
+  position: relative;
+}
+
+.owned-group-card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  border-top-left-radius: 18px;
+  border-bottom-left-radius: 18px;
+  display: block;
+  background-image: linear-gradient(to top, oklab(0.208 -0.00310889 -0.0418848 / 0.8) 0%, rgba(0, 0, 0, 0) 100%);
+  border-bottom: rgba(6, 182, 212, 0.2) solid calc(2 * 1/3);
+  opacity: 0.4;
+}
+
+.group-members {
+  display: flex;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  align-items: center;
+  background-color: oklab(0.208 -0.00310889 -0.0418848 / 0.8);
+  border: solid oklab(0.789 -0.131264 -0.0805336 / 0.5) calc(4px * 1/3);
+  color: oklab(0.789 -0.131264 -0.0805336);
+  border-radius: 14px;
+  padding: 2px 8px;
+  font-weight: 600;
+  font-size: 12px;
+  z-index: 10;
+  transition: all 0.25s ease;
+}
+
+.group-members:hover {
+  cursor: pointer;
+  color: #121212;
+  background: linear-gradient(135deg, rgb(6, 182, 212), rgb(139, 92, 246));
+  box-shadow: 0 0 10px rgb(6, 182, 212);
+  font-weight: 700;
+  border: none;
+  transform: translateY(-2px);
+  /* 👈 slight hover lift */
+}
+
+.members-icon {
+  width: 16px;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+  padding-right: 10px;
+}
+
+.owned-group-card-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+}
+
+
+.owned-group-card-information {
+  color: oklch(0.869 0.022 252.894);
+  padding: 20px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+}
+
+.owned-group-card-title {
+  color: white;
+  text-shadow: 0 0 8px oklch(0.869 0.022 252.894);
+  margin-bottom: 4px;
+  font-weight: 800;
+  font-size: 36px;
+}
+
+.owned-group-card-description {
+  font-size: 10px;
+  margin-bottom: 10px;
+}
+
+.owned-group-card-tag {
+  color: oklch(0.869 0.022 252.894);
+  background-color: oklab(0.208 -0.00310889 -0.0418848 / 0.8);
+  border: solid oklch(0.869 0.022 252.894 / 0.8) calc(4px * 1/3);
+  border-radius: 14px;
+  padding: 2px 8px;
+  margin-right: 8px;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.details-pin {
+  width: 16px;
+  padding-right: 10px;
+}
+
+.owned-group-card-details {
+  flex-direction: column;
+  display: flex;
+  justify-content: space-between;
+  height: 100%;
+}
+
+.owned-group-card-details-row {
+  display: flex;
+  justify-content: space-around;
+}
+
+.owned-group-card-tags {
+  margin-bottom: 16px;
+}
+
+.discord-link {
+  display: flex;
+  justify-content: space-around;
+}
+
+.discord-link a {
+  text-decoration: none;
+  color: white;
+  background: linear-gradient(135deg, #5865f2, #8b5cf6);
+  padding: 8px 16px;
+  border-radius: 6px;
+  display: inline-block;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+
+.discord-link a:hover {
+  background: linear-gradient(135deg, #4752c4, #7c3aed);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(88, 101, 242, 0.3);
+}
+
+.owned-group-card-actions {
+  display: flex;
+  justify-content: space-around;
+}
+
+.edit-group, .delete-group, .deploy-group, .manage-requests {
+  color: #121212;
+  background: rgb(139, 92, 246);
+  box-shadow: 0 0 10px rgb(6, 182, 212);
+  font-weight: 700;
+  border: none;
+  padding: 8px 24px;
+  border-radius: 70px;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+  backdrop-filter: blur(2px);
+}
+
+.modal-content {
+  scrollbar-width: none;
+  background-color: rgba(15, 23, 42, 0.9);
+  padding: 0 20px;
+  border-radius: 10px;
+  width: 500px;
+  max-width: 90%;
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.3);
+  animation: modalFadeIn 0.25s ease-in-out;
+  overflow-y: auto;
+  max-height: 90vh;
+  border: solid oklab(0.789 -0.131264 -0.0805336 / 0.5) calc(4px * 1/3);
+  color: white;
+
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modal-content form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.modal-content label {
+  display: flex;
+  flex-direction: column;
+  font-weight: 500;
+}
+
+/* Tags and Days Selector Styles */
+.tags-container, .days-container {
+  margin: 15px 0;
+}
+
+.tags-container h4, .days-container h4 {
+  margin-bottom: 10px;
+  font-size: 16px;
+}
+
+.tags-buttons, .days-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag-btn, .day-btn {
+  padding: 8px 16px;
+  border: 2px solid #ddd;
+  background: white;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.tag-btn:hover, .day-btn:hover {
+  border-color: #007bff;
+  background: #f0f8ff;
+}
+
+.tag-btn.selected, .day-btn.selected {
+  background: #007bff;
+  color: white;
+  border-color: #007bff;
+}
+
+.tag-btn.selected:hover, .day-btn.selected:hover {
+  background: #0056b3;
+  border-color: #0056b3;
+}
+
+.days-container {
+  margin: 15px 0;
+}
+
+.days-container h4 {
+  margin-bottom: 10px;
+  font-size: 16px;
+}
+
+.days-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.day-btn {
+  padding: 8px 16px;
+  border: 2px solid #ddd;
+  background: white;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  min-width: 50px;
+  text-align: center;
+}
+
+.day-btn:hover {
+  border-color: #007bff;
+  background: #f0f8ff;
+}
+
+.day-btn.selected {
+  background: #007bff;
+  color: white;
+  border-color: #007bff;
+}
+
+.day-btn.selected:hover {
+  background: #0056b3;
+  border-color: #0056b3;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: space-between;
+  margin: 1rem 0;
+}
+
+.form-actions button {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.form-actions button:first-child {
+  background-color: #ccc;
+}
+
+.form-actions button:first-child:hover {
+  background-color: #bbb;
+}
+
+.form-actions button:last-child {
+  background-color: #4da3ff;
+  color: white;
+}
+
+.form-actions button:last-child:hover {
+  background-color: #3b91e0;
+}
+
+/* Optional scroll bar styling for long forms */
+.modal-content::-webkit-scrollbar {
+  width: 6px;
+}
+.modal-content::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 10px;
+}
+
+.group-input {
+  background-color: rgba(26, 39, 70, 0.8);
+  border: calc(4px * 1/3) solid oklab(0.715 -0.116822 -0.0824726 / 0.3);
+  border-radius: 4px;
+  padding: 6px 10px;
+  color: white;
+}
+
+

@@ -1,0 +1,27 @@
+.hero {
+  margin: 0;
+  color:rgb(255, 255, 255);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.hero__header {
+  font-size: 48px;
+  font-weight: 700;
+  margin: 0 0 24px 0;
+}
+
+.hero_header_green {
+  margin:0;
+  color: rgb(163 , 230 ,53);
+  text-shadow: 0 0 8px rgb(163 , 230 ,53);
+}
+
+.hero_paragraph {
+  color: oklch(0.869 0.022 252.894);
+  margin: 0 88px;
+  font-size: 20px;
+}
