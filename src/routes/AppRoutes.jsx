@@ -1,14 +1,15 @@
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import Layout from '../components/layout/Layout';
-import CommunityForm from '../components/forums/community/CommunityForm';
-import CommunityPost from '../components/forums/post/CommunityPost';
-import CommunityPostList from '../components/forums/post/CommunityPostList';
-import {communityPostLoader} from '../loaders/forums/demoCommunityPostLoader';
-import communityPostListLoader from "../loaders/forums/demoCommunityPostListLoader";
+import singlePostLoader from '../loaders/forums/singlePostLoader'
 import CommunityPage from '../pages/forums/CommunityPage';
 import communityPageLoader from "../loaders/forums/demoCommunityPageLoader";
 import GroupsPage from '../pages/groups/GroupsPage';
 import Events from '../components/event/Events'
+import TrendingPage from '../pages/forums/TrendingPage';
+
+
+import SinglePostPage from '../pages/forums/SinglePostPage';
+
 function ErrorPage(){
   return(
     <>
@@ -21,7 +22,7 @@ const router = createBrowserRouter([
     element: <Layout/>,
     errorElement: <ErrorPage/>,
     children: [
-      {
+ {
         path: "/groups",
         element: <GroupsPage/>,
       },
@@ -30,8 +31,10 @@ const router = createBrowserRouter([
         element: <Events/>,
       },
       {
-        path: "/forums/new",
-        element: <CommunityForm/>
+      },     
+      {
+        path:'/forums',
+        element: <TrendingPage/>
       },
       {
         path: "/forums/:communityName",
@@ -40,9 +43,10 @@ const router = createBrowserRouter([
       },
       {
         path: "/forums/posts/:postId",
-        element: <CommunityPost/>,
-        loader: communityPostLoader,
+        element: <SinglePostPage/>,
+        loader: singlePostLoader,
       },
+  
       {
         path: "*",
         element: <ErrorPage/>

@@ -1,0 +1,25 @@
+.trending-page-container{
+    display: flex;
+    flex-direction: column;
+    max-width: 1400px;
+}
+.trending-page-container .trending-page-header{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.trending-page-container .trending-page-main{
+    display: flex;
+}
+.trending-page-container .trending-posts-container{
+    flex: 2;
+    display: flex;
+    flex-direction: column;
+}
+
+.trending-page-container .trending-communities-list{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}

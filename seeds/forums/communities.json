@@ -5,7 +5,22 @@
     "description": "A community for React enthusiasts to share tips and projects.",
     "createdBy": "Alice",
     "createdAt": "2025-10-20T12:00:00Z",
-    "membersCount": 842
+    "membersCount": 842,
+    "communityRules": [
+      "Be respectful and constructive",
+      "Share React tips and tricks",
+      "Post project demos only",
+      "No spam or irrelevant content",
+      "Help beginners with React questions"
+    ],
+    "communityInterests": [
+      "React",
+      "JavaScript",
+      "UI/UX Design",
+      "Frontend Development",
+      "Web Animations",
+      "TypeScript"
+    ]
   },
   {
     "id": 2,
@@ -13,7 +28,22 @@
     "description": "Discuss advanced JavaScript concepts and best practices.",
     "createdBy": "Bob",
     "createdAt": "2025-10-19T15:30:00Z",
-    "membersCount": 1245
+    "membersCount": 1245,
+    "communityRules": [
+      "Discuss advanced JS topics only",
+      "No beginner-level questions",
+      "Share code snippets with explanations",
+      "Respect others' coding styles",
+      "Avoid self-promotion or ads"
+    ],
+    "communityInterests": [
+      "JavaScript",
+      "TypeScript",
+      "Node.js",
+      "Frontend Development",
+      "Backend Development",
+      "Web Performance"
+    ]
   },
   {
     "id": 3,
@@ -21,7 +51,24 @@
     "description": "Showcase frontend projects and collaborate with other devs.",
     "createdBy": "Charlie",
     "createdAt": "2025-10-18T09:45:00Z",
-    "membersCount": 631
+    "membersCount": 631,
+    "communityRules": [
+      "Post only frontend-related projects",
+      "Provide constructive feedback",
+      "No plagiarism of others' work",
+      "Help with UI/UX questions",
+      "Keep discussions professional"
+    ],
+    "communityInterests": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "UI/UX Design",
+      "Web Animations",
+      "React",
+      "Vue.js",
+      "Angular"
+    ]
   },
   {
     "id": 4,
@@ -29,7 +76,23 @@
     "description": "All about Python programming, libraries, and frameworks.",
     "createdBy": "Dana",
     "createdAt": "2025-10-17T20:15:00Z",
-    "membersCount": 978
+    "membersCount": 978,
+    "communityRules": [
+      "Share Python code and libraries",
+      "Ask clear and specific questions",
+      "No off-topic discussions",
+      "Help others debug Python problems",
+      "Respect all experience levels"
+    ],
+    "communityInterests": [
+      "Python",
+      "Data Science",
+      "Machine Learning",
+      "Django",
+      "Flask",
+      "Backend Development",
+      "Automation"
+    ]
   },
   {
     "id": 5,
@@ -37,6 +100,23 @@
     "description": "A community for data science projects, tutorials, and discussions.",
     "createdBy": "Eve",
     "createdAt": "2025-10-16T14:50:00Z",
-    "membersCount": 430
+    "membersCount": 430,
+    "communityRules": [
+      "Share data science projects and tutorials",
+      "Cite all data sources",
+      "Ask for help politely",
+      "Avoid spam or irrelevant links",
+      "Encourage collaboration and learning"
+    ],
+    "communityInterests": [
+      "Python",
+      "R",
+      "Machine Learning",
+      "Data Visualization",
+      "Statistics",
+      "TensorFlow",
+      "PyTorch",
+      "Deep Learning"
+    ]
   }
 ]

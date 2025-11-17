@@ -1,22 +1,42 @@
-html{
+*{
     font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
 }
 .community-page-container{
     padding-top: 50px;
-    display: flex;
-    flex-direction: row;
-    width: 80%;
-}   
-.community-page-main{
-    flex: 2;
+    margin: 0 auto;
     display: flex;
     flex-direction: column;
-    row-gap: 50px
+    row-gap: 40px;
+    width: 100%;
+    max-width: 1400px;
+}   
+
+.community-page-body{
+
+    display: flex;  
+    flex-direction: row;
+    width: 100%;
+    column-gap: 40px;
+    
+}
+.community-page-main{
+    display: flex;
+    flex-direction: column;
+    row-gap: 30px;
+    width: 70%;
+    
+}
+.community-page-main .posts-page-buttons{
+    display: flex;
+    justify-content: space-between;
+
 }
 .community-page-side{
-    flex: 1;
+    width: 30%;
+    flex-shrink: 1;
+    flex-grow: 1;
 }
-.community-page-main .community-page-header{
+.community-page-header{
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -26,6 +46,9 @@ html{
 .about-community{
     display: flex;
     column-gap: 1.5rem;
+    width: 70%;
+    max-width: 800px;
+ 
 }
 .community-image-container{
     width: 80px;
@@ -60,6 +83,14 @@ html{
     flex-direction: row;
     column-gap: 20px;
 }
+
+.community-members-number, .community-creation-date{
+    display: flex;
+    align-items: center;
+    column-gap: 5px;
+}
+
+
 .community-info{
         color: rgb(185, 185, 185);
         font-weight: 300;
@@ -67,26 +98,95 @@ html{
 
 
 
+.post-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 10px;
+}
+
+
+.post-filters input[type="radio"] {
+  display: none;
+}
+
+
+
+.filter-button{
+      background-color: transparent;
+  cursor: pointer;
+  transition: all 0.25s ease;
+    padding: 0.5rem 1rem;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    column-gap: 6px;
+     font-size: 0.95rem;
+  color: rgb(190, 190, 190);
+}
+.post-filters .filter-button:hover {
+  color: #ffffff;
+    background-color:  #7F22FE;
+}
+.filter-button.checked{
+background-color: #7F22FE;
+  color: #000 !important;
+}
+
+
 .community-page-side{
+
     display: flex;
     flex-direction: column;
+    align-items: start;
+    row-gap: 120px;
 }
-.community-page-side .community-buttons{
+.community-buttons{
     display: flex;
     column-gap: 15px;
     justify-content: end;
 }
-.community-page-side .community-buttons button{
+.community-buttons{
     padding: 0.5rem 1rem;
     border-radius: 0.7rem;
     color:#0F172A;
     border: none;
     font-weight: 500;
 }
-.community-page-side .community-buttons  .create-post-button{
-background:  #7F22FE;
-background: linear-gradient(270deg,rgba(127, 34, 254, 1) 0%, rgba(0, 146, 184, 1) 100%);
+.create-post-button{
+    background:  #7F22FE;
+    background: linear-gradient(270deg,rgba(127, 34, 254, 1) 0%, rgba(0, 146, 184, 1) 100%);
+    display: flex;
+    align-items: center;
 }
-.community-page-side .community-buttons  .join-community-button{
+.join-community-button{
     background-color: rgba(0, 146, 184, 1);
+}
+
+
+.community-rules-container{
+    width: 100%;
+    background-color: #151F33;
+    border: solid 1px #314158;
+    display: flex;
+    flex-direction: column;
+    border-radius: 15px;
+}
+.community-rules-title{
+    padding-left: 0.8rem;
+    padding: 1rem 2rem;
+    font-weight: 500;
+    color: white;
+    font-size: 1.2rem;
+    border-bottom: solid 1px #314158;
+}
+.community-rules{
+    padding-left: 0.8rem;
+    padding: 1rem 2rem;
+    display: flex;
+    flex-direction: column;
+    color: rgb(185, 185, 185);
+    font-weight: 300;
+    font-size: 0.9rem;
+    line-height: 1.8rem;
 }

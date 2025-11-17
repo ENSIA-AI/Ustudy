@@ -10,7 +10,7 @@
  
 }
 
-.container {
+.navbar .container {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -18,16 +18,17 @@
   background-color: rgb(9, 9, 42);
   border-bottom: 0.5px solid #9394ad;
   box-shadow: 0 4px 20px rgba(0, 255, 255, 0.1);
-  position: sticky;
+  position: fixed;
+  width: 100%;
   top: 0;
-  z-index: 1000;
+  z-index: 10;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   margin: 0;
   
 }
 
 /* Logo Styling */
-.logo {
+.navbar .logo {
   margin-left: 30px;
   display: flex;
   align-items: center;
@@ -38,7 +39,7 @@
   width : fit-content;
 }
 
-.logopic {
+.navbar .logopic {
   height: 28px;
   width: 28px;
   display: flex;
@@ -46,7 +47,7 @@
   justify-content: center;
 }
 
-.logopic svg {
+ .logopic svg {
   width: 100%;
   height: 100%;
   stroke: rgb(10, 224, 224);
@@ -77,7 +78,7 @@
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }*/
-.navigationitems{
+.navbar .navigationitems{
   
   display: flex;
   justify-content: row;
@@ -85,10 +86,11 @@
   align-items: center;
   width:fit-content
 }
-.logo{
+.navbar .logo{
   transition: filter 0.3 ease ;
 }
-.logo:hover{
+
+.navbar .logo:hover{
 filter:brightness(0.8);
 }
 
@@ -171,7 +173,7 @@ filter:brightness(0.8);
 }*/
 
 /* Profile Picture Styling */
-.profile {
+.navbar .profile {
   display: flex;
   align-items: center;
   cursor: pointer;
@@ -184,7 +186,7 @@ filter:brightness(0.8);
 
 
 
-.profile-pic {
+.navbar .profile-pic {
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -194,7 +196,7 @@ filter:brightness(0.8);
 
 }
 
-.profile:hover .profile-pic {
+.navbar .profile:hover .profile-pic {
   border-color: #00ffff;
 }
 #leftside{
@@ -210,47 +212,47 @@ filter:brightness(0.8);
 
 /* Responsive Design */
 @media (max-width: 1024px) {
-  .container {
+  .navbar .container {
     padding: 1rem;
   }
   
  
   
-  .Forums, .Roadmap, .Groups, .Events, .courses {
+  .navbar .Forums, .navbar .Roadmap, .navbar .Groups, .navbar .Events, .navbar .courses {
     padding: 0.5rem 0.75rem;
     font-size: 0.9rem;
   }
 }
 
 @media (max-width: 768px) {
-  .container {
+  .navbar .container {
     flex-wrap: wrap;
     gap: 1rem;
     padding: 0.75rem 1rem;
   }
   
-  .nav-items {
+  .navbar .nav-items {
     order: 3;
     width: 100%;
     justify-content: center;
     margin-top: 0.2rem;
   }
   
-  .Forums, .Roadmap, .Groups, .Events, .courses {
+  .navbar .Forums, .navbar .Roadmap, .navbar .Groups, .navbar .Events, .navbar .courses {
     padding: 0.4rem 0.6rem;
     font-size: 0.85rem;
   }
   
-  .icons-container {
+  .navbar .icons-container {
     gap: 0.5rem;
   }
   
-  .notification, .lightmode {
+  .navbar .notification, .navbar .lightmode {
     width: 35px;
     height: 35px;
   }
   
-  .profile-pic {
+  .navbar .profile-pic {
     width: 35px;
     height: 35px;
   }

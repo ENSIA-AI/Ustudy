@@ -1,29 +1,32 @@
+.post, button{
+    cursor: pointer;
+}
 
 .post{
     margin: 0;
     padding: 1.5rem;
     display: flex;
     background-color: #151F33;
-    color: white;
     border: solid 1px #314158;
-    width: 90%;
 
+    width: 100%;
     border-radius: 20px;
     column-gap: 20px;
-    transition: border-color 0.3s ease-in-out;
+    transition: border-color 0.3s ease;
+    box-sizing: border-box;
 }
 .post:hover{
-    border-color: #00d3f3;
+    border-color: rgba(0, 211, 243, 0.6);
 }
 
 
-.post-vote{
+.post .post-vote{
     padding-top: 5px;
     display: flex;
     flex-direction: column;
     justify-content: start;
     align-items: center;
-    row-gap: 20px;
+    gap: 20px;
 }
 
 .post button{
@@ -35,22 +38,22 @@
     background-color :#3b455a;
 }
 
-.upvote-count{
+.post .upvote-count{
     color: #00d3f3;
     font-weight: 700;
     font-size: 1.2rem;
 }
-.post-main{
+.post .post-body{
     flex: 1;
     display: flex;
     flex-direction: column;
-    row-gap: 1rem;
+    gap: 1.2rem;
 }
-.post-main .post-header{
+.post .post-body .post-header{
     display: flex;
     justify-content: space-between;
 }
-.post-main .creator{
+.post .post-body .creator{
     display: flex;
     color: rgb(185, 185, 185);
     font-weight: 300;
@@ -58,37 +61,58 @@
     column-gap: 1rem;
     align-items: center;
 }
-.pfp-container{
+.post .pfp-container{
     width: 30px;
     height: 30px;
     overflow: hidden;
-    border-radius: 25px;
+    border-radius: 50%;
+    flex-shrink: 0;
 }
-.pfp-container img {
+.post .pfp-container img {
     width: 100%;
     height: 100%;
     object-fit: cover;      
     object-position: center; 
 }
-.post-main .post-body{
+.post .post-body .post-body{
     display: flex;
     flex-direction: column;
     row-gap: 0.8rem;
 }
-.post-main .post-title{
+.post .post-body .post-title{
     font-weight: 400;
     font-size: 1.2rem;
+     color: white;
+    transition: color 0.3s ease;
+}
+.post .post-body .post-title:hover{
+    color:#00d3f3;
 }
 
-.post-main .post-text{
+.post .post-body .post-text{
     line-height: 1.5rem;
     color: rgb(185, 185, 185);
     font-weight: 300;
     font-size: 1rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3; 
+    line-clamp: 3; 
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.post-footer .comments{
+.post .post-footer{
+    display: flex;
+    flex-direction: row;
+
+    justify-content: flex-start;
+    gap: 20px;
+
+}
+.post .post-footer .comments{
     display: flex;
     column-gap: 5px;
+    align-items: center;
     color: rgb(185, 185, 185);
 }
