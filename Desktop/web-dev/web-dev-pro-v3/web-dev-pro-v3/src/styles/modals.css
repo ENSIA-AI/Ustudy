@@ -1,0 +1,357 @@
+/* Confirmation Modal Styles */
+.confirmation-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(10, 22, 40, 0.85);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 1rem;
+  box-sizing: border-box;
+  animation: fadeIn 0.2s ease;
+}
+
+.confirmation-modal {
+  background: linear-gradient(135deg, rgba(10, 22, 40, 0.98) 0%, rgba(17, 34, 64, 0.98) 100%);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(30, 58, 95, 0.65);
+  border-radius: 20px;
+  box-shadow: 
+    0 30px 80px rgba(2, 6, 23, 0.65),
+    0 0 30px rgba(6, 182, 212, 0.2);
+  max-width: 500px;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  animation: scaleIn 0.2s ease;
+}
+
+.confirmation-modal__header {
+  padding: 2rem 2rem 1rem;
+  border-bottom: 1px solid rgba(30, 58, 95, 0.65);
+}
+
+.confirmation-modal__title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0;
+  color: #f8fafc;
+  text-align: center;
+}
+
+.confirmation-modal__body {
+  padding: 1.5rem 2rem;
+}
+
+.confirmation-modal__message {
+  color: #94a3b8;
+  font-size: 1rem;
+  line-height: 1.6;
+  margin: 0;
+  text-align: center;
+}
+
+.confirmation-modal__footer {
+  display: flex;
+  gap: 1rem;
+  padding: 1.5rem 2rem 2rem;
+  justify-content: center;
+}
+
+.confirmation-modal__button {
+  padding: 0.75rem 2rem;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 120px;
+}
+
+.confirmation-modal__button--cancel {
+  background: rgba(17, 34, 64, 0.85);
+  color: #f8fafc;
+  border: 1px solid rgba(30, 58, 95, 0.65);
+}
+
+.confirmation-modal__button--cancel:hover {
+  background: rgba(30, 58, 95, 0.65);
+  border-color: rgba(77, 212, 232, 0.4);
+}
+
+.confirmation-modal__button--confirm {
+  background: #06b6d4;
+  color: #031b2f;
+  box-shadow: 0 8px 24px rgba(6, 182, 212, 0.35);
+}
+
+.confirmation-modal__button--confirm:hover {
+  transform: translateY(-2px);
+  background: #0891b2;
+  box-shadow: 0 10px 28px rgba(6, 182, 212, 0.45);
+}
+
+.confirmation-modal__button--danger {
+  background: #ef4444;
+  color: #f8fafc;
+  box-shadow: 0 6px 22px rgba(239, 68, 68, 0.25);
+}
+
+.confirmation-modal__button--danger:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(239, 68, 68, 0.35);
+}
+
+/* Course View Modal Styles */
+.course-view-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(10, 22, 40, 0.85);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 1rem;
+  box-sizing: border-box;
+  overflow-y: auto;
+  animation: fadeIn 0.2s ease;
+}
+
+.course-view-modal {
+  background: linear-gradient(135deg, rgba(10, 22, 40, 0.98) 0%, rgba(17, 34, 64, 0.98) 100%);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(30, 58, 95, 0.65);
+  border-radius: 20px;
+  box-shadow: 
+    0 30px 80px rgba(2, 6, 23, 0.65),
+    0 0 30px rgba(6, 182, 212, 0.2);
+  max-width: 600px;
+  width: 100%;
+  margin: 2rem auto;
+  position: relative;
+  overflow: hidden;
+  animation: scaleIn 0.2s ease;
+}
+
+.course-view-modal__close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(17, 34, 64, 0.85);
+  backdrop-filter: blur(10px);
+  color: #f8fafc;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  z-index: 10;
+}
+
+.course-view-modal__close:hover {
+  background: rgba(6, 182, 212, 0.35);
+  transform: rotate(90deg);
+  box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+}
+
+.course-view-modal__thumbnail {
+  width: 100%;
+  height: 200px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #112240 0%, #0f1f3a 100%);
+}
+
+.course-view-modal__thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.course-view-modal__content {
+  padding: 1.5rem;
+}
+
+.course-view-modal__title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 0 1rem 0;
+  color: #f8fafc;
+}
+
+.course-view-modal__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+}
+
+.course-view-badge {
+  padding: 0.4rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.course-view-badge--difficulty {
+  background: rgba(6, 182, 212, 0.2);
+  border: 1px solid rgba(6, 182, 212, 0.35);
+  color: #4dd4e8;
+}
+
+.course-view-badge--category {
+  background: rgba(139, 92, 246, 0.2);
+  border: 1px solid rgba(139, 92, 246, 0.4);
+  color: #8b5cf6;
+}
+
+.course-view-badge--price {
+  background: linear-gradient(135deg, #a3e635 0%, #84cc16 100%);
+  color: #0f1f3a;
+  box-shadow: 0 4px 16px rgba(163, 230, 53, 0.25);
+}
+
+.course-view-modal__description {
+  margin-bottom: 2rem;
+}
+
+.course-view-modal__description h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #f8fafc;
+  margin: 0 0 0.75rem 0;
+}
+
+.course-view-modal__description p {
+  color: #94a3b8;
+  font-size: 1rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.course-view-modal__details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: rgba(17, 34, 64, 0.8);
+  border-radius: 12px;
+  border: 1px solid rgba(30, 58, 95, 0.65);
+}
+
+.course-view-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.course-view-detail__label {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.course-view-detail__value {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.course-view-modal__actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.course-view-modal__button {
+  padding: 0.75rem 2rem;
+  border: none;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 120px;
+}
+
+.course-view-modal__button--more {
+  background: #06b6d4;
+  color: #031b2f;
+  box-shadow: 0 8px 24px rgba(6, 182, 212, 0.35);
+}
+
+.course-view-modal__button--more:hover {
+  transform: translateY(-2px);
+  background: #0891b2;
+  box-shadow: 0 10px 28px rgba(6, 182, 212, 0.45);
+}
+
+.course-view-modal__button--close {
+  background: rgba(17, 34, 64, 0.85);
+  color: #f8fafc;
+  border: 1px solid rgba(30, 58, 95, 0.65);
+}
+
+.course-view-modal__button--close:hover {
+  background: rgba(30, 58, 95, 0.65);
+  border-color: rgba(77, 212, 232, 0.4);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .confirmation-modal {
+    max-width: 90%;
+  }
+
+  .course-view-modal {
+    max-width: 95%;
+    margin: 1rem auto;
+  }
+
+  .course-view-modal__content {
+    padding: 1.5rem;
+  }
+
+  .course-view-modal__title {
+    font-size: 1.5rem;
+  }
+
+  .course-view-modal__details {
+    grid-template-columns: 1fr;
+  }
+
+  .confirmation-modal__footer,
+  .course-view-modal__actions {
+    flex-direction: column;
+  }
+
+  .confirmation-modal__button,
+  .course-view-modal__button {
+    width: 100%;
+  }
+}
+

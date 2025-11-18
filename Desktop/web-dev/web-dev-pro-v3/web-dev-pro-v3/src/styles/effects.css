@@ -1,0 +1,123 @@
+/* Glassmorphism */
+.glass {
+  background: rgba(17, 34, 64, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.light .glass {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.glass-card {
+  background: var(--card);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+}
+
+.light .glass-card {
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: var(--shadow);
+}
+
+/* Accent Text Effects */
+.neon-cyan {
+  color: var(--accent-cyan);
+  text-shadow: 0 0 18px rgba(77, 212, 232, 0.35);
+}
+
+.neon-violet {
+  color: var(--accent-purple);
+  text-shadow: 0 0 18px rgba(139, 92, 246, 0.35);
+}
+
+.neon-lime {
+  color: var(--accent-green);
+  text-shadow: 0 0 18px rgba(163, 230, 53, 0.35);
+}
+
+.neon-pink {
+  color: var(--neon-pink);
+  text-shadow: 0 0 18px rgba(244, 63, 94, 0.35);
+}
+
+/* Glow Box Effects */
+.glow-cyan {
+  box-shadow: 0 10px 35px rgba(6, 182, 212, 0.35);
+}
+
+.glow-violet {
+  box-shadow: 0 10px 35px rgba(139, 92, 246, 0.35);
+}
+
+.glow-lime {
+  box-shadow: 0 10px 35px rgba(163, 230, 53, 0.35);
+}
+
+.glow-pink {
+  box-shadow: 0 10px 35px rgba(244, 63, 94, 0.35);
+}
+
+/* Gradient Effects */
+.gradient-cyber {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-border {
+  position: relative;
+  border-radius: var(--radius-lg);
+}
+
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  padding: 2px;
+  background: var(--gradient-primary);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Hover Glow Effects */
+.hover-glow-cyan:hover {
+  box-shadow: 0 15px 40px rgba(6, 182, 212, 0.4);
+  transition: box-shadow 0.3s ease;
+}
+
+.hover-glow-violet:hover {
+  box-shadow: 0 15px 40px rgba(139, 92, 246, 0.4);
+  transition: box-shadow 0.3s ease;
+}
+
+/* Animated Gradient Background */
+.animated-gradient {
+  background: linear-gradient(-45deg, var(--accent-cyan), var(--accent-purple), var(--accent-green), var(--neon-pink));
+  background-size: 400% 400%;
+  animation: gradientShift 15s ease infinite;
+}
+
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+

@@ -1,0 +1,21 @@
+@import './styles/variables.css';
+@import './styles/base.css';
+@import './styles/animations.css';
+@import './styles/effects.css';
+@import './styles/modals.css';
+@import './styles/toast.css';
+@import './styles/validation.css';
+
+/* Ensure dark mode is default */
+html {
+  color-scheme: dark;
+}
+
+html.dark,
+html:not(.light) {
+  color-scheme: dark;
+}
+
+html.light {
+  color-scheme: light;
+}

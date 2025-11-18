@@ -1,0 +1,60 @@
+/* Form Validation Styles */
+
+/* Input validation states */
+.course-form__input--error,
+.course-form__textarea--error,
+.course-form__select--error,
+.auth-input--error,
+.search-bar__input--error {
+  border-color: #ef4444 !important;
+  background: rgba(239, 68, 68, 0.12) !important;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.25) !important;
+}
+
+.course-form__input--valid,
+.course-form__textarea--valid,
+.course-form__select--valid,
+.auth-input--valid,
+.search-bar__input--valid {
+  border-color: #a3e635 !important;
+  background: rgba(163, 230, 53, 0.1) !important;
+  box-shadow: 0 0 10px rgba(163, 230, 53, 0.25) !important;
+}
+
+/* Error messages */
+.course-form__error,
+.form-error,
+.search-bar__error {
+  display: block;
+  color: #ef4444;
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+  padding-left: 0.25rem;
+  animation: fadeIn 0.2s ease;
+}
+
+/* Form group spacing */
+.course-form__group {
+  position: relative;
+}
+
+/* Disabled submit button */
+.course-form__button--submit:disabled,
+.auth-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+

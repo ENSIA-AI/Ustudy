@@ -1,0 +1,260 @@
+*{
+  font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color" ;
+}
+.navbar {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  height: fit-content;
+  border-bottom:solid 0.9px #00ffff;
+ 
+}
+
+.navbar .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 2rem;
+  background-color: rgb(9, 9, 42);
+  border-bottom: 0.5px solid #9394ad;
+  box-shadow: 0 4px 20px rgba(0, 255, 255, 0.1);
+  position: fixed;
+  width: 100%;
+  top: 0;
+  z-index: 10;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  margin: 0;
+  
+}
+
+/* Logo Styling */
+.navbar .logo {
+  margin-left: 30px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+  color: rgb(10, 224, 224);
+  gap: 8px;
+  width : fit-content;
+}
+
+.navbar .logopic {
+  height: 28px;
+  width: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+ .logopic svg {
+  width: 100%;
+  height: 100%;
+  stroke: rgb(10, 224, 224);
+}
+
+.logotext {
+  font-size: 1.5rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, cyan, mediumslateblue);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin: 0;
+}
+
+/*.logo:hover {
+  transform: scale(1.05);
+}*/
+/*
+.logo:hover .logopic svg {
+  stroke: #188787;
+  
+} *//*
+.logo:hover .logotext  {
+  
+  background: linear-gradient(135deg, #2a8787, #2b59a4);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}*/
+.navbar .navigationitems{
+  
+  display: flex;
+  justify-content: row;
+  gap:0.15rem;
+  align-items: center;
+  width:fit-content
+}
+.navbar .logo{
+  transition: filter 0.3 ease ;
+}
+
+.navbar .logo:hover{
+filter:brightness(0.8);
+}
+
+/* Navigation Items */
+.Forums, .Roadmap, .Groups, .Events, .courses {
+  cursor: pointer;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  font-weight: 400;
+  color: #bdb8b8;
+
+  font-size: 1rem;
+  width :fit-content;
+  
+}
+
+.Forums:hover, .Roadmap:hover, .Groups:hover, .Events:hover, .courses:hover {
+  color: #00ffff;
+  /*background: rgba(0, 255, 255, 0.1);*/
+ 
+}
+/*
+.Forums:hover::after, .Roadmap:hover::after, .Groups:hover::after, 
+.Events:hover::after, .courses:hover::after {
+  content: '';
+ ;
+
+  
+   width: 80%;
+  height: 2px;
+  
+  /*box-shadow: 0 0 10px #00ffff;*/
+
+
+/* Icons Container */
+
+
+/* Notification and Light Mode Icons *//*
+.notification, .lightmode {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /*padding: 1.1100rem;*//*
+  border-radius: 50%;
+  transition: all 0.3s ease;
+  
+  width: 14.25px;
+  height: fit-content;
+}*/
+/*
+.notification:hover, .lightmode:hover {
+  background: rgba(0, 255, 255, 0.1);
+  transform: scale(1.1);
+}
+
+.notification svg, .lightmode svg {
+  width: 20px;
+  height: 20px;
+  fill: #ffffff;
+  transition: all 0.3s ease;
+}
+
+.notification:hover svg, .lightmode:hover svg {
+  fill: #00ffff;
+  filter: drop-shadow(0 0 8px #00ffff);
+}
+
+/* Light Mode specific styling *//*
+.lightmode svg {
+  fill: white;
+  stroke: #ffffff;
+
+}
+
+.lightmode:hover svg {
+  stroke: #00ffff;
+  fill: none;
+}*/
+
+/* Profile Picture Styling */
+.navbar .profile {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 50%;
+  /*background: linear-gradient(135deg, #00ffff, #0080ff);*/
+  transition: all 0.3s ease;
+
+}
+
+
+
+.navbar .profile-pic {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  
+  border: 2px solid rgb(9, 9, 42);
+  transition: all 0.3s ease;
+
+}
+
+.navbar .profile:hover .profile-pic {
+  border-color: #00ffff;
+}
+#leftside{
+    display : flex;
+    flex-direction: row;
+    align-items: center;
+   /* justify-content: space-between;*/
+   column-gap: 2rem ;
+}
+
+  
+
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .navbar .container {
+    padding: 1rem;
+  }
+  
+ 
+  
+  .navbar .Forums, .navbar .Roadmap, .navbar .Groups, .navbar .Events, .navbar .courses {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .navbar .container {
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+  }
+  
+  .navbar .nav-items {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    margin-top: 0.2rem;
+  }
+  
+  .navbar .Forums, .navbar .Roadmap, .navbar .Groups, .navbar .Events, .navbar .courses {
+    padding: 0.4rem 0.6rem;
+    font-size: 0.85rem;
+  }
+  
+  .navbar .icons-container {
+    gap: 0.5rem;
+  }
+  
+  .navbar .notification, .navbar .lightmode {
+    width: 35px;
+    height: 35px;
+  }
+  
+  .navbar .profile-pic {
+    width: 35px;
+    height: 35px;
+  }
+}
+

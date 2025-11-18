@@ -1,0 +1,6 @@
+.comment-list{
+    display: flex;
+    flex-direction: column;
+    row-gap: 1.5rem;
+    background-color: #151F33;
+}

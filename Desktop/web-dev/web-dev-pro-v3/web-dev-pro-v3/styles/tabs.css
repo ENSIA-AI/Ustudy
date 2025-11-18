@@ -1,0 +1,59 @@
+.tabs__list {
+  display: inline-flex;
+  gap: 0.35rem;
+  padding: 0.35rem;
+  border-radius: 0.75rem;
+  background: rgba(148, 163, 184, 0.15);
+  backdrop-filter: blur(6px);
+}
+
+.tabs__trigger {
+  border: none;
+  border-radius: 0.65rem;
+  padding: 0.4rem 0.85rem;
+  background: transparent;
+  color: var(--color-muted-foreground, #475569);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tabs__trigger:hover {
+  background: rgba(148, 163, 184, 0.3);
+}
+
+.tabs__trigger:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--color-ring, rgba(37, 99, 235, 0.35));
+}
+
+.tabs__trigger--active {
+  background: var(--color-card, #ffffff);
+  color: var(--color-primary, #2563eb);
+  box-shadow: 0 10px 20px rgba(15, 23, 42, 0.12);
+}
+
+.tabs__trigger--disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.tabs__content {
+  margin-top: 1rem;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  background: rgba(15, 18, 27, 0.75);
+  color: var(--color-foreground, #f8fafc);
+  box-shadow: 0 12px 30px rgba(5, 10, 20, 0.45);
+}
+
+.dark .tabs__list {
+  background: rgba(51, 65, 85, 0.35);
+}
+
+.dark .tabs__trigger--active {
+  background: rgba(15, 23, 42, 0.85);
+  color: var(--color-primary, #3b82f6);
+}
+

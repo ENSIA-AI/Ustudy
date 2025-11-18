@@ -1,0 +1,134 @@
+.select__trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.3);
+  color: #e0e0e0;
+  padding: 0.875rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.select__trigger:hover {
+  border-color: #a855f7;
+  box-shadow: 0 0 15px rgba(168, 85, 247, 0.3);
+}
+
+.select__trigger:focus-visible {
+  outline: none;
+  border-color: #00f5ff;
+  box-shadow: 0 0 20px rgba(0, 245, 255, 0.3);
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.select__trigger--sm {
+  padding: 0.6rem 0.875rem;
+  font-size: 0.85rem;
+}
+
+.select__trigger--disabled,
+.select__trigger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.select__chevron {
+  font-size: 0.85rem;
+  color: #888;
+}
+
+.select__content {
+  margin-top: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  background: rgba(26, 26, 46, 0.95);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+  max-height: 14rem;
+  overflow-y: auto;
+  padding: 0.5rem 0;
+  animation: select-fade-in 0.15s ease forwards;
+}
+
+.select__group {
+  padding: 0.5rem 0;
+}
+
+.select__label {
+  font-size: 0.75rem;
+  color: #888;
+  padding: 0.5rem 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.select__separator {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 0.5rem 0.75rem;
+}
+
+.select__item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  color: #e0e0e0;
+  transition: all 0.2s ease;
+}
+
+.select__item:hover,
+.select__item:focus {
+  background: rgba(0, 245, 255, 0.15);
+  color: #00f5ff;
+}
+
+.select__item--selected {
+  color: #00f5ff;
+  background: rgba(0, 245, 255, 0.1);
+}
+
+.select__item--disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.select__item-check {
+  width: 1rem;
+  text-align: center;
+  color: #00f5ff;
+}
+
+.select__scroll-button {
+  width: 100%;
+  padding: 0.5rem 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: #888;
+  transition: color 0.2s ease;
+}
+
+.select__scroll-button:hover {
+  color: #00f5ff;
+}
+
+@keyframes select-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

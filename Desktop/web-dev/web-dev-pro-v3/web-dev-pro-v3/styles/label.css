@@ -1,0 +1,24 @@
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--color-foreground, #111322);
+  cursor: pointer;
+  user-select: text;
+}
+
+.label[data-disabled="true"],
+.label:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+.dark .label {
+  color: var(--color-foreground, #f8fafc);
+}
+
+

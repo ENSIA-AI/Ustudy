@@ -1,0 +1,76 @@
+.input {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.3);
+  color: #e0e0e0;
+  padding: 0.875rem 1rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  transition: all 0.3s ease;
+  font-family: inherit;
+}
+
+.input::placeholder {
+  color: #888;
+}
+
+.input::selection {
+  background: rgba(0, 245, 255, 0.3);
+  color: #fff;
+}
+
+.input:focus-visible {
+  outline: none;
+  border-color: #00f5ff;
+  box-shadow: 0 0 20px rgba(0, 245, 255, 0.3);
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.input[aria-invalid="true"] {
+  border-color: #ff1493;
+  box-shadow: 0 0 15px rgba(255, 20, 147, 0.3);
+}
+
+.input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.input[type="file"] {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  border: none;
+  background: transparent;
+  color: inherit;
+}
+
+.input[type="file"]::-webkit-file-upload-button,
+.input[type="file"]::file-selector-button {
+  margin-right: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  color: #e0e0e0;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.input[type="file"]::-webkit-file-upload-button:hover,
+.input[type="file"]::file-selector-button:hover {
+  background: rgba(0, 245, 255, 0.2);
+  border-color: #00f5ff;
+}
+
+@media (max-width: 768px) {
+  .input {
+    font-size: 16px;
+  }
+}
