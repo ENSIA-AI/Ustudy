@@ -8,7 +8,10 @@ import communityPostListLoader from "../loaders/forums/demoCommunityPostListLoad
 import CommunityPage from '../pages/forums/CommunityPage';
 import communityPageLoader from "../loaders/forums/demoCommunityPageLoader";
 import GroupsPage from '../pages/groups/GroupsPage';
-import Events from '../components/event/Events'
+import Events from '../components/event/Events';
+import EventDetail from '../pages/events/EventDetail';
+import Landing from '../components/landing/landing';
+import ProfilePage from '../pages/profile/ProfilePage';
 function ErrorPage(){
   return(
     <>
@@ -30,6 +33,14 @@ const router = createBrowserRouter([
         element: <Events/>,
       },
       {
+        path: "/events/:eventId",
+        element: <EventDetail/>,
+      },
+      {
+        path: "/profile",
+        element: <ProfilePage/>
+      },
+      {
         path: "/forums/new",
         element: <CommunityForm/>
       },
@@ -46,8 +57,12 @@ const router = createBrowserRouter([
       {
         path: "*",
         element: <ErrorPage/>
-      }
-    ]
+      },
+     {
+      path: "/landing",
+      element: <Landing/>
+     },
+        ]
   }
 ]
 )
