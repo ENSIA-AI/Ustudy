@@ -337,6 +337,48 @@ export default function Landing() {
     </div>
   );
 
+  const [formErrors, setFormErrors] = useState({});
+  const [formData, setFormData] = useState({ email: '', password: '', name: '' });
+
+  const validateForm = (data) => {
+    const errors = {};
+    
+    if (data.name && data.name.trim().length < 2) {
+      errors.name = 'Name must be at least 2 characters';
+    }
+    
+    if (!data.email) {4
+      errors.email = 'Email is required';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+      errors.email = 'Please enter a valid email address';
+    }
+    
+    if (!data.password) {
+      errors.password = 'Password is required';
+    } else if (data.password.length < 6) {
+      errors.password = 'Password must be at least 6 characters';
+    }
+    
+    return errors;
+  };
+
+  const handleInputChange = (field, value) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    if (formErrors[field]) {
+      setFormErrors(prev => ({ ...prev, [field]: '' }));
+    }
+  };
+
+  const handleFormSubmit = (e) => {
+    e.preventDefault();
+    const errors = validateForm(formData);
+    if (Object.keys(errors).length === 0) {
+      handleDemoLogin(e);
+    } else {
+      setFormErrors(errors);
+    }
+  };
+
   const renderLoginModal = () => (
     <div className="modal-overlay">
       <div className="modal-content">
@@ -347,15 +389,31 @@ export default function Landing() {
         <h2 className="modal-title">Welcome Back</h2>
         <p className="modal-subtitle">Sign in to your uStudy account to continue learning</p>
 
-        <form className="modal-form" onSubmit={handleDemoLogin}>
+        <form className="modal-form" onSubmit={handleFormSubmit}>
           <div className="form-group">
             <label className="modal-label">Email</label>
-            <input type="email" placeholder="Enter your email" className="form-input-full" required />
+            <input 
+              type="email" 
+              placeholder="Enter your email" 
+              className={`form-input-full ${formErrors.email ? 'error' : ''}`}
+              value={formData.email}
+              onChange={(e) => handleInputChange('email', e.target.value)}
+              required 
+            />
+            {formErrors.email && <span className="error-message">{formErrors.email}</span>}
           </div>
 
           <div className="form-group">
             <label className="modal-label">Password</label>
-            <input type="password" placeholder="Enter your password" className="form-input-full" required />
+            <input 
+              type="password" 
+              placeholder="Enter your password" 
+              className={`form-input-full ${formErrors.password ? 'error' : ''}`}
+              value={formData.password}
+              onChange={(e) => handleInputChange('password', e.target.value)}
+              required 
+            />
+            {formErrors.password && <span className="error-message">{formErrors.password}</span>}
           </div>
 
           <button type="submit" className="btn-submit">
@@ -399,10 +457,8 @@ export default function Landing() {
             <div className="hero-buttons">
               <button className="btn-primary" onClick={() => setShowLoginModal(true)}>
                 Start Learning Free
-                <span>→</span>
               </button>
               <button className="btn-secondary" onClick={() => setShowLoginModal(true)}>
-                <Play className="btn-icon" />
                 See How It Works
               </button>
             </div>
@@ -576,23 +632,32 @@ export default function Landing() {
               <p className="form-subtitle">Start your AI-powered learning journey today</p>
 
               <div className="form-row">
-                <input
-                  type="text"
-                  placeholder="Enter your full name"
-                  className="form-input"
-                />
-                <input
-                  type="email"
-                  placeholder="Enter your email"
-                  className="form-input"
-                />
+                <div className="form-field-wrapper">
+                  <label className="form-field-label">Full Name</label>
+                  <input
+                    type="text"
+                    placeholder="Enter your full name"
+                    className="form-input"
+                  />
+                </div>
+                <div className="form-field-wrapper">
+                  <label className="form-field-label">Email Address</label>
+                  <input
+                    type="email"
+                    placeholder="Enter your email"
+                    className="form-input"
+                  />
+                </div>
               </div>
 
-              <input
-                type="password"
-                placeholder="Create a strong password"
-                className="form-input-full"
-              />
+              <div className="form-field-wrapper">
+                <label className="form-field-label">Password</label>
+                <input
+                  type="password"
+                  placeholder="Create a strong password"
+                  className="form-input-full"
+                />
+              </div>
 
               <div className="form-group">
                 <p className="form-label">I am a...</p>
@@ -614,20 +679,23 @@ export default function Landing() {
                 </div>
               </div>
 
-              {isStudent && (
-                <div className="form-group">
-                  <p className="form-label-small">Upload Student Card <span className="text-muted">(Required for verification)</span></p>
-                  <div className="upload-area">
-                    <Upload className="upload-icon" />
-                    <p className="upload-text">Click to upload your student card</p>
-                    <p className="upload-hint">PNG, JPG up to 10MB</p>
-                  </div>
+              <div className="form-group">
+                <p className="form-label-small">
+                  {isStudent ? 'Upload Student Card' : 'Upload Professor Card'} 
+                  <span className="text-muted"> (Required for verification)</span>
+                </p>
+                <div className="upload-area">
+                  <Upload className="upload-icon" />
+                  <p className="upload-text">
+                    Click to upload your {isStudent ? 'student card' : 'professor card'}
+                  </p>
+                  <p className="upload-hint">PNG, JPG up to 10MB</p>
                 </div>
-              )}
+              </div>
 
               <button className="btn-submit">
                 <Sparkles className="btn-icon" />
-                Start Learning with uStudy
+                {isStudent ? 'Start Learning with uStudy' : 'Start Teaching with uStudy'}
               </button>
 
               <p className="form-terms">
@@ -677,21 +745,7 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="footer">
-        <div className="footer-content">
-          <div className="footer-header">
-            <div className="footer-brand">
-              <Brain className="brand-icon" />
-              <span className="brand-text">uStudy</span>
-            </div>
-            <p className="footer-text">Join thousands of students and educators already using uStudy</p>
-          </div>
-          <div className="footer-bottom">
-            © 2024 uStudy. All rights reserved. | Terms of Service | Privacy Policy
-          </div>
-        </div>
-      </footer>
+      
 
       {/* Login Modal */}
       {showLoginModal && renderLoginModal()}

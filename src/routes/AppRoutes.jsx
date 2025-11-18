@@ -55,13 +55,17 @@ const router = createBrowserRouter([
         loader: communityPostLoader,
       },
       {
+        path: "/",
+        element: <Landing/>
+      },
+      {
+        path: "/landing",
+        element: <Landing/>
+      },
+      {
         path: "*",
         element: <ErrorPage/>
       },
-     {
-      path: "/landing",
-      element: <Landing/>
-     },
         ]
   }
 ]
