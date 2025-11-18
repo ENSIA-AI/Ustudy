@@ -1,10 +1,18 @@
 import React from "react";
 import "./GroupSwitcher.css";
 
-export function GroupSwitcher({ activeGroupTab, setActiveGroupTab }) {
+export function GroupSwitcher({ activeGroupTab, setActiveGroupTab, searchQuery, setSearchQuery }) {
 
   return (
     <div className="group-switcher-display">
+        <input 
+          type="text" 
+          placeholder="Search groups by title, tags, location, skill level..." 
+          className="group-search-bar"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
+
       <div className="group-switcher">
         
         <button

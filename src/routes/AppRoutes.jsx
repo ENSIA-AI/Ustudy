@@ -22,7 +22,11 @@ const router = createBrowserRouter([
     element: <Layout/>,
     errorElement: <ErrorPage/>,
     children: [
- {
+      {
+        path: "/groups/:userId",
+        element: <GroupsPage/>,
+      },
+      {
         path: "/groups",
         element: <GroupsPage/>,
       },

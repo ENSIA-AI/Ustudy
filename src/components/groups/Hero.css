@@ -25,3 +25,15 @@
   margin: 0 88px;
   font-size: 20px;
 }
+
+@media (max-width: 600px) {
+  .hero__header {
+    font-size: 32px;
+    margin: 0 0 16px 0;
+  }
+
+  .hero_paragraph {
+    margin: 0 20px;
+    font-size: 16px;
+  }
+}

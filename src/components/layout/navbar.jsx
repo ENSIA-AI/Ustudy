@@ -31,7 +31,7 @@ export default function Navbar() {
         
             <div onClick={() => navigate("/forums")} className="Forums" >Forums</div>
             <div onClick={() => navigate("/roadmaps")} className="Roadmap">Roadmap</div>
-            <div onClick={() => navigate("/groups")} className="Groups">Groups</div>
+            <div onClick={() => navigate("/groups/user1")} className="Groups">Groups</div>
             <div onClick={() => navigate("/events")} className="Events">Events</div>
             <div onClick={() => navigate("/courses")} className="courses">Courses</div>
           

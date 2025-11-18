@@ -21,7 +21,6 @@ h2 {
   background-color: rgba(15, 23, 42, 0.8);
   border-radius: 20px;
   border: calc(4px * 1/3) solid oklab(0.715 -0.116822 -0.0824726 / 0.3);
-  box-shadow: 0 0 12px rgba(6, 182, 212, 0.4);
   max-width: 500px;
   margin: 20px auto;
 }
@@ -67,7 +66,6 @@ h2 {
   background-color: rgba(15, 23, 42, 0.8);
   border-radius: 15px;
   border: calc(4px * 1/3) solid oklab(0.715 -0.116822 -0.0824726 / 0.3);
-  box-shadow: 0 0 12px rgba(6, 182, 212, 0.4);
 }
 
 .waiting-image {
@@ -105,13 +103,74 @@ h2 {
   border-radius: 20px;
   background-color: rgba(15, 23, 42, 0.8);
   width: 500px;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
+  transform-origin: center;
 }
 
-.group-card:hover {
+.group-card:hover:not(.swipe-out-right):not(.swipe-out-left) {
   transform: translateY(-8px) scale(1.02);
   box-shadow: 0 12px 30px rgba(6, 182, 212, 0.4), 0 4px 12px rgba(0, 0, 0, 0.4);
   border: 1px solid rgba(6, 182, 212, 0.3);
+}
+
+/* Card Enter Animation */
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.group-card:not(.swipe-out-right):not(.swipe-out-left) {
+  animation: cardEnter 0.4s ease-out;
+}
+
+/* Swipe Out Right Animation (Match) */
+@keyframes swipeOutRight {
+  0% {
+    transform: translateX(0) rotate(0deg);
+    opacity: 1;
+  }
+  50% {
+    transform: translateX(100px) rotate(15deg) scale(0.9);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateX(600px) rotate(30deg) scale(0.7);
+    opacity: 0;
+  }
+}
+
+.swipe-out-right {
+  animation: swipeOutRight 0.5s ease-in forwards;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Swipe Out Left Animation (Skip) */
+@keyframes swipeOutLeft {
+  0% {
+    transform: translateX(0) rotate(0deg);
+    opacity: 1;
+  }
+  50% {
+    transform: translateX(-100px) rotate(-15deg) scale(0.9);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateX(-600px) rotate(-30deg) scale(0.7);
+    opacity: 0;
+  }
+}
+
+.swipe-out-left {
+  animation: swipeOutLeft 0.5s ease-in forwards;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .group-card-image {
@@ -149,16 +208,15 @@ h2 {
   cursor: pointer;
   color: #121212;
   background: linear-gradient(135deg, rgb(6, 182, 212), rgb(139, 92, 246));
-  box-shadow: 0 0 10px rgb(6, 182, 212);
   font-weight: 700;
   border: none;
   transform: translateY(-2px);
-  /* 👈 slight hover lift */
 }
 
 .members-icon {
-  width: 16px;
-  object-fit: cover;
+  width: 24px;
+  height: auto;
+  object-fit: contain;
   border-radius: 12px;
   display: block;
   padding-right: 10px;
@@ -191,8 +249,10 @@ h2 {
 }
 
 .details-pin {
-  width: 16px;
+  width: 24px;
+  height: auto;
   padding-right: 10px;
+  vertical-align: middle;
 }
 
 .group-card-details {
@@ -234,7 +294,8 @@ h2 {
 }
 
 .rating-pin {
-  width: 16px;
+  width: 24px;
+  height: auto;
   margin-right: 6px;
   vertical-align: middle;
 }
@@ -258,20 +319,63 @@ h2 {
   display: flex;
   justify-content: center;
   align-items: center;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
 }
 
 .match-button {
   background-image: linear-gradient(135deg, rgb(6, 182, 212), rgb(139, 92, 246));
+  box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+}
+
+.match-button:hover:not(:disabled) {
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
+}
+
+.match-button:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.match-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .control-icon {
   height: 20px;
   width: 20px;
+  transition: transform 0.2s ease;
+}
+
+.match-button:hover:not(:disabled) .control-icon {
+  transform: scale(1.2) rotate(5deg);
 }
 
 .cancel-button {
   background: rgba(15, 23, 42, 0.8);
   border: solid 1px red;
+  box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+}
+
+.cancel-button:hover:not(:disabled) {
+  transform: scale(1.1);
+  background: rgba(239, 68, 68, 0.2);
+  box-shadow: 0 6px 20px rgba(239, 68, 68, 0.5);
+}
+
+.cancel-button:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.cancel-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cancel-button:hover:not(:disabled) .control-icon {
+  transform: scale(1.2) rotate(-5deg);
 }
 
 .waiting-list {
@@ -299,4 +403,195 @@ h2 {
   height: 50px;
   border-radius: 10px;
   margin-right: 10px;
+}
+
+/* Members Modal Styles */
+.group-card-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.group-card-modal-content {
+  background: oklab(0.208 -0.00310889 -0.0418848 / 0.95);
+  border: calc(4px * 1/3) solid oklab(0.715 -0.116822 -0.0824726 / 0.3);
+  border-radius: 20px;
+  padding: 24px;
+  max-width: 500px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  color: white;
+}
+
+.group-card-modal-content h3 {
+  color: rgb(163, 230, 53);
+  text-shadow: 0 0 8px rgb(163, 230, 53);
+  margin-bottom: 12px;
+  font-size: 24px;
+}
+
+.group-card-members-count {
+  color: oklch(0.869 0.022 252.894);
+  font-size: 14px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.group-card-members-list {
+  max-height: 400px;
+  overflow-y: auto;
+  margin-bottom: 20px;
+}
+
+.group-card-member-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: rgba(26, 39, 70, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.group-card-member-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.group-card-member-name {
+  color: white;
+  font-weight: 500;
+}
+
+.group-card-owner-badge {
+  background: linear-gradient(135deg, #4752c4, #7c3aed);
+  color: white;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.group-card-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.group-card-form-actions button {
+  padding: 10px 24px;
+  background: rgb(139, 92, 246);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.group-card-form-actions button:hover {
+  background: rgb(124, 58, 237);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 600px) {
+  .group-container {
+    padding: 0 10px;
+  }
+
+  .group-card {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .group-card-image {
+    height: 150px;
+  }
+
+  .group-card-information {
+    padding: 16px;
+  }
+
+  .group-card-title {
+    font-size: 20px;
+  }
+
+  .group-card-description {
+    font-size: 12px;
+  }
+
+  .group-card-actions {
+    width: 100%;
+    max-width: 280px;
+    margin-top: 30px;
+  }
+
+  .match-button,
+  .cancel-button {
+    width: 60px;
+    height: 60px;
+  }
+
+  .control-icon {
+    height: 16px;
+    width: 16px;
+  }
+
+  .no-groups-message {
+    padding: 30px 15px;
+    margin: 20px 10px;
+    max-width: 100%;
+  }
+
+  .no-groups-message h3 {
+    font-size: 20px;
+  }
+
+  .no-groups-message p {
+    font-size: 14px;
+  }
+
+  .waiting-list {
+    width: 100%;
+    padding: 0 10px;
+  }
+
+  .waiting-card {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .organizer-profile-image {
+    width: 32px;
+    height: 32px;
+  }
+
+  .organizer-name {
+    font-size: 14px;
+  }
+
+  .group-card-rating {
+    font-size: 12px;
+  }
+
+  .details-pin {
+    width: 20px;
+  }
+
+  .members-icon {
+    width: 20px;
+  }
 }
