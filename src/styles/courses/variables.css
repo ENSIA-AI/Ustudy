@@ -1,0 +1,109 @@
+:root {
+  --font-family: "Segoe UI", "Inter", system-ui, -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  --font-size: 16px;
+  --font-weight-normal: 400;
+  --font-weight-medium: 600;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  --color-background: #f5f6fb;
+  --color-foreground: #121318;
+  --color-card: #ffffff;
+  --color-card-foreground: #101114;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #13141a;
+  --color-primary: #2563eb;
+  --color-primary-foreground: #fdfdff;
+  --color-secondary: #64748b;
+  --color-secondary-foreground: #f1f5f9;
+  --color-muted: #94a3b8;
+  --color-muted-foreground: #475569;
+  --color-accent: #0ea5e9;
+  --color-accent-foreground: #f0f9ff;
+  --color-destructive: #f43f5e;
+  --color-border: #d4d7e4;
+  --color-input: #e2e8f0;
+  --color-switch-background: #cbd5f5;
+  --color-ring: rgba(37, 99, 235, 0.4);
+
+  --color-chart-1: #2563eb;
+  --color-chart-2: #db2777;
+  --color-chart-3: #0ea5e9;
+  --color-chart-4: #16a34a;
+  --color-chart-5: #a855f7;
+
+  --color-sidebar: #ffffff;
+  --color-sidebar-foreground: #0b0d14;
+
+  --color-neon-cyan: #00f5ff;
+  --color-neon-violet: #a855f7;
+  --color-neon-lime: #a3ff12;
+  --color-neon-pink: #ff3cac;
+
+  --shadow-soft: 0 20px 40px rgba(15, 23, 42, 0.1);
+  --shadow-hard: 0 25px 60px rgba(15, 23, 42, 0.2);
+}
+
+.dark {
+  --color-background: #05060a;
+  --color-foreground: #f5f7ff;
+  --color-card: rgba(16, 18, 24, 0.85);
+  --color-card-foreground: #f7f8fc;
+  --color-popover: rgba(12, 14, 20, 0.9);
+  --color-popover-foreground: #e2e7ff;
+  --color-primary: #3b82f6;
+  --color-primary-foreground: #ebf2ff;
+  --color-secondary: #1f2937;
+  --color-secondary-foreground: #f4f6fb;
+  --color-muted: #475569;
+  --color-muted-foreground: #cbd5f5;
+  --color-accent: #22d3ee;
+  --color-accent-foreground: #031519;
+  --color-destructive: #fb7185;
+  --color-border: rgba(148, 163, 184, 0.3);
+  --color-input: rgba(148, 163, 184, 0.2);
+  --color-switch-background: rgba(96, 165, 250, 0.35);
+  --color-ring: rgba(59, 130, 246, 0.6);
+
+  --color-chart-1: #38bdf8;
+  --color-chart-2: #f472b6;
+  --color-chart-3: #facc15;
+  --color-chart-4: #4ade80;
+  --color-chart-5: #a5b4fc;
+
+  --color-sidebar: rgba(9, 12, 20, 0.85);
+  --color-sidebar-foreground: #f5f7ff;
+
+  --shadow-soft: 0 20px 50px rgba(3, 6, 23, 0.65);
+  --shadow-hard: 0 30px 70px rgba(3, 6, 23, 0.85);
+}
+
+.light {
+  --color-background: #f5f6fb;
+  --color-foreground: #111322;
+  --color-card: #ffffff;
+  --color-card-foreground: #101114;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #13141a;
+  --color-primary: #2563eb;
+  --color-primary-foreground: #fdfdff;
+  --color-secondary: #64748b;
+  --color-secondary-foreground: #f1f5f9;
+  --color-muted: #94a3b8;
+  --color-muted-foreground: #475569;
+  --color-accent: #0ea5e9;
+  --color-accent-foreground: #f0f9ff;
+  --color-destructive: #f43f5e;
+  --color-border: #d4d7e4;
+  --color-input: #e2e8f0;
+  --color-switch-background: #cbd5f5;
+  --color-ring: rgba(37, 99, 235, 0.4);
+  --color-sidebar: #ffffff;
+  --color-sidebar-foreground: #0b0d14;
+}
+
+

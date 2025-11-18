@@ -1,0 +1,101 @@
+.glass {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(18px);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+}
+
+.dark .glass {
+  background: rgba(15, 23, 42, 0.45);
+  border-color: rgba(148, 163, 184, 0.25);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(22px);
+  padding: 1.25rem;
+  border-radius: var(--radius-lg);
+}
+
+.dark .glass-card {
+  background: rgba(5, 8, 18, 0.6);
+  border-color: rgba(148, 163, 184, 0.2);
+}
+
+.neon-cyan {
+  color: var(--color-neon-cyan);
+  text-shadow: 0 0 12px rgba(0, 245, 255, 0.65),
+    0 0 30px rgba(0, 245, 255, 0.35);
+}
+
+.neon-violet {
+  color: var(--color-neon-violet);
+  text-shadow: 0 0 12px rgba(168, 85, 247, 0.55),
+    0 0 30px rgba(168, 85, 247, 0.3);
+}
+
+.neon-lime {
+  color: var(--color-neon-lime);
+  text-shadow: 0 0 12px rgba(163, 255, 18, 0.6),
+    0 0 25px rgba(163, 255, 18, 0.35);
+}
+
+.neon-pink {
+  color: var(--color-neon-pink);
+  text-shadow: 0 0 12px rgba(255, 60, 172, 0.6),
+    0 0 25px rgba(255, 60, 172, 0.35);
+}
+
+.glow-cyan {
+  box-shadow: 0 0 25px rgba(0, 245, 255, 0.3),
+    0 0 60px rgba(0, 245, 255, 0.15);
+}
+
+.glow-violet {
+  box-shadow: 0 0 25px rgba(168, 85, 247, 0.35),
+    0 0 70px rgba(168, 85, 247, 0.2);
+}
+
+.gradient-cyber {
+  background: linear-gradient(
+    120deg,
+    rgba(0, 245, 255, 0.85),
+    rgba(255, 60, 172, 0.85),
+    rgba(163, 255, 18, 0.85)
+  );
+  color: #050505;
+}
+
+.gradient-border {
+  position: relative;
+  border-radius: var(--radius-lg);
+  z-index: 0;
+}
+
+.gradient-border::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  background: linear-gradient(
+    120deg,
+    var(--color-neon-cyan),
+    var(--color-neon-pink),
+    var(--color-neon-violet)
+  );
+  border-radius: inherit;
+  z-index: -1;
+  animation: glowPulse 6s ease-in-out infinite;
+}
+
+.gradient-border::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-card);
+  border-radius: calc(var(--radius-lg) - 2px);
+  z-index: -1;
+}
+
+

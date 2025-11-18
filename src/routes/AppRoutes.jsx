@@ -6,7 +6,7 @@ import communityPageLoader from "../loaders/forums/demoCommunityPageLoader";
 import GroupsPage from '../pages/groups/GroupsPage';
 import Events from '../components/event/Events'
 import TrendingPage from '../pages/forums/TrendingPage';
-
+import CoursesPage from '../pages/courses/CoursesPage';
 
 import SinglePostPage from '../pages/forums/SinglePostPage';
 
@@ -33,6 +33,10 @@ const router = createBrowserRouter([
       {
         path: "/events",
         element: <Events/>,
+      },
+      {
+        path: "/courses",
+        element: <CoursesPage/>,
       },
       {
       },     
