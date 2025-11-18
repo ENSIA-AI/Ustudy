@@ -154,3 +154,38 @@
     color: white;
 }
 
+.image-preview {
+    color: white;
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  row-gap: 1rem;
+  margin-bottom: 1rem
+}
+
+.image-preview img {
+  max-width: 100%;
+  max-height: 200px;
+  border-radius: 8px;
+  border: 1px solid #2a2a2a;
+  object-fit: cover;
+}
+
+.remove-image-btn {
+  margin-top: 0.5rem;
+  background-color: #dc2626;
+  color: white;
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.4rem;
+  border: none;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: 0.2s;
+
+}
+
+.remove-image-btn:hover {
+  background-color: #b91c1c;
+}
+

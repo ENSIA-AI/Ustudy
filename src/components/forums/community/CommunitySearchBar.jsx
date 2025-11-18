@@ -5,7 +5,7 @@ import "./CommunitySearchBar.css";
 
 
 export default function CommunitySearchBar({ communities = [] }) {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
   const [query, setQuery] = useState("");
 
   const filteredCommunities = useMemo(() => {
@@ -28,9 +28,8 @@ export default function CommunitySearchBar({ communities = [] }) {
 
      {query !== "" && (
       <div className="results">
-          {filteredCommunities.length === 0 ? (
-            <p className="no-results">No communities found.</p>
-          ) : (
+          {filteredCommunities.length === 0 ? 
+          ( <p className="no-results">No communities found.</p>) : (
             filteredCommunities.map((c) => (
               <div
                 key={c.id}
