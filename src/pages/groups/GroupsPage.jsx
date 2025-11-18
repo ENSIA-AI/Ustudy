@@ -8,6 +8,22 @@ import ManageGroups from '../../components/groups/ManageGroups';
 import MatchedGroups from '../../components/groups/MatchedGroups';
 import { initializeGroups } from '../../../utils/storage';
 import { getUser } from '../../../seeds/users/users';
+import GroupSearchResults from '../../components/groups/GroupSearchResults';
+
+const DEFAULT_FILTERS = {
+  tags: [],
+  days: [],
+  minRating: '',
+  maxRating: '',
+  timeRange: {
+    startHour: '',
+    startMinute: '',
+    startAmPm: 'AM',
+    endHour: '',
+    endMinute: '',
+    endAmPm: 'PM'
+  }
+};
 
 function GroupsPage() {
   const { userId } = useParams();
@@ -29,6 +45,8 @@ function GroupsPage() {
   );
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [filters, setFilters] = useState(() => ({ ...DEFAULT_FILTERS }));
+  const [showSearchResults, setShowSearchResults] = useState(false);
 
   // Initialize shared groups pool
   useEffect(() => {
@@ -43,7 +61,17 @@ function GroupsPage() {
   // Clear search when switching tabs
   useEffect(() => {
     setSearchQuery('');
+    setFilters({ ...DEFAULT_FILTERS });
+    setShowSearchResults(false);
   }, [activeGroupTab]);
+
+  const openSearchResults = () => {
+    setShowSearchResults(true);
+  };
+
+  const closeSearchResults = () => {
+    setShowSearchResults(false);
+  };
 
   return (
     <>
@@ -54,16 +82,39 @@ function GroupsPage() {
         setActiveGroupTab={setActiveGroupTab}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
+        onSearchSubmit={openSearchResults}
       />
 
-      {activeGroupTab === "manage-groups" && (
-        <ManageGroups currentUser={currentUser} searchQuery={searchQuery} />
-      )}
-      {activeGroupTab === "discover-groups" && (
-        <GroupCard currentUser={currentUser} searchQuery={searchQuery} />
-      )}
-      {activeGroupTab === "matched-groups" && (
-        <MatchedGroups currentUser={currentUser} searchQuery={searchQuery} />
+      {showSearchResults ? (
+        <GroupSearchResults
+          currentUser={currentUser}
+          searchQuery={searchQuery}
+          filters={filters}
+          setFilters={setFilters}
+          defaultFilters={DEFAULT_FILTERS}
+          onExit={closeSearchResults}
+        />
+      ) : (
+        <>
+          {activeGroupTab === "manage-groups" && (
+            <ManageGroups 
+              currentUser={currentUser} 
+              searchQuery={searchQuery} 
+            />
+          )}
+          {activeGroupTab === "discover-groups" && (
+            <GroupCard 
+              currentUser={currentUser} 
+              searchQuery={searchQuery} 
+            />
+          )}
+          {activeGroupTab === "matched-groups" && (
+            <MatchedGroups 
+              currentUser={currentUser} 
+              searchQuery={searchQuery} 
+            />
+          )}
+        </>
       )}
     </>
   );

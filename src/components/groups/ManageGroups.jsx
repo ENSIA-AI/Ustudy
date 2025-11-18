@@ -18,7 +18,7 @@ import './ManageGroups.css'
 
 export default function ManageGroups({ currentUser, searchQuery = '' }) {
   const DEFAULT_IMAGE = '/default-group.jpg';
-  const DEFAULT_DISCORD = 'https://discord.gg/example';
+  const DEFAULT_DISCORD = 'https://discord.gg';
 
   const [allGroups, setAllGroups] = useState([]);
   const [showForm, setShowForm] = useState(false);

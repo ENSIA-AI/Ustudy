@@ -60,11 +60,11 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
 
   if (matchedGroups.length === 0) {
     return (
-      <div className="matched-groups-manage-groups">
-        <div className="matched-groups-manage-groups-header">
-          <span className="matched-groups-manage-header">Matched Groups</span>
+      <div className="match-panel">
+        <div className="match-header">
+          <span className="match-title">Matched Groups</span>
         </div>
-        <div className="matched-groups-no-groups-message">
+        <div className="match-empty">
           <h3>
             {searchQuery 
               ? `No matched groups found matching "${searchQuery}"` 
@@ -81,51 +81,51 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
   }
 
   return (
-    <div className="matched-groups-manage-groups">
-      <div className="matched-groups-manage-groups-header">
-        <span className="matched-groups-manage-header">Matched Groups</span>
+    <div className="match-panel">
+      <div className="match-header">
+        <span className="match-title">Matched Groups</span>
       </div>
 
-      <div className="matched-groups-flex">
+      <div className="match-grid">
         {matchedGroups.map((group) => (
-          <div className="matched-groups-matched-group-card" key={group.id}>
-            <div className="matched-groups-owned-group-card-left">
+          <div className="match-card" key={group.id}>
+            <div className="match-card__media">
               <button 
-                className="matched-groups-group-members" 
+                className="match-pill" 
                 type="button"
                 onClick={() => openMembersModal(group)}
               >
                 <img
                   src="/members-icon.png"
-                  className="matched-groups-members-icon"
+                  className="match-pill__icon"
                   alt="members"
                 />
                 {group.members.length}/{group.size}
               </button>
               <img
                 src={group.image}
-                className="matched-groups-owned-group-card-image"
+                className="match-img"
                 alt={group.title}
               />
             </div>
 
-            <div className="matched-groups-owned-group-card-right">
-              <div className="matched-groups-owned-group-card-information">
-                <div className="matched-groups-card-header">
-                  <h2 className="matched-groups-owned-group-card-title">{group.title}</h2>
-                  <div className="matched-groups-card-actions-row">
+            <div className="match-card__body">
+              <div className="match-card__content">
+                <div className="match-card__top">
+                  <h2 className="match-card__title">{group.title}</h2>
+                  <div className="match-card__actions">
                     <a
                       href={group.discordLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="matched-groups-discord-btn-small"
+                      className="match-btn match-btn--discord"
                       title="Join Discord"
                     >
                       Discord
                     </a>
                     <button
                       type="button"
-                      className="matched-groups-info-btn"
+                      className="match-btn match-btn--icon"
                       onClick={() => openInfoModal(group)}
                       title="View Details"
                     >
@@ -134,12 +134,12 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
                   </div>
                 </div>
 
-                <div className="matched-groups-owned-group-card-details matched-groups-details-desktop">
-                  <div className="matched-groups-owned-group-card-details-row">
+                <div className="match-card__details match-hide-desktop">
+                  <div className="match-card__row">
                     <p>
                       <img
                         src="/calendar-date.png"
-                        className="matched-groups-details-pin"
+                        className="match-icon"
                         alt="schedule"
                       />
                       {Array.isArray(group.schedule?.days)
@@ -150,7 +150,7 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
                     <p>
                       <img
                         src="/book.png"
-                        className="matched-groups-details-pin"
+                        className="match-icon"
                         alt="skill level"
                       />
                       {group.skillLevel}
@@ -158,9 +158,9 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
                   </div>
 
                   {Array.isArray(group.tags) && group.tags.length > 0 && (
-                    <div className="matched-groups-owned-group-card-tags">
+                    <div className="match-tags">
                       {group.tags.map((tag) => (
-                        <span key={tag} className="matched-groups-owned-group-card-tag">
+                        <span key={tag} className="match-tag">
                           {tag}
                         </span>
                       ))}
@@ -168,18 +168,18 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
                   )}
                 </div>
 
-                <div className="matched-groups-owned-group-card-actions matched-groups-actions-desktop">
+                <div className="match-card__footer match-hide-desktop">
                     <a
                       href={group.discordLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="matched-groups-edit-group"
+                      className="match-btn match-btn--ghost"
                     >
                       Join Discord
                     </a>
                   <button
                     type="button"
-                    className="matched-groups-delete-group"
+                    className="match-btn match-btn--danger"
                     onClick={() => handleRemoveFromList(group.id)}
                   >
                     Remove from List
@@ -194,24 +194,24 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
       {/* Info Modal */}
       {selectedGroup && (
         <div
-          className="matched-groups-modal-overlay"
+          className="match-modal-overlay"
           onClick={(e) => {
-            if (e.target.classList.contains('matched-groups-modal-overlay')) closeInfoModal();
+            if (e.target.classList.contains('match-modal-overlay')) closeInfoModal();
           }}
         >
-          <div className="matched-groups-modal-content">
+          <div className="match-modal">
             <h3>{selectedGroup.title}</h3>
             
-            <div className="matched-groups-modal-image-container">
+            <div className="match-modal__media">
               <img
                 src={selectedGroup.image}
-                className="matched-groups-modal-image"
+                className="match-modal__img"
                 alt={selectedGroup.title}
               />
-              <div className="matched-groups-modal-members">
+              <div className="match-modal__pill">
                 <img
                   src="/members-icon.png"
-                  className="matched-groups-members-icon"
+                  className="match-pill__icon"
                   alt="members"
                 />
                 {selectedGroup.members.length}/{selectedGroup.size}
@@ -219,19 +219,19 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
             </div>
 
             {selectedGroup.description && (
-              <div className="matched-groups-modal-section">
+              <div className="match-modal__section">
                 <h4>Description</h4>
                 <p>{selectedGroup.description}</p>
               </div>
             )}
 
-            <div className="matched-groups-modal-section">
+            <div className="match-modal__section">
               <h4>Details</h4>
-              <div className="matched-groups-modal-details">
+              <div className="match-modal__details">
                 <p>
                   <img
                     src="/location-pin.png"
-                    className="matched-groups-details-pin"
+                    className="match-icon"
                     alt="location"
                   />
                   <strong>Location:</strong> {selectedGroup.location}
@@ -239,7 +239,7 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
                 <p>
                   <img
                     src="/calendar-date.png"
-                    className="matched-groups-details-pin"
+                    className="match-icon"
                     alt="schedule"
                   />
                   <strong>Schedule:</strong>{" "}
@@ -251,7 +251,7 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
                 <p>
                   <img
                     src="/book.png"
-                    className="matched-groups-details-pin"
+                    className="match-icon"
                     alt="skill level"
                   />
                   <strong>Skill Level:</strong> {selectedGroup.skillLevel}
@@ -268,11 +268,11 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
             </div>
 
             {Array.isArray(selectedGroup.tags) && selectedGroup.tags.length > 0 && (
-              <div className="matched-groups-modal-section">
+              <div className="match-modal__section">
                 <h4>Tags</h4>
-                <div className="matched-groups-modal-tags">
+                <div className="match-modal__tags">
                   {selectedGroup.tags.map((tag) => (
-                    <span key={tag} className="matched-groups-modal-tag">
+                    <span key={tag} className="match-tag">
                       {tag}
                     </span>
                   ))}
@@ -280,18 +280,18 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
               </div>
             )}
 
-            <div className="matched-groups-modal-actions">
+            <div className="match-modal__actions">
               <a
                 href={selectedGroup.discordLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="matched-groups-modal-discord-btn"
+                className="match-btn match-btn--discord"
               >
                 Join Discord Server
               </a>
               <button
                 type="button"
-                className="matched-groups-modal-remove-btn"
+                className="match-btn match-btn--danger"
                 onClick={() => {
                   handleRemoveFromList(selectedGroup.id);
                   closeInfoModal();
@@ -301,7 +301,7 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
               </button>
             </div>
 
-            <div className="matched-groups-form-actions">
+            <div className="match-modal__footer">
               <button onClick={closeInfoModal}>Close</button>
             </div>
           </div>
@@ -311,33 +311,33 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
       {/* Members Modal */}
       {membersModalGroup && (
         <div
-          className="matched-groups-modal-overlay"
+          className="match-modal-overlay"
           onClick={(e) => {
-            if (e.target.classList.contains('matched-groups-modal-overlay')) closeMembersModal();
+            if (e.target.classList.contains('match-modal-overlay')) closeMembersModal();
           }}
         >
-          <div className="matched-groups-modal-content">
+          <div className="match-modal match-modal--compact">
             <h3>Members - {membersModalGroup.title}</h3>
-            <p className="matched-groups-members-count">
+            <p className="match-member-count">
               {membersModalGroup.members.length} / {membersModalGroup.size} members
             </p>
 
-            <div className="matched-groups-members-list">
+            <div className="match-member-list">
               {membersModalGroup.members.map((member) => (
-                <div key={member.id} className="matched-groups-member-item">
-                  <div className="matched-groups-member-info">
-                    <span className="matched-groups-member-name">
+                <div key={member.id} className="match-member-item">
+                  <div className="match-member-info">
+                    <span className="match-member-name">
                       {member.name || member.id}
                     </span>
                     {membersModalGroup.organizer?.id === member.id && (
-                      <span className="matched-groups-owner-badge">Owner</span>
+                      <span className="match-member-badge">Owner</span>
                     )}
                   </div>
                   {isOwner(membersModalGroup) && 
                    membersModalGroup.organizer?.id !== member.id && (
                     <button
                       type="button"
-                      className="matched-groups-remove-member-btn"
+                      className="match-btn match-btn--danger"
                       onClick={() => handleRemoveMember(membersModalGroup.id, member.id)}
                       title="Remove member"
                     >
@@ -348,7 +348,7 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
               ))}
             </div>
 
-            <div className="matched-groups-form-actions">
+            <div className="match-modal__footer">
               <button onClick={closeMembersModal}>Close</button>
             </div>
           </div>
