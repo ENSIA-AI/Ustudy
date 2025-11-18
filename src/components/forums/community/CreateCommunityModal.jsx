@@ -1,14 +1,64 @@
-import CommunityForm from "./CommunityForm";
 
-export default function CommunityFormModal({onClose}){
-    return (
-        <div className="overlay" onClick={onClose}>
-            <div className="modal" onClick={(e) => e.stopPropagation()}>
-                <button className="close-button">x</button>
-                <h2>Create A Community</h2>
-                <CommunityForm/>
-            </div>
-        </div>
-    )
+import { createPortal } from "react-dom";
+import { useState, useEffect } from "react";
 
+import Step1BasicInfo from "./Step1BasicInfo";
+import Step2Categories from "./Step2Categories";
+import './CreateCommunityModal.css'
+export default function CreateCommunityModal({ onClose }) {
+  const [currentStep, setCurrentStep] = useState(1);
+  const [formData, setFormData] = useState({
+    name: "",
+    description: "",
+    rules: "",
+    categories: [],
+    interests: []
+  });
+
+  useEffect(() => {
+    const scrollBarWidth = window.innerWidth - document.documentElement.clientWidth;
+    document.body.style.overflow = "hidden";
+    document.body.style.paddingRight = scrollBarWidth + "px";
+
+    return () => {
+      document.body.style.overflow = "";
+      document.body.style.paddingRight = "";
+    };
+  }, []);
+
+  function next() {
+    setCurrentStep(prev => prev + 1);
+  }
+
+  function back() {
+    setCurrentStep(prev => prev - 1);
+  }
+
+  return createPortal(
+    <div className="overlay" onClick={onClose}>
+      <div
+        className="modal-container"
+        onClick={(e) => e.stopPropagation()} 
+      >
+        {currentStep === 1 && (
+          <Step1BasicInfo
+            formData={formData}
+            setFormData={setFormData}
+            next={next}
+            onClose={onClose}
+          />
+        )}
+
+        {currentStep === 2 && (
+          <Step2Categories
+            formData={formData}
+            setFormData={setFormData}
+            onClose={onClose}
+            back={back}
+          />
+        )}
+      </div>
+    </div>,
+    document.body
+  );
 }

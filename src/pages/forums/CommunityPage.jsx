@@ -10,9 +10,8 @@ import { useState, useMemo } from "react";
 
 export default function CommunityPage(){
     const {community, communityPosts} = useLoaderData();
-    const {id, name, description, createdAt, createdBy, membersCount, communityRules} = community;
+    const {id, name, description, createdAt, createdBy, membersCount, communityRules, communityInterests} = community;
     const [sortOption, setSortOption] = useState("hot");
-    const [openMenu, setOpenMenu] = useState(false);
     const [showCreateModal, setShowCreateModal] = useState(() => false);
     
 
@@ -61,11 +60,7 @@ export default function CommunityPage(){
                         </div>
                       
                     </div>
-                        <div className="community-header-side">
-                            <button className="community-buttons join-community-button">
-                                Join Community
-                            </button>
-                        </div>
+                        
 
                      
                 </div>
@@ -128,6 +123,15 @@ export default function CommunityPage(){
                             {communityRules.map((rule, index) => (<li  key={index} className="community-rule"> <span className=""> {index + 1}.</span> {rule}</li>) )}
                             
                         </ol>
+                    </div>
+                    <div className="community-interests-container">
+                        <div className="community-intrests-title">
+                            Community interests
+                        </div>
+                        <div className="community-intrests">
+                            {communityInterests.map((interest, index) => (<div className="intrest"> {interest} </div>))}
+                        </div>
+                        
                     </div>
                 </div>
             </div>

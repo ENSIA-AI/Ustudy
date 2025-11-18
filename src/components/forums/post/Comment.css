@@ -43,7 +43,19 @@
 .single-comment .comment-vote button{
     color: white;
     background-color: #151F33;
-    padding: 0.4rem 0.8rem;
+    padding: 0.3rem 0.6rem;
+    display: flex;
+    
+    justify-content: space-between;
+    font-weight: 600;
+    align-items: center;
+    row-gap: 0.2rem;
+ 
 }
-.single-comment 
-
+.single-comment .comment-vote svg{
+    width: 1em;
+    height: 1em;
+}
+.single-comment .post-options .more-button{
+    background-color: #1E2A3E;
+}

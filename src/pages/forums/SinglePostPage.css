@@ -197,5 +197,12 @@ div{
     justify-content: flex-end;
 }
 .comments-part .comment-form .create-comment-button{
-    background-color: blueviolet;
+    background: linear-gradient(135deg, #4CC3FF 0%, #7F56D9 100%);
+    padding: 0.5rem 1rem;
+    display: flex;
+    column-gap: 0.5rem;
+}
+.comments-part .comment-form .create-comment-button svg{
+    height: 1.2em;
+    width: 1.2em;
 }
