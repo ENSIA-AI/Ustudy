@@ -1,6 +1,6 @@
 export function getPassedTime(timeStamp, now){
     const creationTime = new Date(timeStamp);
-    const diffMs = now - creationTime;  // result in milliseconds
+    const diffMs = now - creationTime;  
     
     const seconds = Math.floor(diffMs / 1000);
     const minutes = Math.floor(seconds / 60);
@@ -18,7 +18,7 @@ export function getPassedTime(timeStamp, now){
 
 export function getMonthYear(timestamp) {
   const date = new Date(timestamp);
-  const month = date.toLocaleString('default', { month: 'long' }); //full form
+  const month = date.toLocaleString('default', { month: 'long' }); 
   const year = date.getFullYear();
   return `${month} ${year}`;
 }

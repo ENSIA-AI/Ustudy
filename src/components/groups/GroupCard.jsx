@@ -11,7 +11,6 @@ const GroupCard = ({ currentUser, searchQuery = '' }) => {
   const [isAnimating, setIsAnimating] = useState(false);
   const [animationDirection, setAnimationDirection] = useState(null);
 
-  // Load discoverable groups and pending requests on mount and when currentUser changes
   useEffect(() => {
     const discoverableGroups = getDiscoverableGroups(currentUser);
     const pending = getPendingRequests(currentUser);
@@ -20,12 +19,10 @@ const GroupCard = ({ currentUser, searchQuery = '' }) => {
     setCurrentIndex(0);
   }, [currentUser]);
 
-  // Filter groups based on search query
   const groups = useMemo(() => {
     return filterGroups(allGroups, searchQuery);
   }, [allGroups, searchQuery]);
 
-  // Reset index when filtered groups change
   useEffect(() => {
     if (groups.length > 0 && currentIndex >= groups.length) {
       setCurrentIndex(0);
@@ -34,30 +31,22 @@ const GroupCard = ({ currentUser, searchQuery = '' }) => {
 
   const currentGroup = groups[currentIndex];
 
-  // Handle user matching with a group
   const handleMatch = () => {
     if (!currentGroup || isAnimating) return;
 
-    // Start animation
     setIsAnimating(true);
     setAnimationDirection('match');
 
-    // Wait for animation to complete before updating state
     setTimeout(() => {
-      // Send join request to the group (updates shared storage)
       sendJoinRequest(currentGroup.id, currentUser);
 
-      // Remove this group from the local list
       const remaining = allGroups.filter(g => g.id !== currentGroup.id);
       setAllGroups(remaining);
 
-      // Add to pending requests
       setPendingRequests(prev => [...prev, currentGroup]);
 
-      // Calculate filtered remaining groups to determine correct index
       const remainingFiltered = filterGroups(remaining, searchQuery);
       
-      // Move to next group or show empty state
       if (remainingFiltered.length > 0) {
         const newIndex = currentIndex < remainingFiltered.length 
           ? currentIndex 
@@ -67,24 +56,21 @@ const GroupCard = ({ currentUser, searchQuery = '' }) => {
         setCurrentIndex(0);
       }
 
-      // Reset animation state
       setIsAnimating(false);
       setAnimationDirection(null);
-    }, 500); // Match animation duration
+    }, 500); 
   };
 
   const handleCancel = () => {
     if (groups.length > 0 && !isAnimating) {
-      // Start animation
       setIsAnimating(true);
       setAnimationDirection('skip');
 
-      // Wait for animation to complete before updating state
       setTimeout(() => {
         setCurrentIndex((prev) => (prev + 1) % groups.length);
         setIsAnimating(false);
         setAnimationDirection(null);
-      }, 500); // Skip animation duration
+      }, 500);
     }
   };
 

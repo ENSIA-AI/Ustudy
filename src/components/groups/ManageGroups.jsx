@@ -778,12 +778,15 @@ export default function ManageGroups({ currentUser, searchQuery = '' }) {
                   <li key={idx}>
                     <span>{req.name || req}</span>
                     <div className="request-actions">
-                      <button
+                      <button 
+                        className="accept-group-request"
                         onClick={() => acceptRequest(showRequestsFor.id, req.id || req)}
                       >
                         Accept
                       </button>
-                      <button onClick={() => refuseRequest(showRequestsFor.id, req.id || req)}>
+                      <button 
+                        className="refuse-group-request"
+                        onClick={() => refuseRequest(showRequestsFor.id, req.id || req)}>
                         Refuse
                       </button>
                     </div>
