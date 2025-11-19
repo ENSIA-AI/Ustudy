@@ -2,13 +2,20 @@
     display: flex;
     flex-direction: column;
     max-width: 1400px;
+    margin: 0 auto;
     row-gap: 2rem;
     padding-top: 1rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
 }
 .trending-page-container .trending-page-header{
     display: flex;
     flex-direction: column;
     align-items: center;
+    row-gap: 1.5rem;
 }
 
 .trending-page-container .trending-page-header h1{
@@ -16,6 +23,7 @@
     font-weight: 500;
     letter-spacing: 0.3px;
     background: linear-gradient(90deg, #A27BFF 0%, #6DC8FF 100%);
+    background-clip: text;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     text-align: center;
@@ -69,7 +77,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0.8rem 1.6rem;
+    padding: 0.6rem 1.2rem;
     border-bottom: solid 1px #314158;
     
 }
@@ -78,17 +86,29 @@
 
     font-weight: 500;
     color: white;
-    font-size: 1.3rem;
+    font-size: 1.1rem;
 }
 
 .trending-page-container .create-community-button{
-    padding: 0.5rem 1rem;
-    border-radius: 1rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 0.8rem;
     border: none;
     background: linear-gradient(135deg, #4CC3FF 0%, #7F56D9 100%);
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    column-gap: 0.4rem;
+    cursor: pointer;
+    color: white;
+    transition: opacity 0.2s ease;
+}
+
+.trending-page-container .create-community-button:hover {
+    opacity: 0.85;
 }
 .trending-page-container .trending-commmunity-list{
-    padding: 1rem 1rem;
+    padding: 0.75rem 1rem;
     display: flex;
     flex-direction: column;
    
@@ -98,13 +118,16 @@
     display: flex;
     flex-direction: row;
     cursor: pointer;
-    padding: 1rem 1rem;
+    padding: 0.75rem 1rem;
     border-radius: 0.8rem;
-    column-gap: 1rem;
-
+    column-gap: 0.85rem;
+    background-color: #151F33;
+    transition: background-color 0.25s ease, transform 0.2s ease;
 }
+
 .trending-page-container .trending-community-container:hover{
-    background-color: #243142;
+    background-color: #2e374d;
+    transform: translateY(-2px);
 }
 
 
@@ -116,25 +139,26 @@
     width: fit-content;
 }
 .trending-page-container .trending-community-image{
-   width: 3rem;
-   height: 3rem;
+   width: 2.5rem;
+   height: 2.5rem;
    object-fit: cover;
-   border-radius: 0.5rem;
+   border-radius: 0.45rem;
 }
 .trending-page-container .trending-community-info{
     display: flex;
     flex-direction: column;
+    gap: 0.2rem;
 }
 
 .trending-page-container .trending-community-name{
     color: white;
-    font-size: 1rem;
+    font-size: 0.9rem;
     font-weight: 500;
 }
 
 .trending-page-container .trending-community-description{
     color: rgb(185, 185, 185);
-    font-size: 0.8rem;
+    font-size: 0.75rem;
       white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -143,10 +167,202 @@
 }
 .trending-page-container .trending-community-members-count{
     color: rgb(185, 185, 185);
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     display: flex;
     align-items: center;
-    column-gap: 5px;
+    column-gap: 4px;
+    margin-top: -0.1rem;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .trending-page-container {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    
+    .trending-page-container .trending-page-main {
+        flex-direction: column;
+        row-gap: 2rem;
+    }
+    
+    .trending-page-container .trending-page-side {
+        width: 100%;
+        order: 1;
+    }
+    
+    .trending-page-container .trending-posts-container {
+        order: 2;
+    }
+}
+
+@media (max-width: 768px) {
+    .trending-page-container {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+        padding-top: 0.5rem;
+        row-gap: 1.5rem;
+    }
+    
+    .trending-page-container .trending-page-header h1 {
+        font-size: 28px;
+    }
+    
+    .trending-page-container .trending-page-header .subtitle {
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+    
+    .trending-page-container .trending-posts-title {
+        font-size: 1.25rem;
+    }
+    
+    .trending-page-container .trending-communities .list-header h2 {
+        font-size: 1.1rem;
+    }
+    
+    .trending-page-container .create-community-button {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.9rem;
+    }
+    
+    .trending-page-container .trending-commmunity-list {
+        padding: 0.75rem;
+    }
+    
+    .trending-page-container .trending-community-container {
+        padding: 0.75rem;
+    }
+    
+    .trending-page-container .trending-community-image {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+    
+    .trending-page-container .trending-community-name {
+        font-size: 0.9rem;
+    }
+    
+    .trending-page-container .trending-community-description {
+        font-size: 0.75rem;
+    }
+    
+    .trending-page-container .trending-community-members-count {
+        font-size: 0.75rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .trending-page-container {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+        row-gap: 1rem;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+    
+    .trending-page-container .trending-page-header {
+        width: 100%;
+        padding: 0;
+    }
+    
+    .trending-page-container .trending-page-header h1 {
+        font-size: 22px;
+        word-wrap: break-word;
+    }
+    
+    .trending-page-container .trending-page-header .subtitle {
+        font-size: 12px;
+        margin-bottom: 15px;
+        padding: 0 0.25rem;
+        word-wrap: break-word;
+    }
+    
+    .trending-page-container .trending-page-main {
+        width: 100%;
+        min-width: 0;
+    }
+    
+    .trending-page-container .trending-posts-container {
+        width: 100%;
+        min-width: 0;
+    }
+    
+    .trending-page-container .trending-posts-title {
+        font-size: 1rem;
+    }
+    
+    .trending-page-container .trending-page-side {
+        width: 100%;
+        min-width: 0;
+    }
+    
+    .trending-page-container .trending-communities {
+        width: 100%;
+        min-width: 0;
+    }
+    
+    .trending-page-container .trending-communities .list-header {
+        padding: 0.5rem 0.75rem;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+    }
+    
+    .trending-page-container .trending-communities .list-header h2 {
+        font-size: 0.9rem;
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .trending-page-container .create-community-button {
+        padding: 0.3rem 0.6rem;
+        font-size: 0.75rem;
+        white-space: nowrap;
+    }
+    
+    .trending-page-container .trending-commmunity-list {
+        padding: 0.4rem;
+    }
+    
+    .trending-page-container .trending-community-container {
+        padding: 0.5rem;
+        column-gap: 0.6rem;
+        min-width: 0;
+    }
+    
+    .trending-page-container .trending-community-image {
+        width: 2rem;
+        height: 2rem;
+        flex-shrink: 0;
+    }
+    
+    .trending-page-container .trending-community-info {
+        min-width: 0;
+        flex: 1;
+    }
+    
+    .trending-page-container .trending-community-name {
+        font-size: 0.8rem;
+        word-wrap: break-word;
+    }
+    
+    .trending-page-container .trending-community-description {
+        font-size: 0.65rem;
+        word-wrap: break-word;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+    }
+    
+    .trending-page-container .trending-community-members-count {
+        font-size: 0.65rem;
+    }
+    
+    .trending-page-container .trending-community-members-count svg {
+        width: 12px;
+        height: 12px;
+    }
 }
 
 

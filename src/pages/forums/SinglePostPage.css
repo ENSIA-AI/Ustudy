@@ -10,21 +10,22 @@ div{
     justify-content: center;
     height: 100%;
     padding: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+    box-sizing: border-box;
 }
 
 .single-post{
     display: flex;
     flex-direction: row;
-    width: 50%;
-     background-color: #151F33;
+    width: 100%;
+    max-width: 900px;
+    background-color: #151F33;
     border: solid 1px #314158;
     border-radius: 20px;
     box-sizing: border-box;
     padding: 20px;
     gap: 20px;
-    
-
-
 }
 
 .post-main{
@@ -205,4 +206,175 @@ div{
 .comments-part .comment-form .create-comment-button svg{
     height: 1.2em;
     width: 1.2em;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .single-post-container {
+        padding: 15px;
+    }
+    
+    .single-post {
+        padding: 15px;
+        gap: 15px;
+    }
+}
+
+@media (max-width: 768px) {
+    .single-post-container {
+        padding: 12px;
+    }
+    
+    .single-post {
+        padding: 12px;
+        gap: 12px;
+        border-radius: 16px;
+    }
+    
+    .single-post .post-vote {
+        row-gap: 12px;
+        padding-top: 3px;
+    }
+    
+    .single-post .upvote-count {
+        font-size: 1rem;
+    }
+    
+    .post-main .post-part {
+        row-gap: 15px;
+        padding-bottom: 30px;
+    }
+    
+    .post-main .post-part .post-body {
+        row-gap: 1.2rem;
+    }
+    
+    .post-main .post-part .post-title {
+        font-size: 1.5rem;
+    }
+    
+    .post-main .post-part .post-text {
+        font-size: 0.95rem;
+        line-height: 1.4rem;
+    }
+    
+    .post-main .post-part .creator {
+        font-size: 0.85rem;
+        column-gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+    
+    .comments-part {
+        row-gap: 1.5rem;
+    }
+    
+    .comments-part .create-comment {
+        column-gap: 0.6rem;
+    }
+    
+    .comments-part .pfp-container {
+        width: 28px;
+    }
+    
+    .comments-part .comment-form .comment-input {
+        padding: 1rem;
+        font-size: 0.85rem;
+    }
+    
+    .comments-part .comment-form .create-comment-button {
+        padding: 0.45rem 0.9rem;
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .single-post-container {
+        padding: 10px;
+    }
+    
+    .single-post {
+        padding: 10px;
+        gap: 10px;
+        border-radius: 12px;
+    }
+    
+    .single-post .post-vote {
+        row-gap: 10px;
+        padding-top: 2px;
+    }
+    
+    .single-post button svg {
+        height: 13px;
+        width: 13px;
+    }
+    
+    .single-post .upvote-count {
+        font-size: 0.9rem;
+    }
+    
+    .post-main .post-part {
+        row-gap: 12px;
+        padding-bottom: 25px;
+    }
+    
+    .post-main .post-part .post-body {
+        row-gap: 1rem;
+    }
+    
+    .post-main .post-part .post-title {
+        font-size: 1.25rem;
+    }
+    
+    .post-main .post-part .post-text {
+        font-size: 0.9rem;
+        line-height: 1.3rem;
+    }
+    
+    .post-main .post-part .creator {
+        font-size: 0.8rem;
+        column-gap: 0.5rem;
+    }
+    
+    .post-main .post-footer {
+        padding-bottom: 0.4rem;
+    }
+    
+    .post-main .post-footer .comments {
+        font-size: 0.85rem;
+    }
+    
+    .post-main .post-footer .comments svg {
+        height: 13px;
+        width: 13px;
+    }
+    
+    .comments-part {
+        row-gap: 1.2rem;
+    }
+    
+    .comments-part .create-comment {
+        column-gap: 0.5rem;
+    }
+    
+    .comments-part .pfp-container {
+        width: 25px;
+        height: 25px;
+    }
+    
+    .comments-part .comment-form .comment-input {
+        padding: 0.8rem;
+        font-size: 0.8rem;
+        border-radius: 8px;
+    }
+    
+    .comments-part .comment-form .create-comment-button {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.85rem;
+        column-gap: 0.4rem;
+    }
+    
+    .comments-part .comment-form .create-comment-button svg {
+        height: 1em;
+        width: 1em;
+    }
 }

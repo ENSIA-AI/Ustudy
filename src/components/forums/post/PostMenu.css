@@ -32,7 +32,7 @@ li{
     overflow: hidden;
 }
 
-.dropdown-menu .report-option{
+.dropdown-menu .report-option, .dropdown-menu .edit-option{
     color: white;
 
 }

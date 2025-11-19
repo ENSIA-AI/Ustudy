@@ -11,7 +11,9 @@ import './SinglePostPage.css';
 
 export default function SinglePostPage(){
     const navigate = useNavigate();
-    const {actualUpVotes, image, id, title, textContent, createdAt, postedBy, commentsCount, communityName  } = useLoaderData();
+    
+    const post = useLoaderData();
+    const {actualUpVotes, image, id, title, textContent, createdAt, postedBy, commentsCount, communityName  } = post;
     const [upVotes, setUpVotes] = useState(() => actualUpVotes);
     const [userVote, setUserVote] = useState(() => null);
     const [now, setNow] = useState(() => new Date);
@@ -72,7 +74,7 @@ export default function SinglePostPage(){
                                 <div className="user-id"> Posted By {postedBy}</div>
                                 <div className="time-passed">{getPassedTime(createdAt, now)}</div>
                             </div>
-                            <PostMenu/>
+                            <PostMenu post={post} onDelete={() => navigate(-1)}/>
                         </div>
                         <div className="post-body">
                             <div className="post-title">{title}</div>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import React from "react";
 
-import './stylingfooter.css';
+import './Footer.css';
 
 export default function Footer (){
     return (
@@ -65,6 +65,7 @@ export default function Footer (){
         <p>Telegram</p>
         <p>Events</p>
     </div>
+    
 </div>
  </div>
  <div className="bottomsection">
@@ -100,4 +101,3 @@ export default function Footer (){
        
    
 }
-

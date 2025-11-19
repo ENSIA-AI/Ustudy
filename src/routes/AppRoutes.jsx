@@ -1,15 +1,19 @@
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import Layout from '../components/layout/Layout';
-import singlePostLoader from '../loaders/forums/singlePostLoader'
+import CommunityForm from '../components/forums/community/CommunityForm';
+import CommunityPost from '../components/forums/post/CommunityPost';
+import CommunityPostList from '../components/forums/post/CommunityPostList';
+import SinglePostPage from '../pages/forums/SinglePostPage';
+import singlePostLoader from '../loaders/forums/singlePostLoader';
+import communityPostListLoader from '../loaders/forums/demoCommunityPostListLoader';
+import TrendingPage from '../pages/forums/TrendingPage';
 import CommunityPage from '../pages/forums/CommunityPage';
 import communityPageLoader from "../loaders/forums/demoCommunityPageLoader";
 import GroupsPage from '../pages/groups/GroupsPage';
-import Events from '../components/event/Events'
-import TrendingPage from '../pages/forums/TrendingPage';
-import CoursesPage from '../pages/courses/CoursesPage';
-
-import SinglePostPage from '../pages/forums/SinglePostPage';
-
+import Events from '../components/event/Events';
+import EventDetail from '../pages/events/EventDetail';
+import Landing from '../components/landing/landing';
+import ProfilePage from '../pages/profile/ProfilePage';
 function ErrorPage(){
   return(
     <>
@@ -23,8 +27,8 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage/>,
     children: [
       {
-        path: "/groups/:userId",
-        element: <GroupsPage/>,
+        path: "/",
+        element: <Landing/>
       },
       {
         path: "/groups",
@@ -35,14 +39,20 @@ const router = createBrowserRouter([
         element: <Events/>,
       },
       {
-        path: "/courses",
-        element: <CoursesPage/>,
+        path: "/events/:eventId",
+        element: <EventDetail/>,
       },
       {
-      },     
+        path: "/profile",
+        element: <ProfilePage/>
+      },
       {
-        path:'/forums',
+        path: "/forums",
         element: <TrendingPage/>
+      },
+      {
+        path: "/forums/new",
+        element: <CommunityForm/>
       },
       {
         path: "/forums/:communityName",
@@ -52,14 +62,18 @@ const router = createBrowserRouter([
       {
         path: "/forums/posts/:postId",
         element: <SinglePostPage/>,
-        loader: singlePostLoader,
+        loader: singlePostLoader
       },
-  
+      
+      {
+        path: "/landing",
+        element: <Landing/>
+      },
       {
         path: "*",
         element: <ErrorPage/>
-      }
-    ]
+      },
+        ]
   }
 ]
 )

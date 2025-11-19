@@ -1,22 +1,37 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import './PostFormModal.css'
-export default function PostFormModal({onClose}){
+export default function PostFormModal({onClose, post}){
   const [formData, setFormData] = useState(() => ({title: "", textContent: ""}));
   const [imagePreview, setImagePreview] = useState(null);
   const [errors, setErrors] = useState({ title: "", textContent: "" });
   useEffect(() => {
-  // Disable scrolling
-  document.body.style.overflow = "hidden";
+    // Disable scrolling
+    document.body.style.overflow = "hidden";
 
-  // Hide scrollbar
-  document.body.classList.add("no-scrollbar");
+    // Hide scrollbar
+    document.body.classList.add("no-scrollbar");
 
-  return () => {
-    document.body.style.overflow = "";
-    document.body.classList.remove("no-scrollbar");
-  };
-}, []);
+    return () => {
+      document.body.style.overflow = "";
+      document.body.classList.remove("no-scrollbar");
+    };
+  }, []);
+
+  useEffect(() => {
+    if (post) {
+      setFormData({
+        title: post.title || "",
+        textContent: post.textContent || "",
+        image: post.image || null
+      });
+
+      if (post.image) {
+        setImagePreview(post.image);
+      }
+    }
+  }, [post]);
+
 
   function handleChange(event){
     const targetField = event.target.name;
@@ -59,7 +74,7 @@ export default function PostFormModal({onClose}){
                <form className="post-form" onSubmit={handleSubmit}  onClick={(e) => e.stopPropagation()} action="">
                    
                       <div className="form-header">
-                        <h2 className="form-title">Create Post</h2>
+                        <h2 className="form-title">{post ? "Edit Post" : "Create Post"}</h2>
                         <button className="close-button" onClick={onClose}>x</button>
                         <span className="validation-span"></span>
                       </div>
@@ -116,7 +131,8 @@ export default function PostFormModal({onClose}){
                    <div className="form-footer">
                       
                         <button className="cancel-btn" onClick={onClose}>Cancel</button>
-                        <button className="submit-btn" onClick={handleSubmit} type="submit">Submit</button>
+                        <button className="submit-btn" type="submit"> {post ? "Save Changes" : "Submit"}</button>
+
                     
                     
                     </div>

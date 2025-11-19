@@ -1,9 +1,15 @@
 import { useState, useEffect } from "react";
 import "./CategorySelector.css";
 
-export default function CategorySelector({ categories, onSelect }) {
+export default function CategorySelector({ categories,  onSelect, selectedCategories, selectedInterests: selectedInterestsProp}) {
+
   const [openCat, setOpenCat] = useState(null);
-  const [selectedInterests, setSelectedInterests] = useState([]);
+  const [selectedInterests, setSelectedInterests] = useState(selectedInterestsProp || []);
+
+
+  useEffect(() => {
+    setSelectedInterests(selectedInterestsProp || []);
+  }, [selectedInterestsProp]);
 
   function toggleCategory(name) {
     setOpenCat(openCat === name ? null : name);
@@ -17,16 +23,16 @@ export default function CategorySelector({ categories, onSelect }) {
     );
   }
 
-    useEffect(() => {
-    const selectedCategories = categories
+  useEffect(() => {
+    const selectedCats = categories
       .filter(cat => cat.interests.some(i => selectedInterests.includes(i)))
       .map(cat => cat.name);
 
     onSelect({
-      categories: selectedCategories,
+      categories: selectedCats,
       interests: selectedInterests
     });
-  }, [ selectedInterests]);
+  }, [selectedInterests]);
 
   return (
     <div className="category-selector">
