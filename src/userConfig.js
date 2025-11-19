@@ -1,4 +1,4 @@
-export const USER_TYPE = 'instructor';
+export const USER_TYPE = 'student'; // Change to 'student' or 'instructor' as needed
 
 export const USER_PROFILE = Object.freeze({
   student: {

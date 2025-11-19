@@ -104,7 +104,7 @@ const categories = ["All Categories", "Web Development", "Design", "Machine Lear
 const levels = ["All Levels", "Beginner", "Intermediate", "Advanced"];
 const sortOptions = ["Most Popular", "Newest", "Highest Rated", "Price: Low to High", "Price: High to Low"];
 
-export default function CourseCatalog() {
+export default function CourseCatalog({ onEnroll, enrolledCourseIds = [] }) {
   const [courses] = useState(SAMPLE_COURSES);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All Categories");
@@ -371,16 +371,30 @@ export default function CourseCatalog() {
               <strong>Price:</strong> {selectedCourse.price === 0 ? "Free" : `$${selectedCourse.price}`}
             </p>
             <div style={{ display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap" }}>
-              <button
-                type="button"
-                className="modal-start-btn"
-                onClick={() => {
-                  alert("Starting course...");
-                  setSelectedCourse(null);
-                }}
-              >
-                Start course
-              </button>
+              {enrolledCourseIds.includes(selectedCourse.id) ? (
+                <button
+                  type="button"
+                  className="modal-enrolled-btn"
+                  disabled
+                  style={{ background: "#334155", cursor: "not-allowed" }}
+                >
+                  ✓ Already Enrolled
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="modal-start-btn"
+                  onClick={() => {
+                    if (onEnroll) {
+                      onEnroll(selectedCourse);
+                      alert(`Successfully enrolled in ${selectedCourse.title}!`);
+                      setSelectedCourse(null);
+                    }
+                  }}
+                >
+                  Enroll Now
+                </button>
+              )}
               <button
                 type="button"
                 className="modal-google-drive-btn"
