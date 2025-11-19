@@ -1,0 +1,99 @@
+[
+    {
+      "name": "Frontend Development",
+      "interests": [
+        "React",
+        "Vue.js",
+        "Angular",
+        "Svelte",
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "TypeScript",
+        "UI/UX Design",
+        "Web Animations"
+      ]
+    },
+    {
+      "name": "Backend Development",
+      "interests": [
+        "Node.js",
+        "Express",
+        "Django",
+        "Flask",
+        "Ruby on Rails",
+        "PHP",
+        "REST APIs",
+        "GraphQL",
+        "Databases",
+        "Authentication"
+      ]
+    },
+    {
+      "name": "Data Science & Machine Learning",
+      "interests": [
+        "Python",
+        "R",
+        "Pandas",
+        "NumPy",
+        "Scikit-learn",
+        "TensorFlow",
+        "PyTorch",
+        "Data Visualization",
+        "Statistics",
+        "Deep Learning"
+      ]
+    },
+    {
+      "name": "Mobile Development",
+      "interests": [
+        "React Native",
+        "Flutter",
+        "Swift",
+        "Kotlin",
+        "Android",
+        "iOS",
+        "Mobile UI/UX",
+        "Cross-platform Apps"
+      ]
+    },
+    {
+      "name": "DevOps & Cloud",
+      "interests": [
+        "AWS",
+        "Azure",
+        "Docker",
+        "Kubernetes",
+        "CI/CD",
+        "Terraform",
+        "Linux Server",
+        "Monitoring & Logging"
+      ]
+    },
+    {
+      "name": "Programming Languages",
+      "interests": [
+        "Python",
+        "JavaScript",
+        "Java",
+        "C++",
+        "C#",
+        "Go",
+        "Rust",
+        "Ruby",
+        "PHP"
+      ]
+    },
+    {
+      "name": "General Tech & Learning",
+      "interests": [
+        "Open Source",
+        "Tech News",
+        "Coding Challenges",
+        "Algorithms & Data Structures",
+        "Portfolio Projects",
+        "Career Advice",
+        "Interview Prep"
+      ]
+    }
+]

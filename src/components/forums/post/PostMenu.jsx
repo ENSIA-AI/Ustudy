@@ -24,7 +24,7 @@ export default function PostMenu(){
             }
         };
         document.addEventListener("mousedown" , handleClickOutisde);
-        return () => { //clean up function
+        return () => { 
             document.removeEventListener("mousedown", handleClickOutisde);
         }
     },[])

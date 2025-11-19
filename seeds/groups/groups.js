@@ -83,7 +83,4 @@ export const sampleGroups = [
 
 export const skillLevels = ['Beginner', 'Intermediate', 'Advanced'];
 export const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-export const allTags = [
-  'Machine Learning', 'Python', 'TensorFlow', 'React', 'JavaScript', 
-  'Node.js', 'PyTorch', 'Data Analysis'
-];
+// Tags are now managed in seeds/tags/tags.js

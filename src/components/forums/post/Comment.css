@@ -1,0 +1,61 @@
+.single-comment button {
+    background-color:#314158;
+
+}
+.single-comment{
+    display: flex;
+    flex-direction: column;
+    background-color: #1E2A3E;
+    padding: 0.5rem 1rem;
+    row-gap: 1rem;
+    border-radius: 0.5rem;
+    border: solid 1px #314158;
+    color: white;
+}
+.single-comment .comment-head{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.single-comment .comment-user{
+    display: flex;
+    align-items: center;
+    column-gap: 0.5rem;
+}
+
+.single-comment .time-passed{
+    color: rgb(185, 185, 185);
+    font-size: 0.7rem;
+
+
+}
+.single-comment .comment-footer{
+    display: flex;
+    justify-content: flex-start;
+}
+
+.single-comment .comment-vote{
+    color: white;
+    
+
+}
+.single-comment .comment-vote button{
+    color: white;
+    background-color: #151F33;
+    padding: 0.3rem 0.6rem;
+    display: flex;
+    
+    justify-content: space-between;
+    font-weight: 600;
+    align-items: center;
+    row-gap: 0.2rem;
+ 
+}
+.single-comment .comment-vote svg{
+    width: 1em;
+    height: 1em;
+}
+.single-comment .post-options .more-button{
+    background-color: #1E2A3E;
+}
