@@ -2,7 +2,6 @@ import {useEffect, useState} from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowUp, ArrowDown, User } from "lucide-react"
 import {getPassedTime} from '../../../../utils/helpers';
-import image from './../../../assets/images/pfp-image.jpeg';
 
 import PostMenu from "./PostMenu"
 import "./CommunityPost.css";
@@ -10,7 +9,8 @@ import './TrendingPost.css';
 
 
 
-export default function TrendingPost({title, textContent, communityName, createdAt, actualUpVotes, commentsCount, id}){
+export default function TrendingPost({title, textContent, image, communityName, createdAt, actualUpVotes, commentsCount, id}){
+    const post = {title, textContent, image, communityName, createdAt, actualUpVotes, commentsCount, id}
     const navigate = useNavigate();
     const [upVotes, setUpVotes] = useState(() => actualUpVotes);
     const [userVote, setUserVote] = useState(() => null);
@@ -47,7 +47,7 @@ export default function TrendingPost({title, textContent, communityName, created
         navigate(`/forums/posts/${id}`);
     }
 
-    
+    console.log(textContent);
     return (
         <div className="post" onClick={handleClick}>
             <div className="post-vote">
@@ -74,11 +74,16 @@ export default function TrendingPost({title, textContent, communityName, created
                                 #{communityName}</div>
                         <div className="time-passed">{getPassedTime(createdAt, now)}</div>
                     </div>
-                    <PostMenu/>
+                    <PostMenu post={post}/>
                 </div>
                 <div className="post-body">
                     <div className="post-title">{title}</div>
                     <div className="post-text">{textContent}</div>
+                    {image && (
+                        <div className="post-image-container">
+                            <img src={image} alt="Post image" className="post-image" />
+                        </div>
+                    )}
                 </div>
                 <div className="post-footer">
                     <div className='comments'>

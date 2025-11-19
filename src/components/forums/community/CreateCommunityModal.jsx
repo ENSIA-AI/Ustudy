@@ -1,11 +1,11 @@
-
 import { createPortal } from "react-dom";
 import { useState, useEffect } from "react";
 
 import Step1BasicInfo from "./Step1BasicInfo";
 import Step2Categories from "./Step2Categories";
 import './CreateCommunityModal.css'
-export default function CreateCommunityModal({ onClose }) {
+
+export default function CreateCommunityModal({ onClose, community }) {
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState({
     name: "",
@@ -26,6 +26,18 @@ export default function CreateCommunityModal({ onClose }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (community) {
+      setFormData({
+        name: community.name || "",
+        description: community.description || "",
+        rules: community.communityRules?.join("\n") || "",
+        categories: community.categories || [],
+        interests: community.communityInterests || []
+      });
+    }
+  }, [community]);
+
   function next() {
     setCurrentStep(prev => prev + 1);
   }
@@ -36,16 +48,14 @@ export default function CreateCommunityModal({ onClose }) {
 
   return createPortal(
     <div className="overlay" onClick={onClose}>
-      <div
-        className="modal-container"
-        onClick={(e) => e.stopPropagation()} 
-      >
+      <div className="modal-container" onClick={(e) => e.stopPropagation()}>
         {currentStep === 1 && (
           <Step1BasicInfo
             formData={formData}
             setFormData={setFormData}
             next={next}
             onClose={onClose}
+            isEdit={!!community}
           />
         )}
 
@@ -55,6 +65,7 @@ export default function CreateCommunityModal({ onClose }) {
             setFormData={setFormData}
             onClose={onClose}
             back={back}
+            isEdit={!!community}
           />
         )}
       </div>

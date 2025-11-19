@@ -1,17 +1,22 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./Step1BasicInfo.css";
 
-export default function Step1BasicInfo({ formData, setFormData, next, onClose }) {
-  const [imagePreview, setImagePreview] = useState(
-    formData.image ? URL.createObjectURL(formData.image) : null
-  );
+export default function Step1BasicInfo({ formData, setFormData, next, onClose, isEdit }) {
+  const [imagePreview, setImagePreview] = useState(null);
+
+  useEffect(() => {
+    if (formData.image instanceof File) {
+      setImagePreview(URL.createObjectURL(formData.image));
+    } else if (typeof formData.image === "string") {
+      setImagePreview(formData.image);
+    }
+  }, [formData.image]);
 
   function handleImageChange(e) {
     const file = e.target.files[0];
     if (!file) return;
 
     const previewUrl = URL.createObjectURL(file);
-
     setFormData({ ...formData, image: file });
     setImagePreview(previewUrl);
   }
@@ -24,10 +29,9 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose })
   return (
     <div className="create-community-modal">
       <div className="create-community-header">
-        <span>Create a New Community</span>
+        <span>{isEdit ? "Edit Community" : "Create a New Community"}</span>
         <span>Step 1 of 2</span>
       </div>
-
 
       <div className="create-community-row">
         <label htmlFor="input-community-name">Community Name: </label>
@@ -40,7 +44,6 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose })
         />
       </div>
 
-
       <div className="create-community-row">
         <label htmlFor="input-community-description">Community Description</label>
         <textarea
@@ -51,7 +54,6 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose })
         />
       </div>
 
- 
       <div className="create-community-row">
         <label htmlFor="input-community-rules">Community Rules</label>
         <textarea
@@ -63,10 +65,7 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose })
         <span className="input-reminder">Write each rule in a seperate line</span>
       </div>
 
-
       <div className="create-community-row">
-
-
         <label className="upload-image">
           <input
             type="file"
@@ -97,10 +96,9 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose })
         )}
       </div>
 
- 
       <div className="modal-form-footer">
         <button onClick={onClose}>Cancel</button>
-        <button onClick={next}>Next: Choose Categories →</button>
+        <button onClick={next}>{isEdit ? "Next →" : "Next: Choose Categories →"}</button>
       </div>
     </div>
   );

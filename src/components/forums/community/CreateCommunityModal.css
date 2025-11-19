@@ -16,4 +16,21 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 1rem;
+    box-sizing: border-box;
+}
+
+/* Responsive Design */
+@media (max-width: 480px) {
+    .overlay {
+        padding: 0;
+        align-items: flex-start;
+        padding-top: 1rem;
+    }
+    
+    .overlay .modal-container {
+        align-items: flex-start;
+        padding-top: 1rem;
+        padding: 1rem;
+    }
 }

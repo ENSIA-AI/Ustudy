@@ -26,28 +26,49 @@
     flex-direction: column;
     border: 1px solid rgba(0, 211, 243, 0.2);
     row-gap: 10px;
+    animation: fadeIn 0.25s ease;
 }
 
 .post-form .form-header{
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
+    position: relative;
+}
+
+.post-form .form-title{
+    flex: 1;
+    color: white;
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.post-form .validation-span{
+    display: none;
 }
 
 .post-form .close-button{
-    background-color:#0F172A;;
+    background-color:#0F172A;
     border: none;
     color:rgb(185, 185, 185);
+    cursor: pointer;
+    font-size: 1.5rem;
+    padding: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    transition: color 0.2s ease;
+}
+
+.post-form .close-button:hover{
+    color: white;
 }
 
 .post-form .input-label{
     color: white;
-}
-
-.post-form .form-title{
-    color: white;
-    font-weight: bold;
-    font-size: 1.2rem;
 }
 
 .post-form .form-row{
@@ -187,5 +208,117 @@
 
 .remove-image-btn:hover {
   background-color: #b91c1c;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .post-form {
+        width: 90%;
+        max-width: 90%;
+        padding: 1.5rem;
+    }
+    
+    .post-form .form-title {
+        font-size: 1.3rem;
+    }
+    
+    .post-form .input-label {
+        font-size: 1rem;
+    }
+    
+    #input-post-title,
+    #input-post-text {
+        font-size: 1rem;
+        padding: 0.75rem;
+    }
+    
+    #input-post-title {
+        height: 2.5rem;
+    }
+    
+    .post-form .form-footer button {
+        padding: 0.6rem 1.2rem;
+        font-size: 1rem;
+    }
+    
+    .post-form .upload-image {
+        padding: 0.6rem 1rem;
+        font-size: 1rem;
+    }
+    
+    .post-form .upload-image svg {
+        height: 18px;
+        width: 18px;
+    }
+    
+    .error-span {
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .overlay {
+        padding: 1rem;
+        align-items: flex-start;
+        padding-top: 2rem;
+    }
+    
+    .post-form {
+        width: 100%;
+        max-width: 100%;
+        padding: 1.25rem;
+        border-radius: 0.75rem;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+    
+    .post-form .form-title {
+        font-size: 1.2rem;
+    }
+    
+    .post-form .input-label {
+        font-size: 0.95rem;
+    }
+    
+    #input-post-title,
+    #input-post-text {
+        font-size: 0.95rem;
+        padding: 0.7rem;
+    }
+    
+    #input-post-title {
+        height: 2.25rem;
+    }
+    
+    .post-form .form-footer {
+        flex-direction: column;
+        row-gap: 0.75rem;
+    }
+    
+    .post-form .form-footer button {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        font-size: 0.95rem;
+    }
+    
+    .post-form .upload-image {
+        padding: 0.5rem 0.9rem;
+        font-size: 0.95rem;
+    }
+    
+    .error-span {
+        font-size: 0.85rem;
+    }
 }
 

@@ -5,7 +5,8 @@ export async function communityPostListLoader({ params }) {
   const {communityName} = params;
   const community = communitiesData.find(c => c.name === communityName);
   const communityPosts = postsData.filter(p => p.communityName === communityName);
-  const data = {communityPosts, community}
+  const reportedPosts = communityPosts.filter(p => community.reportedPosts.includes(p.id));
+  const data = {communityPosts, community, reportedPosts}
   return data;
 }
 export default communityPostListLoader;

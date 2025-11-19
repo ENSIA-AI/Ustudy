@@ -45,3 +45,36 @@
   background: #5b74f6;
   color: white;
 }
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .category-header {
+        font-size: 1.1rem;
+    }
+    
+    .interest-pill {
+        padding: 0.5rem 1rem;
+        font-size: 0.95rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .category-block {
+        padding: 1rem;
+        border-radius: 12px;
+    }
+    
+    .category-header {
+        font-size: 1rem;
+    }
+    
+    .interests-list {
+        gap: 0.5rem;
+    }
+    
+    .interest-pill {
+        padding: 0.45rem 0.9rem;
+        font-size: 0.9rem;
+        border-radius: 18px;
+    }
+}
