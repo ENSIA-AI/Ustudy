@@ -30,6 +30,11 @@
 
 
 }
+.single-comment .comment-body{
+    color: rgb(185, 185, 185);
+    font-size: 0.85rem;
+    line-height: 1.4rem;
+}
 .single-comment .comment-footer{
     display: flex;
     justify-content: flex-start;
@@ -43,14 +48,14 @@
 .single-comment .comment-vote button{
     color: white;
     background-color: #151F33;
-    padding: 0.4rem 0.8rem;
+    padding: 0.45rem 0.8rem;
     display: flex;
     align-items: center;
     justify-content: center;
     column-gap: 0.4rem;
     font-weight: 600;
     border: none;
-    border-radius: 0.6rem;
+    border-radius: 0.5rem;
     cursor: pointer;
     transition: all 0.2s ease;
     font-size: 0.85rem;
@@ -66,8 +71,8 @@
 }
 
 .single-comment .comment-vote svg{
-    width: 1.1em;
-    height: 1.1em;
+    width: 1em;
+    height: 1em;
     transition: transform 0.2s ease;
 }
 
@@ -76,4 +81,42 @@
 }
 .single-comment .post-options .more-button{
     background-color: #1E2A3E;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .single-comment .comment-body {
+        font-size: 0.8rem;
+        line-height: 1.3rem;
+    }
+    
+    .single-comment .comment-vote button {
+        padding: 0.4rem 0.7rem;
+        font-size: 0.8rem;
+        border-radius: 0.45rem;
+    }
+    
+    .single-comment .comment-vote svg {
+        width: 0.95em;
+        height: 0.95em;
+    }
+}
+
+@media (max-width: 480px) {
+    .single-comment .comment-body {
+        font-size: 0.75rem;
+        line-height: 1.25rem;
+    }
+    
+    .single-comment .comment-vote button {
+        padding: 0.35rem 0.6rem;
+        font-size: 0.75rem;
+        column-gap: 0.3rem;
+        border-radius: 0.4rem;
+    }
+    
+    .single-comment .comment-vote svg {
+        width: 0.9em;
+        height: 0.9em;
+    }
 }

@@ -147,3 +147,81 @@
     }
 }
 
+/* Responsive Design */
+@media (max-width: 768px) {
+    .comment-edit-form {
+        width: 90%;
+        max-width: 90%;
+        padding: 1.5rem;
+    }
+    
+    .comment-edit-form .form-title {
+        font-size: 1.3rem;
+    }
+    
+    .comment-edit-form .input-label {
+        font-size: 1rem;
+    }
+    
+    #input-comment-text {
+        font-size: 1rem;
+        padding: 0.75rem;
+        min-height: 120px;
+    }
+    
+    .comment-edit-form .form-footer button {
+        padding: 0.6rem 1.2rem;
+        font-size: 1rem;
+    }
+    
+    .error-span {
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .overlay {
+        padding: 1rem;
+        align-items: flex-start;
+        padding-top: 2rem;
+    }
+    
+    .comment-edit-form {
+        width: 100%;
+        max-width: 100%;
+        padding: 1.25rem;
+        border-radius: 0.75rem;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+    
+    .comment-edit-form .form-title {
+        font-size: 1.2rem;
+    }
+    
+    .comment-edit-form .input-label {
+        font-size: 0.95rem;
+    }
+    
+    #input-comment-text {
+        font-size: 0.95rem;
+        padding: 0.7rem;
+        min-height: 100px;
+    }
+    
+    .comment-edit-form .form-footer {
+        flex-direction: column;
+        row-gap: 0.75rem;
+    }
+    
+    .comment-edit-form .form-footer button {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        font-size: 0.95rem;
+    }
+    
+    .error-span {
+        font-size: 0.85rem;
+    }
+}
+

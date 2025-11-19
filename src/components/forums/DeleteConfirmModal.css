@@ -83,3 +83,61 @@
     transform: scale(1);
   }
 }
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .delete-overlay .delete-modal {
+        width: 90%;
+        max-width: 90%;
+        padding: 1.5rem;
+    }
+    
+    .delete-overlay .delete-modal h3 {
+        font-size: 1.3rem;
+    }
+    
+    .delete-overlay .delete-modal p {
+        font-size: 1rem;
+    }
+    
+    .delete-overlay .cancel-btn,
+    .delete-overlay .delete-btn {
+        padding: 0.6rem 1.2rem;
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .delete-overlay {
+        padding: 1rem;
+        align-items: flex-start;
+        padding-top: 2rem;
+    }
+    
+    .delete-overlay .delete-modal {
+        width: 100%;
+        max-width: 100%;
+        padding: 1.25rem;
+        border-radius: 0.75rem;
+    }
+    
+    .delete-overlay .delete-modal h3 {
+        font-size: 1.2rem;
+    }
+    
+    .delete-overlay .delete-modal p {
+        font-size: 0.95rem;
+    }
+    
+    .delete-overlay .delete-buttons {
+        flex-direction: column;
+        row-gap: 0.75rem;
+    }
+    
+    .delete-overlay .cancel-btn,
+    .delete-overlay .delete-btn {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        font-size: 0.95rem;
+    }
+}

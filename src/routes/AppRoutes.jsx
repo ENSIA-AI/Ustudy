@@ -5,15 +5,16 @@ import CommunityPost from '../components/forums/post/CommunityPost';
 import CommunityPostList from '../components/forums/post/CommunityPostList';
 import SinglePostPage from '../pages/forums/SinglePostPage';
 import singlePostLoader from '../loaders/forums/singlePostLoader';
-import communityPostListLoader from '../loaders/forums/demoCommunityPostListLoader';
 import TrendingPage from '../pages/forums/TrendingPage';
 import CommunityPage from '../pages/forums/CommunityPage';
-import communityPageLoader from "../loaders/forums/demoCommunityPageLoader";
+import communityPageLoader from "../loaders/forums/communityPageLoader";
 import GroupsPage from '../pages/groups/GroupsPage';
 import Events from '../components/event/Events';
 import EventDetail from '../pages/events/EventDetail';
 import Landing from '../components/landing/landing';
 import ProfilePage from '../pages/profile/ProfilePage';
+import ProtectedRoute from '../components/auth/ProtectedRoute';
+import CoursesPage from '../pages/courses/CoursesPage';
 function ErrorPage(){
   return(
     <>
@@ -32,37 +33,79 @@ const router = createBrowserRouter([
       },
       {
         path: "/groups",
-        element: <GroupsPage/>,
+        element: (
+          <ProtectedRoute>
+            <GroupsPage/>
+          </ProtectedRoute>
+        ),
       },
       {
         path: "/events",
-        element: <Events/>,
+        element: (
+          <ProtectedRoute>
+            <Events/>
+          </ProtectedRoute>
+        ),
       },
       {
         path: "/events/:eventId",
-        element: <EventDetail/>,
+        element: (
+          <ProtectedRoute>
+            <EventDetail/>
+          </ProtectedRoute>
+        ),
       },
       {
         path: "/profile",
-        element: <ProfilePage/>
+        element: (
+          <ProtectedRoute>
+            <ProfilePage/>
+          </ProtectedRoute>
+        )
       },
       {
         path: "/forums",
-        element: <TrendingPage/>
+        element: (
+          <ProtectedRoute>
+            <TrendingPage/>
+          </ProtectedRoute>
+        )
       },
       {
         path: "/forums/new",
-        element: <CommunityForm/>
+        element: (
+          <ProtectedRoute>
+            <CommunityForm/>
+          </ProtectedRoute>
+        )
       },
       {
         path: "/forums/:communityName",
-        element: <CommunityPage/>,
+        element: (
+          <ProtectedRoute>
+            <CommunityPage/>
+          </ProtectedRoute>
+        ),
         loader: communityPageLoader,
       },
       {
         path: "/forums/posts/:postId",
-        element: <SinglePostPage/>,
+        element: (
+          <ProtectedRoute>
+            <SinglePostPage/>
+          </ProtectedRoute>
+        ),
         loader: singlePostLoader
+      },
+
+      {
+        path:"/courses",
+        element: (
+          <ProtectedRoute>
+            <CoursesPage/>
+          </ProtectedRoute>
+        )
+        
       },
       
       {

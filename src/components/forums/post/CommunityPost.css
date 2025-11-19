@@ -103,6 +103,22 @@
     text-overflow: ellipsis;
 }
 
+.post .post-image-container {
+    margin-top: 0.5rem;
+    width: 100%;
+    border-radius: 0.75rem;
+    overflow: hidden;
+}
+
+.post .post-image {
+    width: 100%;
+    height: auto;
+    max-height: 500px;
+    object-fit: contain;
+    display: block;
+    border-radius: 0.75rem;
+}
+
 .post .post-footer{
     display: flex;
     flex-direction: row;
@@ -116,6 +132,7 @@
     column-gap: 5px;
     align-items: center;
     color: rgb(185, 185, 185);
+    font-size: 0.85rem;
 }
 
 /* Responsive Design for Posts */
@@ -157,7 +174,11 @@
     }
     
     .post .post-footer .comments {
-        font-size: 0.85rem;
+        font-size: 0.75rem;
+    }
+    
+    .post .post-image {
+        max-height: 300px;
     }
 }
 
@@ -203,6 +224,10 @@
     }
     
     .post .post-footer .comments {
-        font-size: 0.8rem;
+        font-size: 0.7rem;
+    }
+    
+    .post .post-image {
+        max-height: 250px;
     }
 }

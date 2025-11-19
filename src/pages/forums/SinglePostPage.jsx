@@ -12,11 +12,13 @@ import './SinglePostPage.css';
 export default function SinglePostPage(){
     const navigate = useNavigate();
     
-    const post = useLoaderData();
-    const {actualUpVotes, image, id, title, textContent, createdAt, postedBy, commentsCount, communityName  } = post;
+   const post = useLoaderData();
+
+    const {actualUpVotes, image, id, title, textContent, createdAt, createdBy, commentsCount, communityName, userImage  } = post;
     const [upVotes, setUpVotes] = useState(() => actualUpVotes);
     const [userVote, setUserVote] = useState(() => null);
     const [now, setNow] = useState(() => new Date);
+    
     useEffect(() => {
         const interval = setInterval(() => setNow(new Date), 1000 * 60 * 3); //refreshes the actual time every 3 minutes
         return clearInterval(interval);
@@ -71,7 +73,7 @@ export default function SinglePostPage(){
                                     onClick={() => {
                                     navigate(`/forums/${communityName}`);}}>
                                         #{communityName}</div>
-                                <div className="user-id"> Posted By {postedBy}</div>
+                                <div className="user-id"> Posted By  {createdBy}</div>
                                 <div className="time-passed">{getPassedTime(createdAt, now)}</div>
                             </div>
                             <PostMenu post={post} onDelete={() => navigate(-1)}/>
@@ -79,6 +81,11 @@ export default function SinglePostPage(){
                         <div className="post-body">
                             <div className="post-title">{title}</div>
                             <div className="post-text">{textContent}</div>
+                            {image && (
+                                <div className="post-image-container">
+                                    <img src={image} alt="Post image" className="post-image" />
+                                </div>
+                            )}
                         </div>
                         <div className="post-footer">
                             <div className='comments'>
@@ -89,7 +96,7 @@ export default function SinglePostPage(){
                          <div className="comments-part">
                             <div className="create-comment">
                                 <div className="pfp-container ">
-                                    <img className="pfp-image" src={pfpImage} alt="" />
+                                    <img className="pfp-image" src={userImage} alt="" />
                                 </div>
                                 <form className="comment-form">
                                     <textarea onChange={handleChangeComment} className='comment-input' name="" id="" placeholder='What are your thoughts ?'></textarea>

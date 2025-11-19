@@ -123,6 +123,22 @@ div{
     white-space: pre-line;
 }
 
+.post-main .post-part .post-image-container {
+    margin-top: 0.5rem;
+    width: 100%;
+    border-radius: 0.75rem;
+    overflow: hidden;
+}
+
+.post-main .post-part .post-image {
+    width: 100%;
+    height: auto;
+    max-height: 600px;
+    object-fit: contain;
+    display: block;
+    border-radius: 0.75rem;
+}
+
 .post-main .post-footer{
     display: flex;
     align-items: center;
@@ -137,6 +153,7 @@ div{
     column-gap: 5px;
     align-items: center;
     color: rgb(185, 185, 185);
+    font-size: 0.85rem;
 }
 
 .comments-part{
@@ -258,10 +275,18 @@ div{
         line-height: 1.4rem;
     }
     
+    .post-main .post-part .post-image {
+        max-height: 400px;
+    }
+    
     .post-main .post-part .creator {
         font-size: 0.85rem;
         column-gap: 0.75rem;
         flex-wrap: wrap;
+    }
+    
+    .post-main .post-footer .comments {
+        font-size: 0.8rem;
     }
     
     .comments-part {
@@ -330,6 +355,10 @@ div{
         line-height: 1.3rem;
     }
     
+    .post-main .post-part .post-image {
+        max-height: 300px;
+    }
+    
     .post-main .post-part .creator {
         font-size: 0.8rem;
         column-gap: 0.5rem;
@@ -340,7 +369,7 @@ div{
     }
     
     .post-main .post-footer .comments {
-        font-size: 0.85rem;
+        font-size: 0.75rem;
     }
     
     .post-main .post-footer .comments svg {

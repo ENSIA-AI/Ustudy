@@ -182,3 +182,102 @@
         transform: scale(1);
     }
 }
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .create-community-modal {
+        width: 90%;
+        max-width: 90%;
+        padding: 1.5rem;
+    }
+    
+    .create-community-modal .create-community-header {
+        font-size: 1.2rem;
+    }
+    
+    .create-community-modal .create-community-row label {
+        font-size: 1rem;
+    }
+    
+    #input-community-name,
+    #input-community-description,
+    #input-community-rules {
+        font-size: 1rem;
+        padding: 0.75rem;
+    }
+    
+    #input-community-name {
+        height: 2.5rem;
+    }
+    
+    #input-community-description,
+    #input-community-rules {
+        min-height: 120px;
+    }
+    
+    .create-community-modal .modal-form-footer button {
+        padding: 0.6rem 1.2rem;
+        font-size: 1rem;
+    }
+    
+    .create-community-modal .upload-image {
+        padding: 0.6rem 1rem;
+        font-size: 1rem;
+    }
+    
+    .create-community-modal .upload-image svg {
+        height: 18px;
+        width: 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    .create-community-modal {
+        width: 100%;
+        max-width: 100%;
+        padding: 1.25rem;
+        border-radius: 0.75rem;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+    
+    .create-community-modal .create-community-header {
+        font-size: 1.1rem;
+    }
+    
+    .create-community-modal .create-community-row label {
+        font-size: 0.95rem;
+    }
+    
+    #input-community-name,
+    #input-community-description,
+    #input-community-rules {
+        font-size: 0.95rem;
+        padding: 0.7rem;
+    }
+    
+    #input-community-name {
+        height: 2.25rem;
+    }
+    
+    #input-community-description,
+    #input-community-rules {
+        min-height: 100px;
+    }
+    
+    .create-community-modal .modal-form-footer {
+        flex-direction: column;
+        row-gap: 0.75rem;
+    }
+    
+    .create-community-modal .modal-form-footer button {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        font-size: 0.95rem;
+    }
+    
+    .create-community-modal .upload-image {
+        padding: 0.5rem 0.9rem;
+        font-size: 0.95rem;
+    }
+}

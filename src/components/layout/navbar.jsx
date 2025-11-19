@@ -1,16 +1,13 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import React from "react";
 import profile from '../../assets/images/tswira.jpeg';
 import './navbar.css';
 import { useNavigate } from "react-router-dom";
+import { useAuth } from '../../context/AuthContext';
 
 export default function Navbar() {
   const navigate = useNavigate();
-  
-  const [user, setUser] = useState(() => {
-    const stored = localStorage.getItem('ustudy_user');
-    return stored ? JSON.parse(stored) : null;
-  });
+  const { user, login } = useAuth();
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -19,20 +16,6 @@ export default function Navbar() {
   const [loginPassword, setLoginPassword] = useState('');
   const [emailError, setEmailError] = useState('');
   const [passwordError, setPasswordError] = useState('');
-
-  useEffect(() => {
-    const syncUser = () => {
-      const stored = localStorage.getItem('ustudy_user');
-      setUser(stored ? JSON.parse(stored) : null);
-    };
-
-    window.addEventListener('storage', syncUser);
-    window.addEventListener('ustudy:user-change', syncUser);
-    return () => {
-      window.removeEventListener('storage', syncUser);
-      window.removeEventListener('ustudy:user-change', syncUser);
-    };
-  }, []);
 
   // ✅ Validation helpers
   const isValidEmail = (email) => {
@@ -83,15 +66,12 @@ export default function Navbar() {
       return;
     }
 
-    // ✅ Simulate successful login
-    const loggedInUser = {
-      id: 1,
-      name: "Alex Chen",
-      email: loginEmail,
-    };
-    setUser(loggedInUser);
-    localStorage.setItem('ustudy_user', JSON.stringify(loggedInUser));
-    window.dispatchEvent(new Event('ustudy:user-change'));
+    // ✅ Use AuthContext login function
+    const username = loginEmail.split('@')[0] || 'user';
+    const role = 'student'; // Default to student, can be made configurable
+    const image = null;
+    
+    login(username, role, image);
     
     // Reset & close
     setLoginEmail('');
@@ -99,6 +79,9 @@ export default function Navbar() {
     setEmailError('');
     setPasswordError('');
     setShowLoginModal(false);
+    
+    // Navigate to a protected route after login
+    navigate('/forums');
   };
 
   const scrollToSignup = () => {
@@ -160,7 +143,6 @@ export default function Navbar() {
           <div id="leftside" className={isMobileMenuOpen ? 'mobile-open' : ''}>
             <div className="navigationitems">
               <div onClick={() => { navigate("/forums"); setIsMobileMenuOpen(false); }} className="Forums">Forums</div>
-              <div onClick={() => { navigate("/roadmaps"); setIsMobileMenuOpen(false); }} className="Roadmap">Roadmap</div>
               <div onClick={() => { navigate("/groups"); setIsMobileMenuOpen(false); }} className="Groups">Groups</div>
               <div onClick={() => { navigate("/events"); setIsMobileMenuOpen(false); }} className="Events">Events</div>
               <div onClick={() => { navigate("/courses"); setIsMobileMenuOpen(false); }} className="courses">Courses</div>

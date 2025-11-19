@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import './ProfilePage.css';
 
 const TABS = [
@@ -28,6 +29,7 @@ const initialPreferences = {
 
 export default function ProfilePage() {
   const navigate = useNavigate();
+  const { logout } = useAuth();
   const [activeTab, setActiveTab] = useState('profile');
   const [preferences, setPreferences] = useState(initialPreferences);
   const [isEditing, setIsEditing] = useState(false);
@@ -59,8 +61,8 @@ export default function ProfilePage() {
 
   const handleLogout = () => {
     if (window.confirm('Are you sure you want to log out?')) {
-      localStorage.removeItem('ustudy_user');
-      window.dispatchEvent(new Event('ustudy:user-change'));
+      // Use logout from AuthContext
+      logout();
       navigate('/');
     }
   };
@@ -78,7 +80,7 @@ export default function ProfilePage() {
       errors.email = 'Please enter a valid email address';
     }
     
-    if (profileData.phone && !/^[\d\s\-\+\(\)]+$/.test(profileData.phone)) {
+    if (profileData.phone && !/^[\d\s\-+()]+$/.test(profileData.phone)) {
       errors.phone = 'Please enter a valid phone number';
     }
     

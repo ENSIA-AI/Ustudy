@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Sparkles,
@@ -17,47 +17,14 @@ import {
   UserPlus,
   MessageCircle
 } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import './Landing.css';
 
 export default function Landing() {
   const navigate = useNavigate();
+  const { user, login } = useAuth();
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [isStudent, setIsStudent] = useState(true);
-  const [user, setUser] = useState(() => {
-    const stored = localStorage.getItem('ustudy_user');
-    return stored ? JSON.parse(stored) : null;
-  });
-
-  useEffect(() => {
-    if (user) {
-      localStorage.setItem('ustudy_user', JSON.stringify(user));
-    } else {
-      localStorage.removeItem('ustudy_user');
-    }
-    window.dispatchEvent(new Event('ustudy:user-change'));
-  }, [user]);
-
-  useEffect(() => {
-    const syncUserFromStorage = () => {
-      const stored = localStorage.getItem('ustudy_user');
-      const parsed = stored ? JSON.parse(stored) : null;
-      setUser((prev) => {
-        const prevString = prev ? JSON.stringify(prev) : null;
-        const nextString = parsed ? JSON.stringify(parsed) : null;
-        if (prevString === nextString) {
-          return prev;
-        }
-        return parsed;
-      });
-    };
-
-    window.addEventListener('storage', syncUserFromStorage);
-    window.addEventListener('ustudy:user-change', syncUserFromStorage);
-    return () => {
-      window.removeEventListener('storage', syncUserFromStorage);
-      window.removeEventListener('ustudy:user-change', syncUserFromStorage);
-    };
-  }, []);
 
   const learningTracks = [
     {
@@ -173,14 +140,69 @@ export default function Landing() {
     setIsStudent(type === 'student');
   };
 
-  const handleDemoLogin = (event) => {
+  const handleLogin = (event) => {
     event.preventDefault();
-    const demoUser = {
-      name: 'Alex Chen',
-      track: 'AI Research Fellow'
-    };
-    setUser(demoUser);
+    // Use email as username, or generate a username from email
+    const username = formData.email.split('@')[0] || 'user';
+    const role = isStudent ? 'student' : 'teacher';
+    const image = null; // You can add image upload later if needed
+    
+    // Call login from AuthContext
+    login(username, role, image);
     setShowLoginModal(false);
+    setFormData({ email: '', password: '', name: '' });
+    setFormErrors({});
+    // Navigate to a protected route after login
+    navigate('/forums');
+  };
+
+  const handleSignup = (event) => {
+    event.preventDefault();
+    // Get form data from signup form
+    const signupForm = event.target;
+    const nameInput = signupForm.querySelector('input[type="text"]');
+    const emailInput = signupForm.querySelector('input[type="email"]');
+    const passwordInput = signupForm.querySelector('input[type="password"]');
+    
+    if (!nameInput || !emailInput || !passwordInput) {
+      return;
+    }
+    
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+    
+    // Validate signup form
+    if (!name || name.length < 2) {
+      alert('Please enter a valid name (at least 2 characters)');
+      return;
+    }
+    
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      alert('Please enter a valid email address');
+      return;
+    }
+    
+    if (!password || password.length < 6) {
+      alert('Password must be at least 6 characters');
+      return;
+    }
+    
+    // Use name or email as username
+    const username = name || email.split('@')[0];
+    const role = isStudent ? 'student' : 'teacher';
+    const image = null;
+    
+    // Call login from AuthContext (signup creates a new user)
+    login(username, role, image);
+    
+    // Clear form
+    nameInput.value = '';
+    emailInput.value = '';
+    passwordInput.value = '';
+    
+    // Navigate to a protected route after signup
+    navigate('/forums');
   };
 
   const renderDashboard = () => (
@@ -188,7 +210,7 @@ export default function Landing() {
       <header className="dashboard-header">
         <div>
           <p className="welcome-text">
-            Welcome back, <span className="gradient-text">{user?.name || 'Learner'}</span>!
+            Welcome back, <span className="gradient-text">{user?.username || 'Learner'}</span>!
           </p>
           <p className="welcome-subtext">Ready to continue your learning journey?</p>
         </div>
@@ -373,7 +395,7 @@ export default function Landing() {
     e.preventDefault();
     const errors = validateForm(formData);
     if (Object.keys(errors).length === 0) {
-      handleDemoLogin(e);
+      handleLogin(e);
     } else {
       setFormErrors(errors);
     }
@@ -627,7 +649,7 @@ export default function Landing() {
             </h2>
             <p className="section-subtitle-large">Join thousands of students and educators already using uStudy</p>
 
-            <div className="signup-form-container" id="signup">
+            <form className="signup-form-container" id="signup" onSubmit={handleSignup}>
               <h3 className="form-title">Create Your Free Account</h3>
               <p className="form-subtitle">Start your AI-powered learning journey today</p>
 
@@ -638,6 +660,8 @@ export default function Landing() {
                     type="text"
                     placeholder="Enter your full name"
                     className="form-input"
+                    required
+                    minLength={2}
                   />
                 </div>
                 <div className="form-field-wrapper">
@@ -646,6 +670,7 @@ export default function Landing() {
                     type="email"
                     placeholder="Enter your email"
                     className="form-input"
+                    required
                   />
                 </div>
               </div>
@@ -656,6 +681,8 @@ export default function Landing() {
                   type="password"
                   placeholder="Create a strong password"
                   className="form-input-full"
+                  required
+                  minLength={6}
                 />
               </div>
 
@@ -693,7 +720,7 @@ export default function Landing() {
                 </div>
               </div>
 
-              <button className="btn-submit">
+              <button type="submit" className="btn-submit">
                 <Sparkles className="btn-icon" />
                 {isStudent ? 'Start Learning with uStudy' : 'Start Teaching with uStudy'}
               </button>
@@ -701,7 +728,7 @@ export default function Landing() {
               <p className="form-terms">
                 By signing up, you agree to our Terms of Service and Privacy Policy
               </p>
-            </div>
+            </form>
           </section>
       {/* Everything You Need */}
       <section className="checklist-section">
