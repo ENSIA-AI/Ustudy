@@ -8,7 +8,7 @@ import "./CommunityPost.css";
 
 
 
-export default function CommunityPost({title, textContent, image, postedBy, createdAt, actualUpVotes, commentsCount, id, userId, community}){
+export default function CommunityPost({title, textContent, image, createdBy, createdAt, actualUpVotes, commentsCount, id, userId, community}){
     const post = {title, textContent, image, id, userId}
     const [upVotes, setUpVotes] = useState(() => actualUpVotes);
     const [userVote, setUserVote] = useState(() => null);
@@ -66,7 +66,7 @@ export default function CommunityPost({title, textContent, image, postedBy, crea
                         <div className="pfp-container">
                             <img className="pfp-image" src={pfpImage} alt="random pfp" />
                         </div>
-                        <div className="user-id">{postedBy}</div>
+                        <div className="user-id">{createdBy}</div>
                         <div className="time-passed">{getPassedTime(createdAt, now)}</div>
                     </div>
                     <PostMenu post={post} community={community}/>

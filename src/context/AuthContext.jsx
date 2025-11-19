@@ -1,5 +1,4 @@
 import { createContext, useContext, useState, useEffect } from "react";
-
 const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
@@ -10,6 +9,7 @@ export function AuthProvider({ children }) {
     const savedUser = localStorage.getItem("user");
     if (savedUser) setUser(JSON.parse(savedUser));
   }, []);
+
 
 
   function login(username, role, image) {

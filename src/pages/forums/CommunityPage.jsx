@@ -2,18 +2,25 @@ import CommunityPostList from "../../components/forums/post/CommunityPostList";
 import PostFormModal from "../../components/forums/post/PostFormModal";
 import CreateCommunityModal from "../../components/forums/community/CreateCommunityModal";
 import DeleteConfirmModal from "../../components/forums/DeleteConfirmModal";
+import { useAuth } from "../../context/AuthContext";
 import "./CommunityPage.css"
 import { getMonthYear } from "../../../utils/helpers";
 import image from "../../assets/images/pfp-image.jpeg";
 import { useLoaderData } from "react-router-dom";
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, ChevronUp, Pencil, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Pencil, Trash2, ArrowLeft } from "lucide-react";
+
 
 export default function CommunityPage(){
+    const user = useAuth();
+
     const navigate = useNavigate();
     const {community, communityPosts, reportedPosts} = useLoaderData();
     const {id, name, description, createdAt, membersCount, communityRules, communityInterests} = community;
+
+    //const isOwner = user && user.id === community.createdBy;
+    const isOwner = true;
 
     const [sortOption, setSortOption] = useState("hot");
     const [showCreatePostModal, setShowCreatePostModal] = useState(false);
@@ -48,7 +55,16 @@ export default function CommunityPage(){
     return(
         <>
         <main className="community-page-container">
+            <div 
+                onClick={() => navigate(-1)} 
+                className="back-button"
+            >
+                <ArrowLeft size={18} strokeWidth={2} />
+                <span>Back</span>
+            </div>
+
             <div className="community-page-header">
+                
                     <div className="about-community">
                         <div className="community-image-container">
                             <img className="community-image" src={image} alt="random image" />
@@ -74,21 +90,20 @@ export default function CommunityPage(){
                         </div>
                       
                     </div>
-                    <div className="community-buttons">
-                        <button className="edit-community-button" onClick={() => setShowEditCommunityModal(true)}>
-                            <Pencil size={16} stroke="#000000" />
-                            <span>Edit</span>
-                        </button>
-                        <button className="delete-community-button"
-                                onClick={() => setShowDeleteConfirm(true)}>
-                            <Trash2 size={16} stroke="#000000" />
-                            <span>Delete</span>
-                        </button>
-                        
-                    </div>
-                        
-
-                     
+                    {isOwner && (
+                        <div className="community-buttons">
+                            <button className="edit-community-button" onClick={() => setShowEditCommunityModal(true)}>
+                                <Pencil size={16} stroke="#000000" />
+                                <span>Edit</span>
+                            </button>
+                            <button className="delete-community-button"
+                                    onClick={() => setShowDeleteConfirm(true)}>
+                                <Trash2 size={16} stroke="#000000" />
+                                <span>Delete</span>
+                            </button>
+                            
+                        </div>
+                    )}
                 </div>
             <div className="community-page-body">
                 <div className="community-page-main">
@@ -173,28 +188,31 @@ export default function CommunityPage(){
                             </div>
                         )}
                     </div>
-                    <div className="community-reports-container">
-                        <div className="community-reports-title">
-                            <button 
-                                className="collapse-button" 
-                                onClick={() => setIsReportsExpanded(!isReportsExpanded)}
-                                aria-label={isReportsExpanded ? "Collapse" : "Expand"}
-                            >
-                                {isReportsExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-                            </button>
-                            <span>Community reports</span>
-                        </div>
-                        {isReportsExpanded && (
-                            <div className="community-reports">
-                                {reportedPosts.map(post => (
-                                    <div className="report-item" key={post.id} onClick={() => navigate(`/forums/posts/${post.id}`)}>
-                                        <h4>{post.title}</h4>
-                                        <p>{post.textContent.slice(0, 60)}...</p>
-                                    </div>
-                                ))}
+                    {isOwner && ( 
+                        <div className="community-reports-container">
+                            <div className="community-reports-title">
+                                <button 
+                                    className="collapse-button" 
+                                    onClick={() => setIsReportsExpanded(!isReportsExpanded)}
+                                    aria-label={isReportsExpanded ? "Collapse" : "Expand"}
+                                >
+                                    {isReportsExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+                                </button>
+                                <span>Community reports</span>
                             </div>
-                        )}
-                    </div>
+                            {isReportsExpanded && (
+                                <div className="community-reports">
+                                    {reportedPosts.map(post => (
+                                        <div className="report-item" key={post.id} onClick={() => navigate(`/forums/posts/${post.id}`)}>
+                                            <h4>{post.title}</h4>
+                                            <p>{post.textContent.slice(0, 60)}...</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    )}
+                   
                 </div>
             </div>
             

@@ -15,14 +15,14 @@ export default function PostMenu({post, onDelete, onEdit, community}){
     const menuRef = useRef(null);
     
 
-    const isPostOwner = user && post.userId && user.id === post.userId;
+   /* const isPostOwner = user && post.userId && user.id === post.userId;
     const isCommunityOwner = user && community && community.createdBy && user.id === community.createdBy;
     const canEdit = isPostOwner;
     const canDelete = isPostOwner || isCommunityOwner;
-    const canReport = !isPostOwner && !isCommunityOwner;
-    /*const canEdit = true;
+    const canReport = !isPostOwner && !isCommunityOwner;*/
+    const canEdit = true;
     const canDelete = true;
-    const canReport = true;*/
+    const canReport = true;
     function handleToggle(){
         if(open) {
             setAnimate("out");

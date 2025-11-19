@@ -2,7 +2,6 @@
     font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
 }
 .community-page-container{
-    padding-top: 50px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
@@ -13,7 +12,9 @@
     padding-right: 1rem;
     box-sizing: border-box;
 }   
-
+.community-page-container .back-button{
+    margin: 0;
+}
 .community-page-body{
 
     display: flex;  

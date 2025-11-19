@@ -1,8 +1,9 @@
 import {useEffect, useState} from 'react';
 import { useLoaderData } from 'react-router-dom';
 import {getPassedTime} from '../../../utils/helpers'
-import pfpImage from './../../assets/images/pfp-image.jpeg'
+import userImage from '../../assets/images/tswira.jpeg'
 import { useNavigate } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 
 import PostMenu from '../../components/forums/post/PostMenu';
 import CommentsList from '../../components/forums/post/CommentList';
@@ -16,7 +17,7 @@ export default function SinglePostPage(){
    const post = useLoaderData();
    const community = communitiesData.find(c => c.name === post.communityName);
 
-    const {actualUpVotes, image, title, textContent, createdAt, createdBy, commentsCount, communityName, userImage, userId  } = post;
+    const {actualUpVotes, image, title, textContent, createdAt, createdBy, commentsCount, communityName, userId  } = post;
     const [upVotes, setUpVotes] = useState(() => actualUpVotes);
     const [userVote, setUserVote] = useState(() => null);
     const [now, setNow] = useState(() => new Date);
@@ -52,6 +53,14 @@ export default function SinglePostPage(){
     
     return (
         <div className="single-post-container">
+            <div 
+                onClick={() => navigate(-1)} 
+                className="back-button"
+            >
+                <ArrowLeft size={18} strokeWidth={2} />
+                <span>Back</span>
+            </div>
+
             <div className="single-post">
                 <div className="post-vote">
                         <button className="upvote-button"  onClick={handleUpVote}>

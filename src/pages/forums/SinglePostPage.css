@@ -5,8 +5,25 @@
 div{
     box-sizing: border-box;
 }
+.back-button {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    cursor: pointer;
+    opacity: 1;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.back-button:hover {
+    opacity: 0.7;
+    transform: translateX(-2px);
+}
+
+
 .single-post-container{
     display: flex;
+    flex-direction: column;
+    row-gap: 1rem;
     justify-content: center;
     height: 100%;
     padding: 20px;
@@ -219,6 +236,12 @@ div{
     padding: 0.5rem 1rem;
     display: flex;
     column-gap: 0.5rem;
+     transition: opacity 0.25s ease;
+    opacity: 1;
+}
+.comments-part .comment-form .create-comment-button:hover{
+    opacity: 0.7;
+
 }
 .comments-part .comment-form .create-comment-button svg{
     height: 1.2em;
