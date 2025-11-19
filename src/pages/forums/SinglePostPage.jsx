@@ -7,14 +7,16 @@ import { useNavigate } from 'react-router-dom';
 import PostMenu from '../../components/forums/post/PostMenu';
 import CommentsList from '../../components/forums/post/CommentList';
 import './SinglePostPage.css';
+import communitiesData from '../../../seeds/forums/communities.json';
 
 
 export default function SinglePostPage(){
     const navigate = useNavigate();
     
    const post = useLoaderData();
+   const community = communitiesData.find(c => c.name === post.communityName);
 
-    const {actualUpVotes, image, id, title, textContent, createdAt, createdBy, commentsCount, communityName, userImage  } = post;
+    const {actualUpVotes, image, title, textContent, createdAt, createdBy, commentsCount, communityName, userImage, userId  } = post;
     const [upVotes, setUpVotes] = useState(() => actualUpVotes);
     const [userVote, setUserVote] = useState(() => null);
     const [now, setNow] = useState(() => new Date);
@@ -76,7 +78,7 @@ export default function SinglePostPage(){
                                 <div className="user-id"> Posted By  {createdBy}</div>
                                 <div className="time-passed">{getPassedTime(createdAt, now)}</div>
                             </div>
-                            <PostMenu post={post} onDelete={() => navigate(-1)}/>
+                            <PostMenu post={{...post, userId}} community={community} onDelete={() => navigate(-1)}/>
                         </div>
                         <div className="post-body">
                             <div className="post-title">{title}</div>

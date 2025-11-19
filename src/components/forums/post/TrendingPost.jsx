@@ -9,8 +9,11 @@ import './TrendingPost.css';
 
 
 
-export default function TrendingPost({title, textContent, image, communityName, createdAt, actualUpVotes, commentsCount, id}){
-    const post = {title, textContent, image, communityName, createdAt, actualUpVotes, commentsCount, id}
+import communitiesData from '../../../../seeds/forums/communities.json';
+
+export default function TrendingPost({title, textContent, image, communityName, createdAt, actualUpVotes, commentsCount, id, userId}){
+    const post = {title, textContent, image, communityName, createdAt, actualUpVotes, commentsCount, id, userId}
+    const community = communitiesData.find(c => c.name === communityName);
     const navigate = useNavigate();
     const [upVotes, setUpVotes] = useState(() => actualUpVotes);
     const [userVote, setUserVote] = useState(() => null);
@@ -74,7 +77,7 @@ export default function TrendingPost({title, textContent, image, communityName, 
                                 #{communityName}</div>
                         <div className="time-passed">{getPassedTime(createdAt, now)}</div>
                     </div>
-                    <PostMenu post={post}/>
+                    <PostMenu post={post} community={community}/>
                 </div>
                 <div className="post-body">
                     <div className="post-title">{title}</div>

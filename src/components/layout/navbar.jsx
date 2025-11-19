@@ -11,13 +11,13 @@ export default function Navbar() {
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // 🔐 Login form state & validation
+  // Login form state & validation
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [emailError, setEmailError] = useState('');
   const [passwordError, setPasswordError] = useState('');
 
-  // ✅ Validation helpers
+  // Validation helpers
   const isValidEmail = (email) => {
     const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return re.test(email);
@@ -54,7 +54,7 @@ export default function Navbar() {
     }
   };
 
-  // ✅ Handle real login (only if valid)
+  // Handle real login (only if valid)
   const handleLogin = () => {
     // Re-validate just in case
     if (!isValidEmail(loginEmail)) {
@@ -66,7 +66,7 @@ export default function Navbar() {
       return;
     }
 
-    // ✅ Use AuthContext login function
+    // Use AuthContext login function
     const username = loginEmail.split('@')[0] || 'user';
     const role = 'student'; // Default to student, can be made configurable
     const image = null;
@@ -172,7 +172,7 @@ export default function Navbar() {
     );
   }
 
-  // 🚪 Non-logged-in version with enhanced login modal
+  // Non-logged-in version with enhanced login modal
   return (
     <div className="navbar navbar-minimal">
       <div className="container">
@@ -218,7 +218,7 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* 🔐 Enhanced Login Modal with Validation */}
+      {/*  Enhanced Login Modal with Validation */}
       {showLoginModal && (
         <div className="modal-overlay">
           <div className="modal-content">

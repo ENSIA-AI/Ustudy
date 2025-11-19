@@ -3,6 +3,7 @@ import "./Step1BasicInfo.css";
 
 export default function Step1BasicInfo({ formData, setFormData, next, onClose, isEdit }) {
   const [imagePreview, setImagePreview] = useState(null);
+  const [errors, setErrors] = useState({ name: "", description: "" });
 
   useEffect(() => {
     if (formData.image instanceof File) {
@@ -26,6 +27,56 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
     setImagePreview(null);
   }
 
+  function handleNameChange(e) {
+    const value = e.target.value;
+    setFormData({ ...formData, name: value });
+    if (errors.name) {
+      setErrors({ ...errors, name: "" });
+    }
+  }
+
+  function handleDescriptionChange(e) {
+    const value = e.target.value;
+    setFormData({ ...formData, description: value });
+    if (errors.description) {
+      setErrors({ ...errors, description: "" });
+    }
+  }
+
+  function handleNext() {
+    const newErrors = { name: "", description: "" };
+
+    // Validate name
+    if (!formData.name.trim()) {
+      newErrors.name = "Community name can't be empty";
+    } else if (formData.name.trim().length < 3) {
+      newErrors.name = "Community name must be at least 3 characters";
+    } else if (formData.name.trim().length > 50) {
+      newErrors.name = "Community name must be less than 50 characters";
+    } else if (formData.name.includes(" ")) {
+      newErrors.name = "Community name cannot contain spaces";
+    } else if (formData.name.includes("#")) {
+      newErrors.name = "Community name cannot contain #";
+    }
+
+    // Validate description
+    if (!formData.description.trim()) {
+      newErrors.description = "Description can't be empty";
+    } else if (formData.description.trim().length < 10) {
+      newErrors.description = "Description must be at least 10 characters";
+    } else if (formData.description.trim().length > 500) {
+      newErrors.description = "Description must be less than 500 characters";
+    }
+
+    setErrors(newErrors);
+    const hasErrors = Object.values(newErrors).some((e) => e !== "");
+    if (hasErrors) {
+      return;
+    }
+
+    next();
+  }
+
   return (
     <div className="create-community-modal">
       <div className="create-community-header">
@@ -40,8 +91,10 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
           id="input-community-name"
           placeholder="Community Name"
           value={formData.name}
-          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+          onChange={handleNameChange}
+          className={errors.name ? "error" : ""}
         />
+        {errors.name && <span className="error-span">{errors.name}</span>}
       </div>
 
       <div className="create-community-row">
@@ -50,8 +103,10 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
           id="input-community-description"
           placeholder="What is your community about"
           value={formData.description}
-          onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+          onChange={handleDescriptionChange}
+          className={errors.description ? "error" : ""}
         />
+        {errors.description && <span className="error-span">{errors.description}</span>}
       </div>
 
       <div className="create-community-row">
@@ -98,7 +153,7 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
 
       <div className="modal-form-footer">
         <button onClick={onClose}>Cancel</button>
-        <button onClick={next}>{isEdit ? "Next →" : "Next: Choose Categories →"}</button>
+        <button onClick={handleNext}>{isEdit ? "Next →" : "Next: Choose Categories →"}</button>
       </div>
     </div>
   );

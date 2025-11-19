@@ -37,6 +37,10 @@ export default function PostFormModal({onClose, post}){
     const targetField = event.target.name;
     const value = event.target.value;
     setFormData((oldData) => ({...oldData, [targetField]: value}));
+    // Clear error when user starts typing
+    if (errors[targetField]) {
+      setErrors((oldErrors) => ({...oldErrors, [targetField]: ""}));
+    }
   }
 
   function handleImageChange(e) {
@@ -55,11 +59,23 @@ export default function PostFormModal({onClose, post}){
     event.preventDefault();
     const catchedErrors = {title: "", textContent: ""};
 
-    if(!formData.title.trim())
-      catchedErrors.title = "Title Can't Be Empty";
+    // Validate title
+    if(!formData.title.trim()) {
+      catchedErrors.title = "Title can't be empty";
+    } else if(formData.title.trim().length < 3) {
+      catchedErrors.title = "Title must be at least 3 characters";
+    } else if(formData.title.trim().length > 200) {
+      catchedErrors.title = "Title must be less than 200 characters";
+    }
     
-    if(!formData.textContent.trim())
-      catchedErrors.textContent = "Text Content Can't Be Empty";
+    // Validate text content
+    if(!formData.textContent.trim()) {
+      catchedErrors.textContent = "Content can't be empty";
+    } else if(formData.textContent.trim().length < 10) {
+      catchedErrors.textContent = "Content must be at least 10 characters";
+    } else if(formData.textContent.trim().length > 5000) {
+      catchedErrors.textContent = "Content must be less than 5000 characters";
+    }
     
     setErrors(catchedErrors);
     const hasErrors = Object.values(catchedErrors).some((e => e !== ""));
@@ -87,6 +103,7 @@ export default function PostFormModal({onClose, post}){
                         value={formData.title}
                         onChange={handleChange}
                         placeholder="Enter Post Title..."
+                        className={errors.title ? "error" : ""}
                         />
                          <span className="error-span">{errors.title}</span>
                     </div>
@@ -98,7 +115,9 @@ export default function PostFormModal({onClose, post}){
                             rows="8"
                             value={formData.textContent}
                             onChange={handleChange}
-                            placeholder="Enter Post Content..."></textarea>
+                            placeholder="Enter Post Content..."
+                            className={errors.textContent ? "error" : ""}
+                            ></textarea>
                             <span className="error-span">{errors.textContent}</span>
                     </div>
                     <div className="form-row">

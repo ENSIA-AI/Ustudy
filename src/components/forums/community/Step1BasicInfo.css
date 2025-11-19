@@ -56,6 +56,19 @@
   border-color: rgba(0, 211, 243, 0.6);
 }
 
+#input-community-name.error,
+#input-community-description.error {
+  border-color: #e74c3c;
+}
+
+.error-span {
+  color: #e74c3c;
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+  display: block;
+  min-height: 1.2rem;
+}
+
 #input-community-name {
   height: 2rem;
   border-radius: 1.5rem;

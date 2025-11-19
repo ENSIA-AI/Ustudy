@@ -96,7 +96,10 @@
 
 #input-post-title:focus, #input-post-text:focus{
     border-color: rgba(0, 211, 243, 0.6);
+}
 
+#input-post-title.error, #input-post-text.error {
+    border-color: #e74c3c;
 }
 #input-post-title{
     height: 2rem;

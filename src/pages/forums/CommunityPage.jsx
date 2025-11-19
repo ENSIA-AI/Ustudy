@@ -134,7 +134,7 @@ export default function CommunityPage(){
                     </div>
                    
                     
-                <CommunityPostList communityPosts={sortedPosts} />
+                <CommunityPostList communityPosts={sortedPosts} community={community} />
                 </div>
               
                  
