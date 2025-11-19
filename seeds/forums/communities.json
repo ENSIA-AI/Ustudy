@@ -3,7 +3,7 @@
     "id": 1,
     "name": "ReactFans",
     "description": "A community for React enthusiasts to share tips and projects.",
-    "createdBy": "Alice",
+    "createdBy": 1,
     "createdAt": "2025-10-20T12:00:00Z",
     "membersCount": 842,
     "communityRules": [
@@ -20,13 +20,14 @@
       "Frontend Development",
       "Web Animations",
       "TypeScript"
-    ]
+    ],
+    "reportedPosts": [2, 5]
   },
   {
     "id": 2,
     "name": "JSMasters",
     "description": "Discuss advanced JavaScript concepts and best practices.",
-    "createdBy": "Bob",
+    "createdBy": 2,
     "createdAt": "2025-10-19T15:30:00Z",
     "membersCount": 1245,
     "communityRules": [
@@ -43,13 +44,14 @@
       "Frontend Development",
       "Backend Development",
       "Web Performance"
-    ]
+    ],
+    "reportedPosts": [7, 9, 10]
   },
   {
     "id": 3,
     "name": "FrontendHeroes",
     "description": "Showcase frontend projects and collaborate with other devs.",
-    "createdBy": "Charlie",
+    "createdBy": 3,
     "createdAt": "2025-10-18T09:45:00Z",
     "membersCount": 631,
     "communityRules": [
@@ -68,13 +70,14 @@
       "React",
       "Vue.js",
       "Angular"
-    ]
+    ],
+    "reportedPosts": [12, 15]
   },
   {
     "id": 4,
     "name": "PythonPals",
     "description": "All about Python programming, libraries, and frameworks.",
-    "createdBy": "Dana",
+    "createdBy": 4,
     "createdAt": "2025-10-17T20:15:00Z",
     "membersCount": 978,
     "communityRules": [
@@ -92,13 +95,14 @@
       "Flask",
       "Backend Development",
       "Automation"
-    ]
+    ],
+    "reportedPosts": [17, 19, 20]
   },
   {
     "id": 5,
     "name": "DataScienceCrew",
     "description": "A community for data science projects, tutorials, and discussions.",
-    "createdBy": "Eve",
+    "createdBy": 5,
     "createdAt": "2025-10-16T14:50:00Z",
     "membersCount": 430,
     "communityRules": [
@@ -117,6 +121,7 @@
       "TensorFlow",
       "PyTorch",
       "Deep Learning"
-    ]
+    ],
+    "reportedPosts": [21, 24]
   }
 ]

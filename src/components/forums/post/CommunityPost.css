@@ -74,10 +74,11 @@
     object-fit: cover;      
     object-position: center; 
 }
-.post .post-body .post-body{
+.post .post-body {
     display: flex;
     flex-direction: column;
     row-gap: 0.8rem;
+      min-width: 0;
 }
 .post .post-body .post-title{
     font-weight: 400;
@@ -115,4 +116,93 @@
     column-gap: 5px;
     align-items: center;
     color: rgb(185, 185, 185);
+}
+
+/* Responsive Design for Posts */
+@media (max-width: 768px) {
+    .post {
+        padding: 1rem;
+        column-gap: 12px;
+        border-radius: 16px;
+    }
+    
+    .post .post-vote {
+        gap: 12px;
+    }
+    
+    .post .upvote-count {
+        font-size: 1rem;
+    }
+    
+    .post .post-body {
+        gap: 1rem;
+    }
+    
+    .post .post-body .post-title {
+        font-size: 1.1rem;
+    }
+    
+    .post .post-body .post-text {
+        font-size: 0.9rem;
+        line-height: 1.4rem;
+    }
+    
+    .post .post-body .creator {
+        font-size: 0.85rem;
+        column-gap: 0.75rem;
+    }
+    
+    .post .post-footer {
+        gap: 15px;
+    }
+    
+    .post .post-footer .comments {
+        font-size: 0.85rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .post {
+        padding: 0.75rem;
+        column-gap: 10px;
+        border-radius: 12px;
+    }
+    
+    .post .post-vote {
+        gap: 10px;
+        padding-top: 3px;
+    }
+    
+    .post .upvote-count {
+        font-size: 0.9rem;
+    }
+    
+    .post .post-body {
+        gap: 0.8rem;
+    }
+    
+    .post .post-body .post-title {
+        font-size: 1rem;
+    }
+    
+    .post .post-body .post-text {
+        font-size: 0.85rem;
+        line-height: 1.3rem;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+    }
+    
+    .post .post-body .creator {
+        font-size: 0.8rem;
+        column-gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+    
+    .post .post-footer {
+        gap: 12px;
+    }
+    
+    .post .post-footer .comments {
+        font-size: 0.8rem;
+    }
 }

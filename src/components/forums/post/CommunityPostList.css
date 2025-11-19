@@ -4,3 +4,16 @@
     row-gap: 20px;
     width: 100%;
 }
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .posts-list {
+        row-gap: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .posts-list {
+        row-gap: 12px;
+    }
+}

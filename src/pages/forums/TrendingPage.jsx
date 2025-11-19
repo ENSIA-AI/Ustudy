@@ -5,6 +5,7 @@ import posts from '../../../seeds/forums/posts.json';
 import image from '../../assets/images/pfp-image.jpeg'
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { Plus } from "lucide-react";
 import './TrendingPage.css';
 import CreateCommunityModal from "../../components/forums/community/CreateCommunityModal";
 export default function TrendingPage(){
@@ -53,7 +54,8 @@ export default function TrendingPage(){
                             <h2>popular communities</h2>
                             <button className="create-community-button" 
                                     onClick={() => setOpenForm(true)}>
-                                Create
+                                <Plus size={16} />
+                                <span>Create</span>
                             </button>
                         </div>
                         <div className="trending-commmunity-list">

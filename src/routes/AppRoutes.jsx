@@ -3,8 +3,8 @@ import Layout from '../components/layout/Layout';
 import CommunityForm from '../components/forums/community/CommunityForm';
 import CommunityPost from '../components/forums/post/CommunityPost';
 import CommunityPostList from '../components/forums/post/CommunityPostList';
-import {communityPostLoader} from '../loaders/forums/demoCommunityPostLoader';
-import communityPostListLoader from "../loaders/forums/demoCommunityPostListLoader";
+import communityPostListLoader from '../loaders/forums/demoCommunityPostListLoader';
+
 import CommunityPage from '../pages/forums/CommunityPage';
 import communityPageLoader from "../loaders/forums/demoCommunityPageLoader";
 import GroupsPage from '../pages/groups/GroupsPage';
@@ -52,7 +52,7 @@ const router = createBrowserRouter([
       {
         path: "/forums/posts/:postId",
         element: <CommunityPost/>,
-        loader: communityPostLoader,
+        loader: communityPostListLoader,
       },
       {
         path: "/",

@@ -11,6 +11,7 @@ import './TrendingPost.css';
 
 
 export default function TrendingPost({title, textContent, communityName, createdAt, actualUpVotes, commentsCount, id}){
+    const post = {title, textContent, communityName, createdAt, actualUpVotes, commentsCount, id}
     const navigate = useNavigate();
     const [upVotes, setUpVotes] = useState(() => actualUpVotes);
     const [userVote, setUserVote] = useState(() => null);
@@ -47,7 +48,7 @@ export default function TrendingPost({title, textContent, communityName, created
         navigate(`/forums/posts/${id}`);
     }
 
-    
+    console.log(textContent);
     return (
         <div className="post" onClick={handleClick}>
             <div className="post-vote">
@@ -74,7 +75,7 @@ export default function TrendingPost({title, textContent, communityName, created
                                 #{communityName}</div>
                         <div className="time-passed">{getPassedTime(createdAt, now)}</div>
                     </div>
-                    <PostMenu/>
+                    <PostMenu post={post}/>
                 </div>
                 <div className="post-body">
                     <div className="post-title">{title}</div>

@@ -9,6 +9,7 @@ import "./CommunityPost.css";
 
 
 export default function CommunityPost({title, textContent, postedBy, createdAt, actualUpVotes, commentsCount, id}){
+    const post = {title, textContent}
     const [upVotes, setUpVotes] = useState(() => actualUpVotes);
     const [userVote, setUserVote] = useState(() => null);
     const [now, setNow] = useState(() => new Date);
@@ -68,7 +69,7 @@ export default function CommunityPost({title, textContent, postedBy, createdAt, 
                         <div className="user-id">{postedBy}</div>
                         <div className="time-passed">{getPassedTime(createdAt, now)}</div>
                     </div>
-                    <PostMenu/>
+                    <PostMenu post={post}/>
                 </div>
                 <div className="post-body">
                     <div className="post-title">{title}</div>

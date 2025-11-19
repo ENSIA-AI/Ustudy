@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { Search } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import "./CommunitySearchBar.css";
@@ -7,6 +7,7 @@ import "./CommunitySearchBar.css";
 export default function CommunitySearchBar({ communities = [] }) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
+  const containerRef = useRef(null);
 
   const filteredCommunities = useMemo(() => {
     return communities.filter((c) =>
@@ -14,8 +15,24 @@ export default function CommunitySearchBar({ communities = [] }) {
     );
   }, [query, communities]);
 
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (containerRef.current && !containerRef.current.contains(event.target)) {
+        setQuery("");
+      }
+    }
+
+    if (query !== "") {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [query]);
+
   return (
-    <div className="community-search-container">
+    <div className="community-search-container" ref={containerRef}>
       <div className="search-bar">
         <Search className="search-icon" size={18} />
         <input
@@ -34,7 +51,10 @@ export default function CommunitySearchBar({ communities = [] }) {
               <div
                 key={c.id}
                 className="community-item"
-                onClick={() => navigate(`/forums/${c.name}`)}
+                onClick={() => {
+                  navigate(`/forums/${c.name}`);
+                  setQuery("");
+                }}
               >
                 #{c.name}
               </div>
