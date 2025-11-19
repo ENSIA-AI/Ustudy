@@ -1,9 +1,6 @@
-// Tags system for filtering groups, forums, events, etc.
 
-// Storage key for tags in localStorage
 const TAGS_STORAGE_KEY = 'all_tags';
 
-// Initial/default tags
 const initialTags = [
   'Machine Learning',
   'Python',
@@ -25,16 +22,12 @@ const initialTags = [
   'Game Development'
 ];
 
-/**
- * Get all tags from storage or return initial tags
- */
 export const getAllTags = () => {
   try {
     const stored = localStorage.getItem(TAGS_STORAGE_KEY);
     if (stored) {
       return JSON.parse(stored);
     }
-    // Initialize with default tags
     saveTags(initialTags);
     return initialTags;
   } catch (error) {
@@ -43,9 +36,6 @@ export const getAllTags = () => {
   }
 };
 
-/**
- * Save tags to storage
- */
 export const saveTags = (tags) => {
   try {
     localStorage.setItem(TAGS_STORAGE_KEY, JSON.stringify(tags));
@@ -54,14 +44,11 @@ export const saveTags = (tags) => {
   }
 };
 
-/**
- * Add a new tag if it doesn't exist
- */
+
 export const addTag = (tagName) => {
   const tags = getAllTags();
   const normalizedTag = tagName.trim();
   
-  // Check if tag already exists (case-insensitive)
   const exists = tags.some(t => t.toLowerCase() === normalizedTag.toLowerCase());
   
   if (!exists && normalizedTag) {
@@ -70,13 +57,9 @@ export const addTag = (tagName) => {
     return normalizedTag;
   }
   
-  // Return existing tag name (preserving original case)
   return tags.find(t => t.toLowerCase() === normalizedTag.toLowerCase()) || normalizedTag;
 };
 
-/**
- * Get tags that match a search query
- */
 export const searchTags = (query) => {
   const tags = getAllTags();
   if (!query || !query.trim()) {
@@ -87,9 +70,6 @@ export const searchTags = (query) => {
   return tags.filter(tag => tag.toLowerCase().includes(lowerQuery));
 };
 
-/**
- * Initialize tags if not already initialized
- */
 export const initializeTags = () => {
   const stored = localStorage.getItem(TAGS_STORAGE_KEY);
   if (!stored) {

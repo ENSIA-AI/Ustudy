@@ -1,5 +1,3 @@
-// Dummy user data with their groups
-// Each user has their own groups data that persists
 
 export const users = {
   user1: {
