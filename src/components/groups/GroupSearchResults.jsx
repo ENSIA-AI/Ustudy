@@ -334,6 +334,7 @@ const GroupSearchResults = ({
         ) : (
           results.map((group) => (
             <article key={group.id} className="search-result-card">
+              <div>
               <div className="search-result-image">
                 <img src={group.image} alt={group.title} />
               </div>
@@ -364,7 +365,9 @@ const GroupSearchResults = ({
                     <span key={tag}>{tag}</span>
                   ))}
                 </div>
-                <div className="search-result-actions">
+              </div>
+              </div>
+              <div className="search-result-actions">
                   <button
                     type="button"
                     className="search-members-btn"
@@ -381,7 +384,6 @@ const GroupSearchResults = ({
                     {getRequestLabel(group)}
                   </button>
                 </div>
-              </div>
             </article>
           ))
         )}

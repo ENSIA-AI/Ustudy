@@ -39,6 +39,12 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
+       {
+        path: "/groups/:userId",
+        element: (
+            <GroupsPage/>
+        ),
+      },
       {
         path: "/events",
         element: (

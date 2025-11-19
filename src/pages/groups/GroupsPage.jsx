@@ -27,39 +27,43 @@ const DEFAULT_FILTERS = {
 
 function GroupsPage() {
   const { userId } = useParams();
-  
   const currentUser = userId || 'user1';
   
-  const [activeGroupTab, setActiveGroupTab] = useState("discover-groups");
+  // Redirect to default user if no userId in route
+  if (!userId) {
+    return <Navigate to="/groups/user1" replace />;
+  }
+
+  // Check if user exists
+  const user = getUser(currentUser);
+  if (!user) {
+    return <Navigate to="/groups/user1" replace />;
+  }
+  
+  const [activeGroupTab, setActiveGroupTab] = useState(
+    () => localStorage.getItem(`activeGroupTab_${currentUser}`) || "discover-groups"
+  );
+
   const [searchQuery, setSearchQuery] = useState('');
   const [filters, setFilters] = useState(() => ({ ...DEFAULT_FILTERS }));
   const [showSearchResults, setShowSearchResults] = useState(false);
 
+  // Initialize shared groups pool
   useEffect(() => {
     initializeGroups();
   }, []);
 
-  useEffect(() => {
-    const savedTab = localStorage.getItem(`activeGroupTab_${currentUser}`);
-    if (savedTab) {
-      setActiveGroupTab(savedTab);
-    }
-  }, [currentUser]);
-
+  // Save tab selection to localStorage (user-specific)
   useEffect(() => {
     localStorage.setItem(`activeGroupTab_${currentUser}`, activeGroupTab);
   }, [activeGroupTab, currentUser]);
 
+  // Clear search when switching tabs
   useEffect(() => {
     setSearchQuery('');
     setFilters({ ...DEFAULT_FILTERS });
     setShowSearchResults(false);
   }, [activeGroupTab]);
-
-  const user = getUser(currentUser);
-  if (!user) {
-    return <Navigate to="/groups/user1" replace />;
-  }
 
   const openSearchResults = () => {
     setShowSearchResults(true);
