@@ -3,8 +3,10 @@ import Layout from '../components/layout/Layout';
 import CommunityForm from '../components/forums/community/CommunityForm';
 import CommunityPost from '../components/forums/post/CommunityPost';
 import CommunityPostList from '../components/forums/post/CommunityPostList';
+import SinglePostPage from '../pages/forums/SinglePostPage';
+import singlePostLoader from '../loaders/forums/singlePostLoader';
 import communityPostListLoader from '../loaders/forums/demoCommunityPostListLoader';
-
+import TrendingPage from '../pages/forums/TrendingPage';
 import CommunityPage from '../pages/forums/CommunityPage';
 import communityPageLoader from "../loaders/forums/demoCommunityPageLoader";
 import GroupsPage from '../pages/groups/GroupsPage';
@@ -25,6 +27,10 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage/>,
     children: [
       {
+        path: "/",
+        element: <Landing/>
+      },
+      {
         path: "/groups",
         element: <GroupsPage/>,
       },
@@ -41,6 +47,10 @@ const router = createBrowserRouter([
         element: <ProfilePage/>
       },
       {
+        path: "/forums",
+        element: <TrendingPage/>
+      },
+      {
         path: "/forums/new",
         element: <CommunityForm/>
       },
@@ -51,13 +61,10 @@ const router = createBrowserRouter([
       },
       {
         path: "/forums/posts/:postId",
-        element: <CommunityPost/>,
-        loader: communityPostListLoader,
+        element: <SinglePostPage/>,
+        loader: singlePostLoader
       },
-      {
-        path: "/",
-        element: <Landing/>
-      },
+      
       {
         path: "/landing",
         element: <Landing/>
