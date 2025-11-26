@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
 import { ArrowUp, ArrowDown, User } from "lucide-react"
 import {getPassedTime} from '../../../../utils/helpers';
-import pfpImage from './../../../assets/images/pfp-image.jpeg'
+import pfpImage from '../../../assets/images/pfp-image.jpeg'
 import { useNavigate } from 'react-router-dom';
 import PostMenu from "./PostMenu"
 import "./CommunityPost.css";

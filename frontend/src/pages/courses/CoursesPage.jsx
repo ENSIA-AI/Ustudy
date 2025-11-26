@@ -846,7 +846,6 @@ export function CoursesPage() {
         </div>
       )}
 
-      {/* Create Course Modal */}
       {showCreateModal && (
         <div className="course-modal" onClick={() => setShowCreateModal(false)}>
           <div className="course-modal__content course-modal__content--form" onClick={(e) => e.stopPropagation()}>
@@ -970,7 +969,6 @@ export function CoursesPage() {
         </div>
       )}
 
-      {/* Edit Course Modal */}
       {editingCourse && (
         <div className="course-modal" onClick={() => setEditingCourse(null)}>
           <div className="course-modal__content course-modal__content--form" onClick={(e) => e.stopPropagation()}>
@@ -1099,7 +1097,6 @@ export function CoursesPage() {
         </div>
       )}
 
-      {/* Delete Confirmation Modal */}
       {deletingCourse && (
         <div className="course-modal" onClick={() => setDeleteingCourse(null)}>
           <div className="course-modal__content" onClick={(e) => e.stopPropagation()}>

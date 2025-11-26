@@ -15,6 +15,7 @@ import Landing from '../components/landing/landing';
 import ProfilePage from '../pages/profile/ProfilePage';
 import ProtectedRoute from '../components/auth/ProtectedRoute';
 import CoursesPage from '../pages/courses/CoursesPage';
+import coursem
 function ErrorPage(){
   return(
     <>

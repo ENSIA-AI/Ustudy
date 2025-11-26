@@ -3,7 +3,7 @@ import PostMenu from "./PostMenu";
 import { getPassedTime } from "../../../../utils/helpers";
 import EditCommentModal from "./EditCommentModal";
 import './Comment.css'
-import image from "./../../../assets/images/pfp-image.jpeg"
+import image from "../../../assets/images/pfp-image.jpeg"
 
 export default function Comment({createdAt, createdBy, textContent, actualUpVotes, id}){
     const [upVotes, setUpVotes] = useState(actualUpVotes);

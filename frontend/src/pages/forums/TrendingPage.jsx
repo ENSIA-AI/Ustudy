@@ -1,6 +1,6 @@
 import TrendingPostList from "../../components/forums/post/TrendingPostList";
 import CommunitySearchBar from "../../components/forums/community/CommunitySearchBar"
-import communities from './../../../seeds/forums/communities.json';
+import communities from '../../../seeds/forums/communities.json';
 import posts from '../../../seeds/forums/posts.json';
 import image from '../../assets/images/pfp-image.jpeg'
 import { useNavigate } from "react-router-dom";
