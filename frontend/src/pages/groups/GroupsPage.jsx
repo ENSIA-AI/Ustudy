@@ -39,10 +39,7 @@ function GroupsPage() {
   const [filters, setFilters] = useState(() => ({ ...DEFAULT_FILTERS }));
   const [showSearchResults, setShowSearchResults] = useState(false);
 
-<<<<<<< HEAD
-=======
   // Initialize shared groups once
->>>>>>> 2a2647c (final)
   useEffect(() => {
     initializeGroups();
   }, []);
