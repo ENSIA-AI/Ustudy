@@ -8,7 +8,7 @@ const pool = new Pool({
   host: "aws-1-eu-north-1.pooler.supabase.com",
   port: 5432,
   database: "postgres",
-  ssl: { rejectUnauthorized: false }  
+  ssl: { rejectUnauthorized: false }
 });
 
 module.exports = pool;
