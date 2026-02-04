@@ -1,17 +1,15 @@
 *{
     font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
 }
-/* For Chrome, Safari, Edge */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 
-/* For Firefox */
 .no-scrollbar {
   scrollbar-width: none;
 }
 
-/* For IE/legacy Edge */
+
 .no-scrollbar {
   -ms-overflow-style: none;
 }

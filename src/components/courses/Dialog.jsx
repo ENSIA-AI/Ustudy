@@ -47,7 +47,6 @@ export function Dialog({
   useEffect(() => {
     if (!open) return;
     
-    // Prevent body scroll when modal is open
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     
@@ -75,11 +74,11 @@ export function Dialog({
     [open, setOpen, labelId, descriptionId]
   );
 
-  // Simple wrapper for title/onClose pattern
+
   if (title !== undefined || onClose !== undefined) {
     const simpleOpen = openProp !== undefined ? openProp : true;
     
-    // Prevent body scroll when modal is open
+
     useEffect(() => {
       if (!simpleOpen) return;
       const originalOverflow = document.body.style.overflow;

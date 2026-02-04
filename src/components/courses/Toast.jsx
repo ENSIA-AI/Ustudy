@@ -1,10 +1,8 @@
 import { useEffect } from 'react';
 
-// Toast Notification Component
-// Shows success and error messages with simple CSS animations
 
 export default function Toast({ message, type = 'success', onClose, duration = 3000 }) {
-  // Auto-close after duration
+
   useEffect(() => {
     if (duration > 0) {
       const timer = setTimeout(() => {
@@ -33,8 +31,6 @@ export default function Toast({ message, type = 'success', onClose, duration = 3
   );
 }
 
-// Toast Container Component
-// Manages multiple toasts
 export function ToastContainer({ toasts, onRemove }) {
   if (!toasts || toasts.length === 0) return null;
 

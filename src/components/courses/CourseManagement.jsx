@@ -8,7 +8,7 @@ import AlertDialog from "./AlertDialog";
 import Button from "./button";
 import "../../styles/courses/courseManagement.css";
 
-// Starter dataset keeps the demo lively without needing a backend.
+
 const initialCourses = [
   {
     id: 1,
@@ -60,7 +60,6 @@ const initialCourses = [
   },
 ];
 
-// Form helper for resets and new course creation.
 const EMPTY_COURSE = {
   id: null,
   title: "",

@@ -1,5 +1,4 @@
-// Confirmation Modal Component
-// Shows a centered, beautiful modal for confirmations (Delete, Unenroll, etc.)
+
 export default function ConfirmationModal({
   title,
   message,
@@ -9,7 +8,7 @@ export default function ConfirmationModal({
   onCancel,
   isDanger = true
 }) {
-  // Close modal when clicking outside
+
   const handleOverlayClick = (e) => {
     if (e.target === e.currentTarget) {
       onCancel();

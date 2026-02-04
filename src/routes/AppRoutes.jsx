@@ -5,7 +5,6 @@ import CommunityPost from '../components/forums/post/CommunityPost';
 import CommunityPostList from '../components/forums/post/CommunityPostList';
 import SinglePostPage from '../pages/forums/SinglePostPage';
 import singlePostLoader from '../loaders/forums/singlePostLoader';
-import communityPostListLoader from '../loaders/forums/demoCommunityPostListLoader';
 import TrendingPage from '../pages/forums/TrendingPage';
 import CommunityPage from '../pages/forums/CommunityPage';
 import communityPageLoader from "../loaders/forums/demoCommunityPageLoader";
@@ -14,6 +13,7 @@ import Events from '../components/event/Events';
 import EventDetail from '../pages/events/EventDetail';
 import Landing from '../components/landing/landing';
 import ProfilePage from '../pages/profile/ProfilePage';
+import CoursesPage from '../pages/courses/CoursesPage';
 function ErrorPage(){
   return(
     <>
@@ -68,6 +68,10 @@ const router = createBrowserRouter([
       {
         path: "/landing",
         element: <Landing/>
+      },
+      {
+        path: "/courses",
+        element: <CoursesPage/>
       },
       {
         path: "*",

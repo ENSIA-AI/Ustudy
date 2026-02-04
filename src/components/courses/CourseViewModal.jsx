@@ -1,5 +1,4 @@
-// Course View Modal Component
-// Shows detailed course information when user clicks on a course
+
 export default function CourseViewModal({ course, onClose, onMore }) {
   if (!course) return null;
 
@@ -9,17 +8,15 @@ export default function CourseViewModal({ course, onClose, onMore }) {
     : (course.students || 0);
   const instructorName = course.instructorId?.name || 'Unknown Instructor';
 
-  // Close modal when clicking outside
   const handleOverlayClick = (e) => {
     if (e.target === e.currentTarget) {
       onClose();
     }
   };
 
-  // Handle "More" button - opens Google Drive
   const handleMoreClick = () => {
-    // Simple window.open to Google Drive
-    // You can replace this URL with actual course content link
+  
+  
     window.open('https://drive.google.com', '_blank');
     if (onMore) onMore();
   };

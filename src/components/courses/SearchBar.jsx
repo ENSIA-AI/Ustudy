@@ -1,35 +1,32 @@
 import { useState, useEffect } from 'react';
 import { validateSearchQuery } from '../../utils/validation';
 
-// Search Bar Component with validation
 export default function SearchBar({ value, onChange, placeholder = "Search courses..." }) {
   const [localValue, setLocalValue] = useState(value || '');
   const [error, setError] = useState('');
 
-  // Sync with parent value
   useEffect(() => {
     setLocalValue(value || '');
   }, [value]);
 
-  // Handle input change
+
   const handleChange = (e) => {
     const newValue = e.target.value;
     setLocalValue(newValue);
     
-    // Clear error when user types
+  
     if (error) {
       setError('');
     }
 
-    // Update parent immediately (for real-time search)
     onChange(newValue);
   };
 
-  // Handle form submission (if used in a form)
+
   const handleSubmit = (e) => {
     e.preventDefault();
     
-    // Validate search query
+    
     const validation = validateSearchQuery(localValue);
     
     if (!validation.isValid) {
@@ -37,14 +34,14 @@ export default function SearchBar({ value, onChange, placeholder = "Search cours
       return;
     }
 
-    // Use trimmed value
+
     if (validation.trimmed !== localValue) {
       setLocalValue(validation.trimmed);
       onChange(validation.trimmed);
     }
   };
 
-  // Handle clear
+
   const handleClear = () => {
     setLocalValue('');
     setError('');

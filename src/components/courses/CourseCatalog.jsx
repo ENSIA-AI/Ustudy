@@ -117,7 +117,7 @@ export default function CourseCatalog({ onEnroll, enrolledCourseIds = [] }) {
   const filteredCourses = useMemo(() => {
     let filtered = [...courses];
 
-    // Filter by search
+  
     if (search) {
       const searchLower = search.toLowerCase();
       filtered = filtered.filter(
@@ -128,17 +128,17 @@ export default function CourseCatalog({ onEnroll, enrolledCourseIds = [] }) {
       );
     }
 
-    // Filter by category
+  
     if (category !== "All Categories") {
       filtered = filtered.filter((course) => course.category === category);
     }
 
-    // Filter by level
+  
     if (level !== "All Levels") {
       filtered = filtered.filter((course) => course.difficulty === level);
     }
 
-    // Filter by tab
+
     if (activeTab === "Bestsellers") {
       filtered = filtered.filter((course) => course.isBestseller);
     } else if (activeTab === "New") {
@@ -147,7 +147,7 @@ export default function CourseCatalog({ onEnroll, enrolledCourseIds = [] }) {
       filtered = filtered.filter((course) => course.price === 0);
     }
 
-    // Sort
+
     if (sortBy === "Newest") {
       filtered.sort((a, b) => b.id - a.id);
     } else if (sortBy === "Highest Rated") {
@@ -157,7 +157,7 @@ export default function CourseCatalog({ onEnroll, enrolledCourseIds = [] }) {
     } else if (sortBy === "Price: High to Low") {
       filtered.sort((a, b) => b.price - a.price);
     } else {
-      // Most Popular (by students)
+  
       filtered.sort((a, b) => b.students - a.students);
     }
 
