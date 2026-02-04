@@ -1,0 +1,36 @@
+.overlay{
+    position: fixed;
+    top: 0;
+    left: 0;
+   width: 100vw;
+   height: 100vh;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;             
+    justify-content: center;   
+    align-items: center;   
+    z-index: 1000;                
+}
+.overlay .modal-container{
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    box-sizing: border-box;
+}
+
+/* Responsive Design */
+@media (max-width: 480px) {
+    .overlay {
+        padding: 0;
+        align-items: flex-start;
+        padding-top: 1rem;
+    }
+    
+    .overlay .modal-container {
+        align-items: flex-start;
+        padding-top: 1rem;
+        padding: 1rem;
+    }
+}

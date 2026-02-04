@@ -1,0 +1,340 @@
+*{
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    box-sizing: border-box;
+}
+.overlay{
+    position: fixed;
+    top: 0;
+    left: 0;
+   width: 100vw;
+   height: 100vh;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;             
+    justify-content: center;   
+    align-items: center;   
+    z-index: 1000;                
+}
+
+.post-form{
+    width: 40%;
+    max-width: 500px;
+    border-radius: 1rem;
+    padding: 1rem;
+    color: rgb(185, 185, 185);
+    background-color: #0F172A;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(0, 211, 243, 0.2);
+    row-gap: 10px;
+    animation: fadeIn 0.25s ease;
+}
+
+.post-form .form-header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+}
+
+.post-form .form-title{
+    flex: 1;
+    color: white;
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.post-form .validation-span{
+    display: none;
+}
+
+.post-form .close-button{
+    background-color:#0F172A;
+    border: none;
+    color:rgb(185, 185, 185);
+    cursor: pointer;
+    font-size: 1.5rem;
+    padding: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    transition: color 0.2s ease;
+}
+
+.post-form .close-button:hover{
+    color: white;
+}
+
+.post-form .input-label{
+    color: white;
+}
+
+.post-form .form-row{
+    display: flex;
+    flex-direction: column;
+
+}
+#input-post-title,  #input-post-text{
+    background-color: #1B2637;
+    border: 1px solid transparent;
+    color: white;
+    padding: 3% 3%;
+    outline: none;
+
+    font-size: 0.8rem;
+
+}
+.error-span {
+  height: 0.8rem;    
+  display: block;
+  font-size: 0.85rem;
+  color: #f55;
+  margin-top: 4px;
+}
+
+#input-post-title:focus, #input-post-text:focus{
+    border-color: rgba(0, 211, 243, 0.6);
+}
+
+#input-post-title.error, #input-post-text.error {
+    border-color: #e74c3c;
+}
+#input-post-title{
+    height: 2rem;
+    border-radius: 1.5rem;
+    color:rgb(185, 185, 185);
+
+}
+
+#input-post-text{
+    border-radius: 0.5rem;
+    resize: none;
+}
+
+#input-post-text::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar on Firefox */
+#input-post-text {
+  scrollbar-width: none;
+  -ms-overflow-style: none;   /* for older IE/Edge */
+}
+
+
+#input-post-text {
+  scroll-behavior: smooth;
+}
+.post-form .upload-image{
+    display: flex;
+    column-gap: 7px;
+    background-color: #0F172A;
+    border: 1px solid rgba(0, 211, 243, 0.2);
+    width: fit-content;
+    align-items: center;
+    padding: 0.4rem 0.8rem;
+    border-radius: 1rem;
+    cursor: pointer;
+    color: white;
+    transition: background-color 0.25s ease;
+}
+
+.post-form .upload-image:hover{
+    background-color: #7F22FE;
+
+}
+.post-form .image-input{
+    display: none;
+}
+.post-form .upload-image svg{
+    stroke: white;
+    height: 14px;
+    width: 14px;
+}
+.post-from .upload-image-text{
+    color: white;
+}
+.post-form > .form-footer{
+    display: flex;
+    
+    column-gap: 1rem;
+
+}
+.post-form .form-footer button{
+       padding: 0.4rem 0.8rem;
+       border-radius: 0.5rem;
+}
+.post-form .submit-btn{
+    border: none;
+    background-color: rgb(0, 211, 243);
+    transition: opacity 0.25s ease;
+}
+
+.post-form .submit-btn:hover{
+    opacity: 0.7;
+
+}
+
+
+.post-form .cancel-btn{
+
+    border-radius: 0;
+    background-color: #0F172A;
+    border: 1px rgba(0, 211, 243, 0.2) solid;
+    color: white;
+    transition: background-color 0.25 ease;
+}
+
+.post-form .cancel-btn:hover{
+   background-color: #1e2c4b;
+}
+
+.image-preview {
+    color: white;
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  row-gap: 1rem;
+  margin-bottom: 1rem
+}
+
+.image-preview img {
+  max-width: 100%;
+  max-height: 200px;
+  border-radius: 8px;
+  border: 1px solid #2a2a2a;
+  object-fit: cover;
+}
+
+.remove-image-btn {
+  margin-top: 0.5rem;
+  background-color: #dc2626;
+  color: white;
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.4rem;
+  border: none;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: 0.2s;
+
+}
+
+.remove-image-btn:hover {
+  background-color: #b91c1c;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .post-form {
+        width: 90%;
+        max-width: 90%;
+        padding: 1.5rem;
+    }
+    
+    .post-form .form-title {
+        font-size: 1.3rem;
+    }
+    
+    .post-form .input-label {
+        font-size: 1rem;
+    }
+    
+    #input-post-title,
+    #input-post-text {
+        font-size: 1rem;
+        padding: 0.75rem;
+    }
+    
+    #input-post-title {
+        height: 2.5rem;
+    }
+    
+    .post-form .form-footer button {
+        padding: 0.6rem 1.2rem;
+        font-size: 1rem;
+    }
+    
+    .post-form .upload-image {
+        padding: 0.6rem 1rem;
+        font-size: 1rem;
+    }
+    
+    .post-form .upload-image svg {
+        height: 18px;
+        width: 18px;
+    }
+    
+    .error-span {
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .overlay {
+        padding: 1rem;
+        align-items: flex-start;
+        padding-top: 2rem;
+    }
+    
+    .post-form {
+        width: 100%;
+        max-width: 100%;
+        padding: 1.25rem;
+        border-radius: 0.75rem;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+    
+    .post-form .form-title {
+        font-size: 1.2rem;
+    }
+    
+    .post-form .input-label {
+        font-size: 0.95rem;
+    }
+    
+    #input-post-title,
+    #input-post-text {
+        font-size: 0.95rem;
+        padding: 0.7rem;
+    }
+    
+    #input-post-title {
+        height: 2.25rem;
+    }
+    
+    .post-form .form-footer {
+        flex-direction: column;
+        row-gap: 0.75rem;
+    }
+    
+    .post-form .form-footer button {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        font-size: 0.95rem;
+    }
+    
+    .post-form .upload-image {
+        padding: 0.5rem 0.9rem;
+        font-size: 0.95rem;
+    }
+    
+    .error-span {
+        font-size: 0.85rem;
+    }
+}
+
