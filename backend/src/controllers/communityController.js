@@ -1,13 +1,18 @@
 const Community = require('../models/communityModel');
-const pool = require('../config/db');
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
+// ID validation helper
+const isValidUUID = (id) => {
+  const regex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  return regex.test(id);
+};
+
 exports.createCommunity = async (req, res, next) => {
   try {
     const { name, description, interests } = req.body;
-    const image = req.file?.buffer;
+    const image = req.file?.buffer; // Binary data
     const imageFilename = req.file?.originalname;
 
     if (!name || !description) {
@@ -39,13 +44,26 @@ exports.createCommunity = async (req, res, next) => {
       return res.status(409).json({ error: 'Community name already exists' });
     }
 
-    const validatedInterests = interests && Array.isArray(interests) 
-      ? interests.filter(i => typeof i === 'string' && i.trim().length > 0).slice(0, 20)
+    // Parse interests if it's a JSON string (FormData behavior)
+    let parsedInterests = interests;
+    if (typeof interests === 'string') {
+      try {
+        parsedInterests = JSON.parse(interests);
+      } catch (e) {
+        // If not JSON, treat as single string or leave as is
+        parsedInterests = [interests];
+      }
+    }
+
+    const validatedInterests = parsedInterests && Array.isArray(parsedInterests)
+      ? parsedInterests.filter(i => typeof i === 'string' && i.trim().length > 0).slice(0, 20)
       : [];
 
-    if (validatedInterests.length === 0) {
-      return res.status(400).json({ error: 'At least one interest is required' });
-    }
+    // Note: Removed required interests check as per user preference in some contexts, 
+    // but can re-enable if strict strict validation is needed.
+    // if (validatedInterests.length === 0) {
+    //   return res.status(400).json({ error: 'At least one interest is required' });
+    // }
 
     const community = await Community.create({
       name: name.trim(),
@@ -56,14 +74,7 @@ exports.createCommunity = async (req, res, next) => {
       interests: validatedInterests
     });
 
-    res.status(201).json({
-      id: community.id,
-      name: community.name,
-      description: community.description,
-      createdBy: community.created_by,
-      interests: community.interests,
-      createdAt: community.created_at
-    });
+    res.status(201).json(community);
   } catch (err) {
     next(err);
   }
@@ -73,7 +84,7 @@ exports.getCommunity = async (req, res, next) => {
   try {
     const { id } = req.params;
 
-    if (!id || isNaN(id)) {
+    if (!isValidUUID(id)) {
       return res.status(400).json({ error: 'Invalid community ID' });
     }
 
@@ -85,15 +96,8 @@ exports.getCommunity = async (req, res, next) => {
     const isMember = req.user ? await Community.isMember(id, req.user.id) : false;
 
     res.json({
-      id: community.id,
-      name: community.name,
-      description: community.description,
-      createdBy: community.created_by,
-      interests: community.interests,
-      membersCount: community.members_count,
-      createdAt: community.created_at,
-      updatedAt: community.updated_at,
-      isMember: isMember
+      ...community,
+      isMember
     });
   } catch (err) {
     next(err);
@@ -107,17 +111,7 @@ exports.listCommunities = async (req, res, next) => {
 
     const communities = await Community.getAll(limit, offset);
 
-    const result = communities.map(c => ({
-      id: c.id,
-      name: c.name,
-      description: c.description,
-      createdBy: c.created_by,
-      interests: c.interests,
-      membersCount: c.members_count,
-      createdAt: c.created_at
-    }));
-
-    res.json(result);
+    res.json(communities);
   } catch (err) {
     next(err);
   }
@@ -130,7 +124,7 @@ exports.updateCommunity = async (req, res, next) => {
     const image = req.file?.buffer;
     const imageFilename = req.file?.originalname;
 
-    if (!id || isNaN(id)) {
+    if (!isValidUUID(id)) {
       return res.status(400).json({ error: 'Invalid community ID' });
     }
 
@@ -139,7 +133,7 @@ exports.updateCommunity = async (req, res, next) => {
       return res.status(404).json({ error: 'Community not found' });
     }
 
-    if (community.created_by !== req.user.id) {
+    if (community.createdBy !== req.user.id) {
       return res.status(403).json({ error: 'Only community creator can update' });
     }
 
@@ -155,13 +149,19 @@ exports.updateCommunity = async (req, res, next) => {
       return res.status(400).json({ error: 'Only JPEG, PNG, WebP, and GIF images are allowed' });
     }
 
-    const validatedInterests = interests && Array.isArray(interests)
-      ? interests.filter(i => typeof i === 'string' && i.trim().length > 0).slice(0, 20)
-      : community.interests;
-
-    if (validatedInterests.length === 0) {
-      return res.status(400).json({ error: 'At least one interest is required' });
+    // Parse interests
+    let parsedInterests = interests;
+    if (typeof interests === 'string') {
+      try {
+        parsedInterests = JSON.parse(interests);
+      } catch (e) {
+        parsedInterests = [interests];
+      }
     }
+
+    const validatedInterests = parsedInterests && Array.isArray(parsedInterests)
+      ? parsedInterests.filter(i => typeof i === 'string' && i.trim().length > 0).slice(0, 20)
+      : undefined;
 
     const updated = await Community.update(id, {
       description: description || undefined,
@@ -170,14 +170,7 @@ exports.updateCommunity = async (req, res, next) => {
       interests: validatedInterests
     });
 
-    res.json({
-      id: updated.id,
-      name: updated.name,
-      description: updated.description,
-      createdBy: updated.created_by,
-      interests: updated.interests,
-      updatedAt: updated.updated_at
-    });
+    res.json(updated);
   } catch (err) {
     next(err);
   }
@@ -187,7 +180,7 @@ exports.deleteCommunity = async (req, res, next) => {
   try {
     const { id } = req.params;
 
-    if (!id || isNaN(id)) {
+    if (!isValidUUID(id)) {
       return res.status(400).json({ error: 'Invalid community ID' });
     }
 
@@ -196,7 +189,7 @@ exports.deleteCommunity = async (req, res, next) => {
       return res.status(404).json({ error: 'Community not found' });
     }
 
-    if (community.created_by !== req.user.id) {
+    if (community.createdBy !== req.user.id) {
       return res.status(403).json({ error: 'Only community creator can delete' });
     }
 
@@ -211,7 +204,7 @@ exports.joinCommunity = async (req, res, next) => {
   try {
     const { id } = req.params;
 
-    if (!id || isNaN(id)) {
+    if (!isValidUUID(id)) {
       return res.status(400).json({ error: 'Invalid community ID' });
     }
 
@@ -220,6 +213,7 @@ exports.joinCommunity = async (req, res, next) => {
       return res.status(404).json({ error: 'Community not found' });
     }
 
+    // Supabase schema doesn't track membership well yet, but we'll try
     const alreadyMember = await Community.isMember(id, req.user.id);
     if (alreadyMember) {
       return res.status(409).json({ error: 'Already a member of this community' });
@@ -236,7 +230,7 @@ exports.leaveCommunity = async (req, res, next) => {
   try {
     const { id } = req.params;
 
-    if (!id || isNaN(id)) {
+    if (!isValidUUID(id)) {
       return res.status(400).json({ error: 'Invalid community ID' });
     }
 
@@ -245,12 +239,7 @@ exports.leaveCommunity = async (req, res, next) => {
       return res.status(404).json({ error: 'Community not found' });
     }
 
-    const isMember = await Community.isMember(id, req.user.id);
-    if (!isMember) {
-      return res.status(409).json({ error: 'Not a member of this community' });
-    }
-
-    if (community.created_by === req.user.id) {
+    if (community.createdBy === req.user.id) {
       return res.status(403).json({ error: 'Community creator cannot leave' });
     }
 
@@ -267,7 +256,7 @@ exports.getCommunityMembers = async (req, res, next) => {
     const limit = Math.min(parseInt(req.query.limit) || 50, 100);
     const offset = Math.max(parseInt(req.query.offset) || 0, 0);
 
-    if (!id || isNaN(id)) {
+    if (!isValidUUID(id)) {
       return res.status(400).json({ error: 'Invalid community ID' });
     }
 

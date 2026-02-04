@@ -24,9 +24,8 @@ export default function Navbar() {
   };
 
   const isValidPassword = (password) => {
-    // At least 8 chars, 1 uppercase, 1 lowercase, 1 digit, 1 special char
-    const re = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
-    return re.test(password);
+    // Login only requires the password to be present
+    return password && password.length > 0;
   };
 
   // ✏️ Handle input changes with validation
@@ -47,15 +46,13 @@ export default function Navbar() {
     setLoginPassword(value);
     if (!value) {
       setPasswordError('Password is required');
-    } else if (!isValidPassword(value)) {
-      setPasswordError('Password must be 8+ chars with uppercase, lowercase, number, and symbol');
     } else {
       setPasswordError('');
     }
   };
 
   // Handle real login (only if valid)
-  const handleLogin = () => {
+  const handleLogin = async () => {
     // Re-validate just in case
     if (!isValidEmail(loginEmail)) {
       setEmailError('Please enter a valid email');
@@ -66,28 +63,42 @@ export default function Navbar() {
       return;
     }
 
-    // Use AuthContext login function
-    const username = loginEmail.split('@')[0] || 'user';
-    const role = 'student'; // Default to student, can be made configurable
-    const image = null;
-    
-    login(username, role, image);
-    
-    // Reset & close
-    setLoginEmail('');
-    setLoginPassword('');
-    setEmailError('');
-    setPasswordError('');
-    setShowLoginModal(false);
-    
-    // Navigate to a protected route after login
-    navigate('/forums');
+    try {
+      // Use AuthContext login function
+      await login(loginEmail, loginPassword);
+
+      // Reset & close
+      setLoginEmail('');
+      setLoginPassword('');
+      setEmailError('');
+      setPasswordError('');
+      setShowLoginModal(false);
+
+      // Navigate to a protected route after successful login
+      navigate('/forums');
+    } catch (err) {
+      console.error("Login failed", err);
+      // Determine if it's an email or password error based on message, or just general
+      if (err.message.toLowerCase().includes('email')) {
+        setEmailError(err.message);
+      } else if (err.message.toLowerCase().includes('password')) {
+        setPasswordError(err.message);
+      } else {
+        // Generic error (e.g. "Invalid email or password") -> Highlight BOTH fields
+        const genericMsg = err.message || 'Login failed. Please check your credentials.';
+        setEmailError(genericMsg);
+        setPasswordError(genericMsg);
+      }
+    }
   };
 
   const scrollToSignup = () => {
     const signupSection = document.getElementById('signup');
     if (signupSection) {
       signupSection.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      // If simple navbar on other pages, redirect to home then scroll
+      navigate('/?signup=true');
     }
   };
 
@@ -130,7 +141,7 @@ export default function Navbar() {
             <div className="logotext">uStudy</div>
           </div>
 
-          <button 
+          <button
             className="hamburger-menu"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label="Toggle menu"
@@ -149,8 +160,8 @@ export default function Navbar() {
             </div>
 
             <div className="nav-icons">
-              
-              
+
+
             </div>
 
             <div
@@ -198,7 +209,7 @@ export default function Navbar() {
           <div className="logotext">uStudy</div>
         </div>
 
-        <button 
+        <button
           className="hamburger-menu"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           aria-label="Toggle menu"
@@ -225,12 +236,12 @@ export default function Navbar() {
             <button onClick={closeLoginModal} className="modal-close">×</button>
             <h2 className="modal-title">Welcome Back</h2>
             <p className="modal-subtitle">Sign in to your uStudy account to continue learning</p>
-            
+
             <div className="modal-form">
               <div className="form-group">
                 <label className="modal-label">Email</label>
-                <input 
-                  type="email" 
+                <input
+                  type="email"
                   placeholder="Enter your email"
                   className={`modal-input ${emailError ? 'error' : ''}`}
                   value={loginEmail}
@@ -242,8 +253,8 @@ export default function Navbar() {
 
               <div className="form-group">
                 <label className="modal-label">Password</label>
-                <input 
-                  type="password" 
+                <input
+                  type="password"
                   placeholder="Enter your password"
                   className={`modal-input ${passwordError ? 'error' : ''}`}
                   value={loginPassword}
@@ -253,8 +264,8 @@ export default function Navbar() {
                 {passwordError && <p className="error-text">{passwordError}</p>}
               </div>
 
-              <button 
-                onClick={handleLogin} 
+              <button
+                onClick={handleLogin}
                 disabled={!isLoginValid}
                 className={`modal-submit-btn ${isLoginValid ? 'valid' : ''}`}
               >
@@ -263,11 +274,11 @@ export default function Navbar() {
 
               <p className="modal-footer-text">
                 Don't have an account?{' '}
-                <button 
+                <button
                   onClick={() => {
                     closeLoginModal();
                     scrollToSignup();
-                  }} 
+                  }}
                   className="link-btn"
                 >
                   Sign up here

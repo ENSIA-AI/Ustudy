@@ -22,7 +22,7 @@ import './Landing.css';
 
 export default function Landing() {
   const navigate = useNavigate();
-  const { user, login } = useAuth();
+  const { user, login, register } = useAuth();
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [isStudent, setIsStudent] = useState(true);
 
@@ -140,69 +140,77 @@ export default function Landing() {
     setIsStudent(type === 'student');
   };
 
-  const handleLogin = (event) => {
+  const handleLogin = async (event) => {
     event.preventDefault();
-    // Use email as username, or generate a username from email
-    const username = formData.email.split('@')[0] || 'user';
-    const role = isStudent ? 'student' : 'teacher';
-    const image = null; // You can add image upload later if needed
-    
-    // Call login from AuthContext
-    login(username, role, image);
-    setShowLoginModal(false);
-    setFormData({ email: '', password: '', name: '' });
-    setFormErrors({});
-    // Navigate to a protected route after login
-    navigate('/forums');
+
+    try {
+      // Call login from AuthContext
+      await login(formData.email, formData.password);
+      setShowLoginModal(false);
+      setFormData({ email: '', password: '', name: '' });
+      setFormErrors({});
+      // Navigate to a protected route after login
+      navigate('/forums');
+    } catch (err) {
+      console.error("Login failed", err);
+      // Basic error handling - can be improved with UI feedback
+      setFormErrors({ email: err.message || 'Login failed', password: err.message || 'Login failed' });
+      alert(err.message || 'Login failed. Please check your credentials.');
+    }
   };
 
-  const handleSignup = (event) => {
+  const handleSignup = async (event) => {
     event.preventDefault();
     // Get form data from signup form
     const signupForm = event.target;
     const nameInput = signupForm.querySelector('input[type="text"]');
     const emailInput = signupForm.querySelector('input[type="email"]');
     const passwordInput = signupForm.querySelector('input[type="password"]');
-    
+
     if (!nameInput || !emailInput || !passwordInput) {
       return;
     }
-    
+
     const name = nameInput.value.trim();
     const email = emailInput.value.trim();
     const password = passwordInput.value;
-    
+
     // Validate signup form
     if (!name || name.length < 2) {
       alert('Please enter a valid name (at least 2 characters)');
       return;
     }
-    
+
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       alert('Please enter a valid email address');
       return;
     }
-    
+
     if (!password || password.length < 6) {
       alert('Password must be at least 6 characters');
       return;
     }
-    
-    // Use name or email as username
-    const username = name || email.split('@')[0];
-    const role = isStudent ? 'student' : 'teacher';
-    const image = null;
-    
-    // Call login from AuthContext (signup creates a new user)
-    login(username, role, image);
-    
-    // Clear form
-    nameInput.value = '';
-    emailInput.value = '';
-    passwordInput.value = '';
-    
-    // Navigate to a protected route after signup
-    navigate('/forums');
+
+    // Use email prefix as username
+    const username = email.split('@')[0];
+    const fullname = name;
+    // const role = isStudent ? 'student' : 'teacher'; // Role handling might need backend support if passing as param, currently backend defaults to student
+
+    try {
+      // Call register from AuthContext
+      await register(username, fullname, email, password);
+
+      // Clear form
+      nameInput.value = '';
+      emailInput.value = '';
+      passwordInput.value = '';
+
+      // Navigate to a protected route after signup
+      navigate('/forums');
+    } catch (err) {
+      console.error("Signup failed", err);
+      alert(err.message || 'Signup failed. Please try again.');
+    }
   };
 
   const renderDashboard = () => (
@@ -364,23 +372,24 @@ export default function Landing() {
 
   const validateForm = (data) => {
     const errors = {};
-    
+
     if (data.name && data.name.trim().length < 2) {
       errors.name = 'Name must be at least 2 characters';
     }
-    
-    if (!data.email) {4
+
+    if (!data.email) {
+      4
       errors.email = 'Email is required';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
       errors.email = 'Please enter a valid email address';
     }
-    
+
     if (!data.password) {
       errors.password = 'Password is required';
     } else if (data.password.length < 6) {
       errors.password = 'Password must be at least 6 characters';
     }
-    
+
     return errors;
   };
 
@@ -414,26 +423,26 @@ export default function Landing() {
         <form className="modal-form" onSubmit={handleFormSubmit}>
           <div className="form-group">
             <label className="modal-label">Email</label>
-            <input 
-              type="email" 
-              placeholder="Enter your email" 
+            <input
+              type="email"
+              placeholder="Enter your email"
               className={`form-input-full ${formErrors.email ? 'error' : ''}`}
               value={formData.email}
               onChange={(e) => handleInputChange('email', e.target.value)}
-              required 
+              required
             />
             {formErrors.email && <span className="error-message">{formErrors.email}</span>}
           </div>
 
           <div className="form-group">
             <label className="modal-label">Password</label>
-            <input 
-              type="password" 
-              placeholder="Enter your password" 
+            <input
+              type="password"
+              placeholder="Enter your password"
               className={`form-input-full ${formErrors.password ? 'error' : ''}`}
               value={formData.password}
               onChange={(e) => handleInputChange('password', e.target.value)}
-              required 
+              required
             />
             {formErrors.password && <span className="error-message">{formErrors.password}</span>}
           </div>
@@ -708,7 +717,7 @@ export default function Landing() {
 
               <div className="form-group">
                 <p className="form-label-small">
-                  {isStudent ? 'Upload Student Card' : 'Upload Professor Card'} 
+                  {isStudent ? 'Upload Student Card' : 'Upload Professor Card'}
                   <span className="text-muted"> (Required for verification)</span>
                 </p>
                 <div className="upload-area">
@@ -730,52 +739,52 @@ export default function Landing() {
               </p>
             </form>
           </section>
-      {/* Everything You Need */}
-      <section className="checklist-section">
-        <h2 className="section-title">
-          Everything You Need to <span className="text-cyan">Succeed</span>
-        </h2>
+          {/* Everything You Need */}
+          <section className="checklist-section">
+            <h2 className="section-title">
+              Everything You Need to <span className="text-cyan">Succeed</span>
+            </h2>
 
-        <div className="checklist-grid">
-          <div className="checklist-item">
-            <div className="check-icon">&#10003;</div>
-            <span>AI-powered personalized learning paths</span>
-          </div>
-          <div className="checklist-item">
-            <div className="check-icon">&#10003;</div>
-            <span>Smart study group matching</span>
-          </div>
-          <div className="checklist-item">
-            <div className="check-icon">&#10003;</div>
-            <span>Real-time collaboration tools</span>
-          </div>
-            <div className="checklist-item">
-            <div className="check-icon">&#10003;</div>
-            <span>Progress tracking and analytics</span>
-          </div>
-          <div className="checklist-item">
-            <div className="check-icon">&#10003;</div>
-            <span>Expert community support</span>
-          </div>
-          <div className="checklist-item">
-            <div className="check-icon">&#10003;</div>
-            <span>Mobile-responsive design</span>
-          </div>
-          <div className="checklist-item">
-            <div className="check-icon">&#10003;</div>
-            <span>Secure and private platform</span>
-          </div>
-          <div className="checklist-item">
-            <div className="check-icon">&#10003;</div>
-            <span>24/7 AI learning assistant</span>
-          </div>
-        </div>
-      </section>
+            <div className="checklist-grid">
+              <div className="checklist-item">
+                <div className="check-icon">&#10003;</div>
+                <span>AI-powered personalized learning paths</span>
+              </div>
+              <div className="checklist-item">
+                <div className="check-icon">&#10003;</div>
+                <span>Smart study group matching</span>
+              </div>
+              <div className="checklist-item">
+                <div className="check-icon">&#10003;</div>
+                <span>Real-time collaboration tools</span>
+              </div>
+              <div className="checklist-item">
+                <div className="check-icon">&#10003;</div>
+                <span>Progress tracking and analytics</span>
+              </div>
+              <div className="checklist-item">
+                <div className="check-icon">&#10003;</div>
+                <span>Expert community support</span>
+              </div>
+              <div className="checklist-item">
+                <div className="check-icon">&#10003;</div>
+                <span>Mobile-responsive design</span>
+              </div>
+              <div className="checklist-item">
+                <div className="check-icon">&#10003;</div>
+                <span>Secure and private platform</span>
+              </div>
+              <div className="checklist-item">
+                <div className="check-icon">&#10003;</div>
+                <span>24/7 AI learning assistant</span>
+              </div>
+            </div>
+          </section>
 
-      
 
-      {/* Login Modal */}
-      {showLoginModal && renderLoginModal()}
+
+          {/* Login Modal */}
+          {showLoginModal && renderLoginModal()}
         </>
       )}
     </div>

@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import './EditCommentModal.css'
+import { postAPI } from "../../../services/forumAPI";
 
-export default function EditCommentModal({onClose, comment, onSave}){
+export default function EditCommentModal({ onClose, comment, onSave }) {
   const [textContent, setTextContent] = useState("");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     // Disable scrolling
@@ -28,18 +30,29 @@ export default function EditCommentModal({onClose, comment, onSave}){
     if (error) setError("");
   }
 
-  function handleSubmit(event){
+  async function handleSubmit(event) {
     event.preventDefault();
-    
-    if(!textContent.trim()) {
+
+    if (!textContent.trim()) {
       setError("Comment can't be empty");
       return;
     }
-    
-    if (onSave) {
-      onSave(textContent);
+
+    if (submitting) return;
+
+    try {
+      setSubmitting(true);
+      await postAPI.updateComment(comment.id, textContent);
+
+      if (onSave) {
+        onSave(textContent);
+      }
+      onClose();
+    } catch (err) {
+      console.error('Error updating comment:', err);
+      setError(err.message || 'Failed to update comment');
+      setSubmitting(false);
     }
-    onClose();
   }
 
   return createPortal(
@@ -49,27 +62,29 @@ export default function EditCommentModal({onClose, comment, onSave}){
           <h2 className="form-title">Edit Comment</h2>
           <button type="button" className="close-button" onClick={onClose}>x</button>
         </div>
-        
+
         <div className="form-row">
           <label htmlFor="input-comment-text" className="input-label">Comment</label>
-          <textarea 
-            name="textContent" 
+          <textarea
+            name="textContent"
             id="input-comment-text"
             rows="6"
             value={textContent}
             onChange={handleChange}
             placeholder="Enter your comment..."
+            disabled={submitting}
           />
           <span className="error-span">{error}</span>
         </div>
 
         <div className="form-footer">
-          <button type="button" className="cancel-btn" onClick={onClose}>Cancel</button>
-          <button type="submit" className="submit-btn">Save Changes</button>
+          <button type="button" className="cancel-btn" onClick={onClose} disabled={submitting}>Cancel</button>
+          <button type="submit" className="submit-btn" disabled={submitting}>
+            {submitting ? 'Saving...' : 'Save Changes'}
+          </button>
         </div>
       </form>
     </div>,
     document.body
   );
 }
-

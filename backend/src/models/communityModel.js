@@ -1,8 +1,13 @@
 const pool = require('../config/db');
 
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
-
 const Community = {};
+
+// Supabase schema uses:
+// - community table (not communities)
+// - community_id (UUID, not integer)
+// - community_name (not name)
+// - owner_id (not created_by)
+// - community_interests joins to interest table
 
 Community.create = async (communityData) => {
   const client = await pool.connect();
@@ -11,36 +16,49 @@ Community.create = async (communityData) => {
 
     const { name, description, image, imageFilename, createdBy, interests } = communityData;
 
+    // Insert into community table
     const result = await client.query(
-      `INSERT INTO communities (name, description, image, image_filename, created_by)
-       VALUES ($1, $2, $3, $4, $5)
-       RETURNING id, name, description, image, image_filename, created_by, created_at`,
-      [name, description, image || null, imageFilename || null, createdBy]
+      `INSERT INTO community (community_name, community_description, communinty_image, owner_id, community_members)
+       VALUES ($1, $2, $3, $4, 1)
+       RETURNING community_id, community_name, community_description, communinty_image, owner_id, created_at, community_members`,
+      [name, description, image || '', createdBy]
     );
 
-    const communityId = result.rows[0].id;
+    const communityId = result.rows[0].community_id;
 
+    // Add interests if provided (need to find interest UUIDs from interest table)
     if (interests && interests.length > 0) {
-      for (const interest of interests) {
-        await client.query(
-          `INSERT INTO community_interests (community_id, interest_name)
-           VALUES ($1, $2)`,
-          [communityId, interest]
+      for (const interestName of interests) {
+        // Find or skip if interest doesn't exist
+        const interestResult = await client.query(
+          `SELECT interest_id FROM interest WHERE LOWER(interest_name) = LOWER($1) LIMIT 1`,
+          [interestName]
         );
+
+        if (interestResult.rows.length > 0) {
+          await client.query(
+            `INSERT INTO community_interests (community_id, interest_id)
+             VALUES ($1, $2)
+             ON CONFLICT (community_id, interest_id) DO NOTHING`,
+            [communityId, interestResult.rows[0].interest_id]
+          );
+        }
       }
     }
-
-    await client.query(
-      `INSERT INTO community_members (community_id, user_id)
-       VALUES ($1, $2)`,
-      [communityId, createdBy]
-    );
 
     await client.query('COMMIT');
 
     const community = result.rows[0];
-    community.interests = interests || [];
-    return community;
+    return {
+      id: community.community_id,
+      name: community.community_name,
+      description: community.community_description,
+      image: community.communinty_image,
+      createdBy: community.owner_id,
+      membersCount: community.community_members,
+      createdAt: community.created_at,
+      interests: interests || []
+    };
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;
@@ -51,56 +69,99 @@ Community.create = async (communityData) => {
 
 Community.findById = async (id) => {
   const result = await pool.query(
-    `SELECT id, name, description, image, image_filename, created_by, created_at, updated_at, members_count
-     FROM communities WHERE id = $1`,
+    `SELECT community_id, community_name, community_description, communinty_image, owner_id, created_at, community_members
+     FROM community WHERE community_id = $1`,
     [id]
   );
 
   if (result.rows.length === 0) return null;
 
   const community = result.rows[0];
+
+  // Get interests
   const interestsResult = await pool.query(
-    `SELECT interest_name FROM community_interests WHERE community_id = $1`,
+    `SELECT i.interest_name 
+     FROM community_interests ci
+     JOIN interest i ON ci.interest_id = i.interest_id
+     WHERE ci.community_id = $1`,
     [id]
   );
 
   community.interests = interestsResult.rows.map(row => row.interest_name);
-  return community;
+
+  // Map to expected format
+  return {
+    id: community.community_id,
+    name: community.community_name,
+    description: community.community_description,
+    image: community.communinty_image,
+    createdBy: community.owner_id,
+    membersCount: community.community_members,
+    createdAt: community.created_at,
+    interests: community.interests
+  };
 };
 
 Community.findByName = async (name) => {
   const result = await pool.query(
-    `SELECT id, name, description, image, image_filename, created_by, created_at, updated_at, members_count
-     FROM communities WHERE LOWER(name) = LOWER($1)`,
+    `SELECT community_id, community_name, community_description, communinty_image, owner_id, created_at, community_members
+     FROM community WHERE LOWER(community_name) = LOWER($1)`,
     [name]
   );
 
   if (result.rows.length === 0) return null;
 
   const community = result.rows[0];
+
   const interestsResult = await pool.query(
-    `SELECT interest_name FROM community_interests WHERE community_id = $1`,
-    [community.id]
+    `SELECT i.interest_name 
+     FROM community_interests ci
+     JOIN interest i ON ci.interest_id = i.interest_id
+     WHERE ci.community_id = $1`,
+    [community.community_id]
   );
 
   community.interests = interestsResult.rows.map(row => row.interest_name);
-  return community;
+
+  return {
+    id: community.community_id,
+    name: community.community_name,
+    description: community.community_description,
+    image: community.communinty_image,
+    createdBy: community.owner_id,
+    membersCount: community.community_members,
+    createdAt: community.created_at,
+    interests: community.interests
+  };
 };
 
 Community.getAll = async (limit = 50, offset = 0) => {
   const result = await pool.query(
-    `SELECT id, name, description, image, image_filename, created_by, created_at, updated_at, members_count
-     FROM communities ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
+    `SELECT community_id, community_name, community_description, communinty_image, owner_id, created_at, community_members
+     FROM community ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
     [limit, offset]
   );
 
-  const communities = result.rows;
-  for (const community of communities) {
+  const communities = [];
+  for (const row of result.rows) {
     const interestsResult = await pool.query(
-      `SELECT interest_name FROM community_interests WHERE community_id = $1`,
-      [community.id]
+      `SELECT i.interest_name 
+       FROM community_interests ci
+       JOIN interest i ON ci.interest_id = i.interest_id
+       WHERE ci.community_id = $1`,
+      [row.community_id]
     );
-    community.interests = interestsResult.rows.map(row => row.interest_name);
+
+    communities.push({
+      id: row.community_id,
+      name: row.community_name,
+      description: row.community_description,
+      image: row.communinty_image,
+      createdBy: row.owner_id,
+      membersCount: row.community_members,
+      createdAt: row.created_at,
+      interests: interestsResult.rows.map(i => i.interest_name)
+    });
   }
 
   return communities;
@@ -111,17 +172,15 @@ Community.update = async (id, updates) => {
   try {
     await client.query('BEGIN');
 
-    const { name, description, image, imageFilename, interests } = updates;
+    const { description, image, interests } = updates;
 
     const result = await client.query(
-      `UPDATE communities SET name = COALESCE($1, name), 
-       description = COALESCE($2, description),
-       image = COALESCE($3, image),
-       image_filename = COALESCE($4, image_filename),
-       updated_at = NOW()
-       WHERE id = $5
-       RETURNING id, name, description, image, image_filename, created_by, created_at, updated_at`,
-      [name || null, description || null, image || null, imageFilename || null, id]
+      `UPDATE community SET 
+       community_description = COALESCE($1, community_description),
+       communinty_image = COALESCE($2, communinty_image)
+       WHERE community_id = $3
+       RETURNING community_id, community_name, community_description, communinty_image, owner_id, created_at, community_members`,
+      [description || null, image || null, id]
     );
 
     if (result.rows.length === 0) {
@@ -129,18 +188,26 @@ Community.update = async (id, updates) => {
       return null;
     }
 
+    // Update interests if provided
     if (interests) {
       await client.query(
         `DELETE FROM community_interests WHERE community_id = $1`,
         [id]
       );
 
-      for (const interest of interests) {
-        await client.query(
-          `INSERT INTO community_interests (community_id, interest_name)
-           VALUES ($1, $2)`,
-          [id, interest]
+      for (const interestName of interests) {
+        const interestResult = await client.query(
+          `SELECT interest_id FROM interest WHERE LOWER(interest_name) = LOWER($1) LIMIT 1`,
+          [interestName]
         );
+
+        if (interestResult.rows.length > 0) {
+          await client.query(
+            `INSERT INTO community_interests (community_id, interest_id)
+             VALUES ($1, $2)`,
+            [id, interestResult.rows[0].interest_id]
+          );
+        }
       }
     }
 
@@ -148,11 +215,23 @@ Community.update = async (id, updates) => {
 
     const community = result.rows[0];
     const interestsResult = await pool.query(
-      `SELECT interest_name FROM community_interests WHERE community_id = $1`,
+      `SELECT i.interest_name 
+       FROM community_interests ci
+       JOIN interest i ON ci.interest_id = i.interest_id
+       WHERE ci.community_id = $1`,
       [id]
     );
-    community.interests = interestsResult.rows.map(row => row.interest_name);
-    return community;
+
+    return {
+      id: community.community_id,
+      name: community.community_name,
+      description: community.community_description,
+      image: community.communinty_image,
+      createdBy: community.owner_id,
+      membersCount: community.community_members,
+      createdAt: community.created_at,
+      interests: interestsResult.rows.map(row => row.interest_name)
+    };
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;
@@ -163,70 +242,41 @@ Community.update = async (id, updates) => {
 
 Community.delete = async (id) => {
   const result = await pool.query(
-    `DELETE FROM communities WHERE id = $1 RETURNING id`,
+    `DELETE FROM community WHERE community_id = $1 RETURNING community_id`,
     [id]
   );
 
   return result.rowCount > 0;
 };
 
+// Note: Supabase schema doesn't have community_members table
+// Communities track member count but not individual memberships
 Community.joinMember = async (communityId, userId) => {
-  try {
-    await pool.query(
-      `INSERT INTO community_members (community_id, user_id)
-       VALUES ($1, $2)`,
-      [communityId, userId]
-    );
-
-    await pool.query(
-      `UPDATE communities SET members_count = members_count + 1 WHERE id = $1`,
-      [communityId]
-    );
-
-    return true;
-  } catch (err) {
-    if (err.code === '23505') return false;
-    throw err;
-  }
+  // Update community_members count
+  await pool.query(
+    `UPDATE community SET community_members = community_members + 1 WHERE community_id = $1`,
+    [communityId]
+  );
+  return true;
 };
 
 Community.leaveMember = async (communityId, userId) => {
-  const result = await pool.query(
-    `DELETE FROM community_members WHERE community_id = $1 AND user_id = $2`,
-    [communityId, userId]
+  await pool.query(
+    `UPDATE community SET community_members = GREATEST(community_members - 1, 0) WHERE community_id = $1`,
+    [communityId]
   );
-
-  if (result.rowCount > 0) {
-    await pool.query(
-      `UPDATE communities SET members_count = GREATEST(members_count - 1, 0) WHERE id = $1`,
-      [communityId]
-    );
-  }
-
-  return result.rowCount > 0;
+  return true;
 };
 
 Community.isMember = async (communityId, userId) => {
-  const result = await pool.query(
-    `SELECT id FROM community_members WHERE community_id = $1 AND user_id = $2`,
-    [communityId, userId]
-  );
-
-  return result.rowCount > 0;
+  // Without a membership table, we can't track this
+  // Return false for now
+  return false;
 };
 
 Community.getMembers = async (communityId, limit = 50, offset = 0) => {
-  const result = await pool.query(
-    `SELECT u.id, u.name, u.fullname, u.avatar
-     FROM community_members cm
-     JOIN users u ON cm.user_id = u.id
-     WHERE cm.community_id = $1
-     ORDER BY cm.joined_at DESC
-     LIMIT $2 OFFSET $3`,
-    [communityId, limit, offset]
-  );
-
-  return result.rows;
+  // Without a membership table, return empty array
+  return [];
 };
 
 module.exports = Community;

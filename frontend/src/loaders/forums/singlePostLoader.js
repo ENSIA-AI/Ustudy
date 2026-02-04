@@ -1,10 +1,19 @@
-import postsData from "../../../seeds/forums/posts.json"
-export async function singlePostLoader({ params }) {
-  const { postId } = params;
-  const postIdNumber = Number(postId);
-  const post = postsData.find(p => p.id === postIdNumber);
- 
+import { postAPI } from "../../services/forumAPI";
 
-  return post;
+export async function singlePostLoader({ params }) {
+  try {
+    const { postId } = params;
+    const post = await postAPI.getPost(postId);
+
+    if (!post) {
+      throw new Response('Post not found', { status: 404 });
+    }
+
+    return post;
+  } catch (error) {
+    console.error('Error loading post:', error);
+    throw new Response('Failed to load post', { status: 500 });
+  }
 }
+
 export default singlePostLoader;

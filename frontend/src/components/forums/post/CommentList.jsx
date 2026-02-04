@@ -1,48 +1,63 @@
+import { useState, useEffect } from "react";
 import Comment from "./Comment";
 import './CommentList.css'
-const postComments = [
-  {
-    id: 1,
-    createdAt: "2025-11-16T21:55:00Z",
-    createdBy: "user_123",
-    textContent: "This is a great post!",
-    actualUpVotes: 12
-  },
-  {
-    id: 2,
-    createdAt: "2025-11-16T20:10:00Z",
-    createdBy: "user_456",
-    textContent: "I really like the idea you're sharing.",
-    actualUpVotes: 7
-  },
-  {
-    id: 3,
-    createdAt: "2025-11-16T19:30:00Z",
-    createdBy: "user_789",
-    textContent: "Thanks for the detailed explanation!",
-    actualUpVotes: 4
-  },
-  {
-    id: 4,
-    createdAt: "2025-11-16T18:45:00Z",
-    createdBy: "user_101",
-    textContent: "Can you provide more examples?",
-    actualUpVotes: 2
-  },
-  {
-    id: 5,
-    createdAt: "2025-11-16T17:20:00Z",
-    createdBy: "user_202",
-    textContent: "Very helpful, appreciate it!",
-    actualUpVotes: 9
-  }
-];
+import { postAPI } from "../../../services/forumAPI";
 
-export default function CommentsList(){
-    return (
-        <div className="comment-list">
-            {postComments.map((c) => (<Comment key={c.id} {...c}/>))}
-        </div>    
-      
-    )
+export default function CommentsList({ postId, refreshTrigger = 0 }) {
+  const [comments, setComments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    async function fetchComments() {
+      if (!postId) return;
+
+      try {
+        setLoading(true);
+        const commentsData = await postAPI.getComments(postId);
+        setComments(commentsData);
+        setError(null);
+      } catch (err) {
+        console.error('Error fetching comments:', err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchComments();
+  }, [postId, refreshTrigger]);
+
+  const handleDeleteComment = async (commentId) => {
+    try {
+      await postAPI.deleteComment(commentId);
+      setComments(comments.filter(c => c.id !== commentId));
+    } catch (err) {
+      console.error('Error deleting comment:', err);
+      alert('Failed to delete comment');
+    }
+  };
+
+  if (loading) {
+    return <div className="comment-list">Loading comments...</div>;
+  }
+
+  if (error) {
+    return <div className="comment-list" style={{ color: 'red' }}>Error loading comments: {error}</div>;
+  }
+
+  if (comments.length === 0) {
+    return <div className="comment-list">No comments yet. Be the first to comment!</div>;
+  }
+
+  return (
+    <div className="comment-list">
+      {comments.map((c) => (
+        <Comment
+          key={c.id}
+          {...c}
+          onDelete={() => handleDeleteComment(c.id)}
+        />
+      ))}
+    </div>
+  )
 }

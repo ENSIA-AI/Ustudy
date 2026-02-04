@@ -19,9 +19,9 @@ const signAccessToken = (user) => {
   );
 };
 
-const signRefreshToken = (user, tokenFamily) => {
+const signRefreshToken = (user) => {
   return jwt.sign(
-    { id: user.id, tokenFamily },
+    { id: user.id },
     process.env.JWT_REFRESH_SECRET,
     { expiresIn: '7d', issuer: 'ustudy', subject: user.id.toString() }
   );
@@ -85,26 +85,32 @@ exports.register = async (req, res, next) => {
 
     const hashed = await bcrypt.hash(password, 12);
     const defaultAvatar = 'https://cdn.yourapp.com/avatars/default.png';
-    const tokenFamily = crypto.randomBytes(16).toString('hex');
 
+    // 1. Insert into academic first to satisfy FK constraint fk_users_academic
+    const academicResult = await client.query(
+      `INSERT INTO academic DEFAULT VALUES RETURNING id`
+    );
+    const userId = academicResult.rows[0].id;
+
+    // 2. Insert into users using the same ID
     const result = await client.query(
       `
-      INSERT INTO users (name, fullname, email, password, avatar, "USER_TYPE")
-      VALUES ($1, $2, $3, $4, $5, 'student')
+      INSERT INTO users (id, name, fullname, email, password, avatar, "USER_TYPE")
+      VALUES ($1, $2, $3, $4, $5, $6, 'student')
       RETURNING id, name, fullname, email, avatar, "USER_TYPE"
       `,
-      [name, fullname, email, hashed, defaultAvatar]
+      [userId, name, fullname, email, hashed, defaultAvatar]
     );
 
     const user = result.rows[0];
     const accessToken = signAccessToken(user);
-    const refreshToken = signRefreshToken(user, tokenFamily);
-    const hashedRefreshToken = crypto.createHash('sha256').update(refreshToken).digest('hex');
+    const refreshToken = signRefreshToken(user);
 
+    // Schema: id, user_id, token, created_at
     await client.query(
-      `INSERT INTO refresh_tokens (user_id, token_hash, token_family, expires_at) 
-       VALUES ($1, $2, $3, NOW() + INTERVAL '7 days')`,
-      [user.id, hashedRefreshToken, tokenFamily]
+      `INSERT INTO refresh_tokens (user_id, token) 
+       VALUES ($1, $2)`,
+      [user.id, refreshToken]
     );
 
     await client.query('COMMIT');
@@ -145,15 +151,13 @@ exports.login = async (req, res, next) => {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
-    const tokenFamily = crypto.randomBytes(16).toString('hex');
     const accessToken = signAccessToken(user);
-    const refreshToken = signRefreshToken(user, tokenFamily);
-    const hashedRefreshToken = crypto.createHash('sha256').update(refreshToken).digest('hex');
+    const refreshToken = signRefreshToken(user);
 
     await pool.query(
-      `INSERT INTO refresh_tokens (user_id, token_hash, token_family, expires_at) 
-       VALUES ($1, $2, $3, NOW() + INTERVAL '7 days')`,
-      [user.id, hashedRefreshToken, tokenFamily]
+      `INSERT INTO refresh_tokens (user_id, token) 
+       VALUES ($1, $2)`,
+      [user.id, refreshToken]
     );
 
     res.json({
@@ -184,32 +188,20 @@ exports.refreshToken = async (req, res) => {
 
     await client.query('BEGIN');
 
-    const hashedRefreshToken = crypto.createHash('sha256').update(refreshToken).digest('hex');
     const storedTokenResult = await client.query(
-      `SELECT id, token_family, user_id FROM refresh_tokens 
-       WHERE token_hash = $1 AND user_id = $2 AND expires_at > NOW()`,
-      [hashedRefreshToken, decoded.id]
+      `SELECT id, user_id FROM refresh_tokens 
+       WHERE token = $1 AND user_id = $2`,
+      [refreshToken, decoded.id]
     );
 
     if (storedTokenResult.rowCount === 0) {
       await client.query('ROLLBACK');
-      await client.query(
-        'DELETE FROM refresh_tokens WHERE user_id = $1',
-        [decoded.id]
-      );
-      return res.status(403).json({ error: 'Token reuse detected - all tokens revoked' });
+      return res.status(403).json({ error: 'Token not found or invalid' });
     }
 
     const storedToken = storedTokenResult.rows[0];
-    if (storedToken.token_family !== decoded.tokenFamily) {
-      await client.query('ROLLBACK');
-      await client.query(
-        'DELETE FROM refresh_tokens WHERE user_id = $1',
-        [decoded.id]
-      );
-      return res.status(403).json({ error: 'Token family mismatch - all tokens revoked' });
-    }
 
+    // Remove old token (basic rotation: replace used token)
     await client.query(
       'DELETE FROM refresh_tokens WHERE id = $1',
       [storedToken.id]
@@ -226,15 +218,13 @@ exports.refreshToken = async (req, res) => {
     }
 
     const user = userResult.rows[0];
-    const newTokenFamily = crypto.randomBytes(16).toString('hex');
     const newAccessToken = signAccessToken(user);
-    const newRefreshToken = signRefreshToken(user, newTokenFamily);
-    const newHashedRefreshToken = crypto.createHash('sha256').update(newRefreshToken).digest('hex');
+    const newRefreshToken = signRefreshToken(user);
 
     await client.query(
-      `INSERT INTO refresh_tokens (user_id, token_hash, token_family, expires_at) 
-       VALUES ($1, $2, $3, NOW() + INTERVAL '7 days')`,
-      [user.id, newHashedRefreshToken, newTokenFamily]
+      `INSERT INTO refresh_tokens (user_id, token) 
+       VALUES ($1, $2)`,
+      [user.id, newRefreshToken]
     );
 
     await client.query('COMMIT');
@@ -246,7 +236,8 @@ exports.refreshToken = async (req, res) => {
   } catch (err) {
     try {
       await client.query('ROLLBACK');
-    } catch (e) {}
+    } catch (e) { }
+    console.error("Refresh Token Error:", err);
     res.status(500).json({ error: 'Internal server error' });
   } finally {
     client.release();
@@ -262,7 +253,7 @@ exports.updateAvatar = async (req, res, next) => {
     }
 
     const result = await pool.query(
-      `UPDATE users SET avatar = $1, updated_at = NOW() WHERE id = $2 
+      `UPDATE users SET avatar = $1 WHERE id = $2 
        RETURNING id, name, fullname, email, avatar, "USER_TYPE"`,
       [avatar, req.user.id]
     );
@@ -288,10 +279,9 @@ exports.logout = async (req, res, next) => {
   try {
     const { refreshToken } = req.body;
     if (refreshToken && req.user?.id) {
-      const hashedRefreshToken = crypto.createHash('sha256').update(refreshToken).digest('hex');
       await pool.query(
-        'DELETE FROM refresh_tokens WHERE token_hash = $1 AND user_id = $2',
-        [hashedRefreshToken, req.user.id]
+        'DELETE FROM refresh_tokens WHERE token = $1 AND user_id = $2',
+        [refreshToken, req.user.id]
       );
     }
     res.json({ message: 'Logged out successfully' });

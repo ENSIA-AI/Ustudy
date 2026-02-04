@@ -1,4 +1,4 @@
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:3000/api';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
 const getTokens = () => {
   const accessToken = localStorage.getItem("accessToken");
@@ -70,10 +70,21 @@ export const apiCall = async (endpoint, options = {}) => {
     }
   }
 
-  const headers = {
-    'Content-Type': 'application/json',
-    ...options.headers
-  };
+  // Don't set Content-Type for FormData - browser will set it with boundary
+  const headers = {};
+
+  if (!(options.body instanceof FormData)) {
+    headers['Content-Type'] = 'application/json';
+  }
+
+  // Merge with any custom headers (but don't override Content-Type for FormData)
+  if (options.headers) {
+    Object.keys(options.headers).forEach(key => {
+      if (options.headers[key]) {
+        headers[key] = options.headers[key];
+      }
+    });
+  }
 
   if (accessToken) {
     headers['Authorization'] = `Bearer ${accessToken}`;
