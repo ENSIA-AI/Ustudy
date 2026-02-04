@@ -13,48 +13,44 @@ import Events from '../components/event/Events';
 import EventDetail from '../pages/events/EventDetail';
 import Landing from '../components/landing/landing';
 import ProfilePage from '../pages/profile/ProfilePage';
-<<<<<<< HEAD:src/routes/AppRoutes.jsx
-import CoursesPage from '../pages/courses/CoursesPage';
-=======
 import ProtectedRoute from '../components/auth/ProtectedRoute';
 import CoursesPage from '../pages/courses/CoursesPage';
 
->>>>>>> 284f1cc68e2c59d5bd0a36c102e2edf2b9a843f8:frontend/src/routes/AppRoutes.jsx
-function ErrorPage(){
-  return(
+function ErrorPage() {
+  return (
     <>
-    <h1 style={{color: "yellow", fontSize: "48px"}}>Error</h1>
+      <h1 style={{ color: "yellow", fontSize: "48px" }}>Error</h1>
     </>
   )
 }
 const router = createBrowserRouter([
   {
-    element: <Layout/>,
-    errorElement: <ErrorPage/>,
+    element: <Layout />,
+    errorElement: <ErrorPage />,
     children: [
       {
         path: "/",
-        element: <Landing/>
+        element: <Landing />
       },
       {
         path: "/groups",
         element: (
           <ProtectedRoute>
-            <GroupsPage/>
+            <GroupsPage />
           </ProtectedRoute>
         ),
       },
-       {
+      {
         path: "/groups/:userId",
         element: (
-            <GroupsPage/>
+          <GroupsPage />
         ),
       },
       {
         path: "/events",
         element: (
           <ProtectedRoute>
-            <Events/>
+            <Events />
           </ProtectedRoute>
         ),
       },
@@ -62,7 +58,7 @@ const router = createBrowserRouter([
         path: "/events/:eventId",
         element: (
           <ProtectedRoute>
-            <EventDetail/>
+            <EventDetail />
           </ProtectedRoute>
         ),
       },
@@ -70,7 +66,7 @@ const router = createBrowserRouter([
         path: "/profile",
         element: (
           <ProtectedRoute>
-            <ProfilePage/>
+            <ProfilePage />
           </ProtectedRoute>
         )
       },
@@ -78,7 +74,7 @@ const router = createBrowserRouter([
         path: "/forums",
         element: (
           <ProtectedRoute>
-            <TrendingPage/>
+            <TrendingPage />
           </ProtectedRoute>
         )
       },
@@ -86,7 +82,7 @@ const router = createBrowserRouter([
         path: "/forums/new",
         element: (
           <ProtectedRoute>
-            <CommunityForm/>
+            <CommunityForm />
           </ProtectedRoute>
         )
       },
@@ -94,7 +90,7 @@ const router = createBrowserRouter([
         path: "/forums/:communityName",
         element: (
           <ProtectedRoute>
-            <CommunityPage/>
+            <CommunityPage />
           </ProtectedRoute>
         ),
         loader: communityPageLoader,
@@ -103,39 +99,35 @@ const router = createBrowserRouter([
         path: "/forums/posts/:postId",
         element: (
           <ProtectedRoute>
-            <SinglePostPage/>
+            <SinglePostPage />
           </ProtectedRoute>
         ),
         loader: singlePostLoader
       },
 
       {
-        path:"/courses",
+        path: "/courses",
         element: (
           <ProtectedRoute>
-            <CoursesPage/>
+            <CoursesPage />
           </ProtectedRoute>
         )
-        
+
       },
-      
+
       {
         path: "/landing",
-        element: <Landing/>
-      },
-      {
-        path: "/courses",
-        element: <CoursesPage/>
+        element: <Landing />
       },
       {
         path: "*",
-        element: <ErrorPage/>
+        element: <ErrorPage />
       },
-        ]
+    ]
   }
 ]
 )
 
-export default function AppRoutes(){
-  return <RouterProvider router={router}/>
+export default function AppRoutes() {
+  return <RouterProvider router={router} />
 }

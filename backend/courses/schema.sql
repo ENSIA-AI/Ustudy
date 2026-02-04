@@ -1,29 +1,15 @@
-CREATE TABLE IF NOT EXISTS courses (
-  id SERIAL PRIMARY KEY,
-  title VARCHAR(255) NOT NULL,
-  description TEXT,
-  category VARCHAR(100),
-  difficulty VARCHAR(50),
-  duration VARCHAR(50),
-  lessons INTEGER DEFAULT 0,
-  price NUMERIC(10,2) DEFAULT 0,
-  status VARCHAR(50) DEFAULT 'Draft',
-  thumbnail TEXT,
-  students INTEGER DEFAULT 0,
-  rating NUMERIC(2,1) DEFAULT 0,
-  instructor VARCHAR(255),
-  created_at TIMESTAMP DEFAULT NOW(),
-  updated_at TIMESTAMP DEFAULT NOW()
-);
+-- REFERENCE ONLY - Tables already exist in main database
+-- This file documents the expected schema for the courses backend
 
-CREATE TABLE IF NOT EXISTS enrollments (
-  id SERIAL PRIMARY KEY,
-  user_email VARCHAR(255) NOT NULL,
-  course_id INTEGER NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
-  enrolled_at TIMESTAMP DEFAULT NOW(),
-  progress INTEGER DEFAULT 0,
-  UNIQUE(user_email, course_id)
-);
+-- Table: course (already exists)
+-- course_id UUID PRIMARY KEY
+-- instructor_id UUID (references users)
+-- title, instructor, category, difficulty, price, rating
+-- students, lessons, duration, thumbnail, description
+-- isbestseller, isnew, created_at, updated_at
 
-CREATE INDEX IF NOT EXISTS idx_enrollments_user ON enrollments(user_email);
-CREATE INDEX IF NOT EXISTS idx_enrollments_course ON enrollments(course_id);
+-- Table: enrollments (already exists)
+-- enrollment_id UUID PRIMARY KEY
+-- user_id UUID (references users)
+-- course_id UUID (references course)
+-- enrollment_date, progress, completion_date, created_at
