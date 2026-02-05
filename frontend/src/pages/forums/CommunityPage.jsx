@@ -90,7 +90,7 @@ export default function CommunityPage() {
 
                     <div className="about-community">
                         <div className="community-image-container">
-                            <img className="community-image" src={image} alt="random image" />
+                            <img className="community-image" src={community.image} alt={name} />
                         </div>
 
                         <div className="community-info">

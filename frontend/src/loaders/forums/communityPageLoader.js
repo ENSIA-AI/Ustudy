@@ -17,6 +17,7 @@ export async function communityPostListLoader({ params }) {
 
     // Fetch posts for this community
     const communityPosts = await postAPI.getPostsByCommunity(community.id);
+    console.log('[DEBUG Loader] communityPosts:', communityPosts);
 
     // For now, reportedPosts will be an empty array since the backend
     // doesn't currently have a reported posts endpoint

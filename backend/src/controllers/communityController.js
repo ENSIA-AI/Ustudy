@@ -1,5 +1,5 @@
 const Community = require('../models/communityModel');
-const driveService = require('../services/driveService');
+const supabaseService = require('../services/supabaseService');
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -77,7 +77,9 @@ exports.createCommunity = async (req, res, next) => {
 
     let imageUrl = null;
     if (req.file) {
-      imageUrl = await driveService.uploadFile(req.file);
+      imageUrl = await supabaseService.uploadFile(req.file);
+    } else {
+      imageUrl = supabaseService.getDefaultUrl('community');
     }
 
     const community = await Community.create({
@@ -197,7 +199,7 @@ exports.updateCommunity = async (req, res, next) => {
 
     let imageUrl = undefined;
     if (req.file) {
-      imageUrl = await driveService.uploadFile(req.file);
+      imageUrl = await supabaseService.uploadFile(req.file);
     }
 
     const updated = await Community.update(id, {

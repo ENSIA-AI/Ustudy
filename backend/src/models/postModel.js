@@ -10,7 +10,7 @@ Post.create = async (postData) => {
     `INSERT INTO post (community_id, author_id, title, text_content, post_image)
      VALUES ($1, $2, $3, $4, $5)
      RETURNING post_id, community_id, author_id, title, text_content, post_image, created_at`,
-    [communityId, createdBy, title, textContent, image || '']
+    [communityId, createdBy, title, textContent, image || null]
   );
 
   const post = result.rows[0];
@@ -19,6 +19,7 @@ Post.create = async (postData) => {
     communityId: post.community_id,
     title: post.title,
     textContent: post.text_content,
+    image: post.post_image,
     upVotes: 0,
     commentsCount: 0,
     createdAt: post.created_at
@@ -66,6 +67,7 @@ Post.findById = async (id) => {
       fullname: post.fullname,
       avatar: post.avatar
     },
+    image: post.post_image,
     upVotes: parseInt(voteResult.rows[0].up_votes) || 0,
     commentsCount: parseInt(commentResult.rows[0].count) || 0,
     createdAt: post.created_at
@@ -108,6 +110,7 @@ Post.getByCommunity = async (communityId, limit = 50, offset = 0) => {
         fullname: row.fullname,
         avatar: row.avatar
       },
+      image: row.post_image,
       upVotes: parseInt(voteResult.rows[0].up_votes) || 0,
       commentsCount: parseInt(commentResult.rows[0].count) || 0,
       createdAt: row.created_at
@@ -162,6 +165,7 @@ Post.getTrending = async (limit = 10, before = null) => {
         fullname: row.fullname,
         avatar: row.avatar
       },
+      image: row.post_image,
       upVotes: parseInt(voteResult.rows[0].up_votes) || 0,
       commentsCount: parseInt(commentResult.rows[0].count) || 0,
       createdAt: row.created_at
@@ -203,6 +207,7 @@ Post.update = async (id, updates) => {
     communityId: post.community_id,
     title: post.title,
     textContent: post.text_content,
+    image: post.post_image,
     upVotes: parseInt(voteResult.rows[0].up_votes) || 0,
     commentsCount: parseInt(commentResult.rows[0].count) || 0,
     updatedAt: post.created_at

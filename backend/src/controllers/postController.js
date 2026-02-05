@@ -1,6 +1,6 @@
 const Post = require('../models/postModel');
 const Community = require('../models/communityModel');
-const driveService = require('../services/driveService');
+const supabaseService = require('../services/supabaseService');
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -58,8 +58,13 @@ exports.createPost = async (req, res, next) => {
 
     let imageUrl = null;
     if (req.file) {
-      imageUrl = await driveService.uploadFile(req.file);
+      imageUrl = await supabaseService.uploadFile(req.file);
+    } else {
+      imageUrl = supabaseService.getDefaultUrl('post');
     }
+
+    console.log(`[DEBUG] Creating post for community ${communityId} with imageUrl: ${imageUrl}`);
+    console.log(`[DEBUG] Creating post for community ${communityId} with imageUrl: ${imageUrl}`);
 
     const post = await Post.create({
       communityId,
@@ -70,6 +75,7 @@ exports.createPost = async (req, res, next) => {
       imageFilename: imageFilename || null
     });
 
+    console.log(`[DEBUG] Post created! id: ${post.id}, image property: ${post.image}`);
     res.status(201).json(post);
   } catch (err) {
     next(err);
@@ -175,7 +181,7 @@ exports.updatePost = async (req, res, next) => {
 
     let imageUrl = undefined;
     if (req.file) {
-      imageUrl = await driveService.uploadFile(req.file);
+      imageUrl = await supabaseService.uploadFile(req.file);
     }
 
     const updated = await Post.update(postId, {

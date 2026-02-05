@@ -9,6 +9,7 @@ import PostMenu from "./PostMenu"
 import "./CommunityPost.css";
 
 export default function CommunityPost({ title, textContent, image, createdBy, createdAt, upVotes: initialUpVotes, commentsCount, id, community }) {
+    console.log('[DEBUG CommunityPost] id:', id, 'image:', image);
     const post = { title, textContent, image, id, userId: createdBy?.id || createdBy }
     const [upVotes, setUpVotes] = useState(() => initialUpVotes);
     const [userVote, setUserVote] = useState(() => null);
@@ -98,7 +99,11 @@ export default function CommunityPost({ title, textContent, image, createdBy, cr
                 <div className="post-header">
                     <div className="creator">
                         <div className="pfp-container">
-                            <img className="pfp-image" src={pfpImage} alt="random pfp" />
+                            <img
+                                className="pfp-image"
+                                src={createdBy?.avatar || pfpImage}
+                                alt={createdBy?.name || "User"}
+                            />
                         </div>
                         <div className="user-id">{createdBy?.name || createdBy}</div>
                         <div className="time-passed">{getPassedTime(createdAt, now)}</div>

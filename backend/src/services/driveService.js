@@ -6,19 +6,14 @@ const stream = require('stream');
  * Handles uploading files to a specific Drive folder and making them publicly viewable.
  */
 
-// These will be loaded from .env
-const CLIENT_EMAIL = process.env.GOOGLE_DRIVE_CLIENT_EMAIL;
-const PRIVATE_KEY = process.env.GOOGLE_DRIVE_PRIVATE_KEY?.replace(/\\n/g, '\n');
+// Loaded from .env
 const FOLDER_ID = process.env.GOOGLE_DRIVE_FOLDER_ID;
 
 const SCOPES = ['https://www.googleapis.com/auth/drive.file'];
 
-const auth = new google.auth.JWT(
-    CLIENT_EMAIL,
-    null,
-    PRIVATE_KEY,
-    SCOPES
-);
+const auth = new google.auth.GoogleAuth({
+    scopes: SCOPES,
+});
 
 const drive = google.drive({ version: 'v3', auth });
 
@@ -28,8 +23,8 @@ const drive = google.drive({ version: 'v3', auth });
  * @returns {Promise<string>} - The public shareable URL
  */
 async function uploadFile(file) {
-    if (!CLIENT_EMAIL || !PRIVATE_KEY || !FOLDER_ID) {
-        throw new Error('Google Drive credentials not configured in .env');
+    if (!FOLDER_ID) {
+        throw new Error('Google Drive FOLDER_ID not configured in .env');
     }
 
     try {
