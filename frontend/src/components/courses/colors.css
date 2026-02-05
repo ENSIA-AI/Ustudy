@@ -1,0 +1,17 @@
+:root {
+    --bg-primary: #0b1120;
+    --bg-secondary: #0f172a;
+    --bg-tertiary: #1e293b;
+    --border-primary: #1f2937;
+    --border-secondary: #334155;
+    --text-primary: #f3f4f6;
+    --text-secondary: #94a3b8;
+    --text-muted: #6b7280;
+    --accent-blue: #38bdf8;
+    --accent-indigo: #6366f1;
+    --accent-purple: #8b5cf6;
+    --accent-green: #22c55e;
+    --accent-amber: #f59e0b;
+    --gradient-primary: linear-gradient(135deg, #38bdf8, #3b82f6);
+    --gradient-secondary: linear-gradient(135deg, #38bdf8, #818cf8);
+}

@@ -1,0 +1,1 @@
+ALTER TABLE course ADD COLUMN IF NOT EXISTS drive_link TEXT;

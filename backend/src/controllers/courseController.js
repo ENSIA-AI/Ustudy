@@ -5,7 +5,9 @@ exports.getAllCourses = async (req, res, next) => {
         const filters = {
             search: req.query.search,
             category: req.query.category,
-            difficulty: req.query.difficulty
+            difficulty: req.query.difficulty,
+            level: req.query.level,
+            sort: req.query.sort
         };
         const courses = await Course.getAll(filters);
         res.json(courses);
@@ -97,6 +99,34 @@ exports.getMyEnrollments = async (req, res, next) => {
         if (userId !== req.user.id.toString()) return res.status(403).json({ error: 'Unauthorized' });
         const courses = await Course.getEnrolledByUser(userId);
         res.json(courses);
+    } catch (err) {
+        next(err);
+    }
+};
+
+exports.getInstructorCourses = async (req, res, next) => {
+    try {
+        const courses = await Course.getByInstructor(req.user.id);
+        res.json(courses);
+    } catch (err) {
+        next(err);
+    }
+};
+
+exports.getCourseAnalytics = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const stats = await Course.getAnalytics(id);
+        res.json(stats);
+    } catch (err) {
+        next(err);
+    }
+};
+
+exports.getInterests = async (req, res, next) => {
+    try {
+        const interests = await Course.getInterests();
+        res.json(interests);
     } catch (err) {
         next(err);
     }
