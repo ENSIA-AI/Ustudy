@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
+import { communityAPI } from "../../../services/forumAPI";
 import "./Step1BasicInfo.css";
 
 export default function Step1BasicInfo({ formData, setFormData, next, onClose, isEdit }) {
   const [imagePreview, setImagePreview] = useState(null);
   const [errors, setErrors] = useState({ name: "", description: "" });
+  const [isCheckingName, setIsCheckingName] = useState(false);
 
   useEffect(() => {
     if (formData.image instanceof File) {
@@ -43,7 +45,7 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
     }
   }
 
-  function handleNext() {
+  async function handleNext() {
     const newErrors = { name: "", description: "" };
 
     // Validate name
@@ -69,9 +71,26 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
     }
 
     setErrors(newErrors);
-    const hasErrors = Object.values(newErrors).some((e) => e !== "");
-    if (hasErrors) {
+    const hasLocalErrors = Object.values(newErrors).some((e) => e !== "");
+    if (hasLocalErrors) {
       return;
+    }
+
+    // Check name uniqueness (only for new communities, not edits)
+    if (!isEdit) {
+      try {
+        setIsCheckingName(true);
+        const result = await communityAPI.checkNameExists(formData.name.trim());
+        if (result.exists) {
+          setErrors({ ...newErrors, name: "This community name is already taken" });
+          return;
+        }
+      } catch (err) {
+        console.error("Error checking name:", err);
+        // Continue anyway if the check fails
+      } finally {
+        setIsCheckingName(false);
+      }
     }
 
     next();
@@ -93,6 +112,7 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
           value={formData.name}
           onChange={handleNameChange}
           className={errors.name ? "error" : ""}
+          disabled={isEdit}
         />
         {errors.name && <span className="error-span">{errors.name}</span>}
       </div>
@@ -117,7 +137,7 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
           value={formData.rules}
           onChange={(e) => setFormData({ ...formData, rules: e.target.value })}
         />
-        <span className="input-reminder">Write each rule in a seperate line</span>
+        <span className="input-reminder">Write each rule in a separate line</span>
       </div>
 
       <div className="create-community-row">
@@ -153,7 +173,9 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
 
       <div className="modal-form-footer">
         <button onClick={onClose}>Cancel</button>
-        <button onClick={handleNext}>{isEdit ? "Next →" : "Next: Choose Categories →"}</button>
+        <button onClick={handleNext} disabled={isCheckingName}>
+          {isCheckingName ? "Checking..." : (isEdit ? "Next →" : "Next: Choose Categories →")}
+        </button>
       </div>
     </div>
   );

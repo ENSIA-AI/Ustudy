@@ -1,4 +1,5 @@
 const pool = require('../config/db');
+const supabaseService = require('../services/supabaseService');
 
 exports.getProfile = async (req, res, next) => {
     try {
@@ -34,6 +35,8 @@ exports.updateProfile = async (req, res, next) => {
             university, major, graduation_year
         } = req.body;
 
+        const finalAvatar = avatar || supabaseService.getDefaultUrl('pfp');
+
         await client.query('BEGIN');
 
         // Update users table
@@ -48,7 +51,7 @@ exports.updateProfile = async (req, res, next) => {
       WHERE id = $1
       RETURNING *
     `;
-        const userValues = [userId, fullname, phone, bio, location, country, avatar];
+        const userValues = [userId, fullname, phone, bio, location, country, finalAvatar];
         await client.query(updateUserQuery, userValues);
 
         // Update academic table

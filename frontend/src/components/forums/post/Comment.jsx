@@ -1,32 +1,84 @@
-import { useState } from "react"
-import PostMenu from "./PostMenu";
-import { getPassedTime } from "../../../../utils/helpers";
-import EditCommentModal from "./EditCommentModal";
-import './Comment.css'
-import image from "../../../assets/images/pfp-image.jpeg"
+import { useState, useEffect } from 'react';
+import { getPassedTime } from '../../../../utils/helpers';
+import pfpImage from '../../../assets/images/pfp-image.jpeg';
+import PostMenu from './PostMenu';
+import { postAPI } from '../../../services/forumAPI';
+import './Comment.css';
 
-export default function Comment({ createdAt, user, textContent, id, onDelete }) {
-    const createdBy = user?.name || user?.fullname || 'Unknown';
-    const [upVotes, setUpVotes] = useState(0);
-    const [voted, setVoted] = useState(false);
-    const [showEditModal, setShowEditModal] = useState(false);
+export default function Comment({
+    id,
+    ownerId,
+    ownerName,
+    textContent,
+    createdAt,
+    upvotes = 0,
+    onDelete,
+    currentUserId,
+    communityOwnerId
+}) {
+    const [now, setNow] = useState(() => new Date());
+    const [votes, setVotes] = useState(() => upvotes);
+    const [hasVoted, setHasVoted] = useState(false);
     const [commentText, setCommentText] = useState(textContent);
 
-    function handleVote() {
-        if (voted)
-            setUpVotes(v => v - 1)
-        else
-            setUpVotes(v => v + 1)
-        setVoted(state => !state);
+    // Determine permissions
+    const isOwner = currentUserId === ownerId;
+    const isCommunityAdmin = currentUserId === communityOwnerId;
+
+    useEffect(() => {
+        const interval = setInterval(() => setNow(new Date()), 1000 * 60 * 3);
+        return () => clearInterval(interval);
+    }, []);
+
+    async function handleUpVote() {
+        try {
+            const result = await postAPI.upvoteComment(id);
+            setVotes(result.votes);
+            setHasVoted(result.voteStatus === 'upvoted');
+        } catch (err) {
+            console.error("Failed to upvote:", err);
+            // Optimistic fallback
+            if (hasVoted) {
+                setVotes(votes - 1);
+                setHasVoted(false);
+            } else {
+                setVotes(votes + 1);
+                setHasVoted(true);
+            }
+        }
     }
 
-    function handleEditClick() {
-        setShowEditModal(true);
+    async function handleReport() {
+        if (!window.confirm("Report this comment?")) return;
+        try {
+            await postAPI.reportComment(id);
+            alert("Comment reported");
+        } catch (err) {
+            console.error(err);
+            alert("Failed to report comment");
+        }
     }
 
-    function handleSave(newText) {
-        setCommentText(newText);
-        console.log("Comment updated:", id, newText);
+    async function handleDelete() {
+        if (!window.confirm("Delete this comment?")) return;
+        try {
+            await postAPI.deleteComment(id);
+            if (onDelete) onDelete();
+        } catch (err) {
+            console.error(err);
+            alert(err.message || "Failed to delete comment");
+        }
+    }
+
+    async function handleEdit(newText) {
+        try {
+            await postAPI.updateComment(id, newText);
+            setCommentText(newText);
+            alert("Comment updated");
+        } catch (err) {
+            console.error(err);
+            alert(err.message || "Failed to update comment");
+        }
     }
 
     return (
@@ -34,38 +86,34 @@ export default function Comment({ createdAt, user, textContent, id, onDelete }) 
             <div className="comment-head">
                 <div className="comment-user">
                     <div className="pfp-container">
-                        <img src={image} alt="user profile picture" />
+                        <img className="pfp-image" src={pfpImage} alt="user avatar" style={{ width: '30px', height: '30px', borderRadius: '50%' }} />
                     </div>
-                    <div className="username">
-                        {createdBy}
-                    </div>
-                    <div className="time-passed">
-                        {getPassedTime(createdAt, new Date())}
-                    </div>
+                    <div className="user-id">{ownerName || 'Anonymous'}</div>
+                    <div className="time-passed">{getPassedTime(createdAt, now)}</div>
                 </div>
-                <PostMenu post={{ id, textContent: commentText }} onEdit={handleEditClick} onDelete={onDelete} />
-
+                <PostMenu
+                    post={{ id, textContent: commentText }}
+                    onDelete={(isOwner || isCommunityAdmin) ? handleDelete : null}
+                    onReport={handleReport}
+                    onEdit={(isOwner || isCommunityAdmin) ? handleEdit : null}
+                    showEdit={isOwner || isCommunityAdmin}
+                    showDelete={isOwner || isCommunityAdmin}
+                    showReport={!isOwner && !isCommunityAdmin}
+                />
             </div>
             <div className="comment-body">
                 {commentText}
             </div>
-
-            {<div className="comment-footer">
+            <div className="comment-footer">
                 <div className="comment-vote">
-                    <button onClick={handleVote}>
-                        <svg viewBox="0 0 24 24" fill={!voted ? "#FFF" : "#00d3f3"} xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" strokeLinejoin="round"></g><g id="SVGRepo_iconCarrier"> <path fill-rule="evenodd" clip-rule="evenodd" d="M11.4697 3.46967C11.7626 3.17678 12.2374 3.17678 12.5303 3.46967L18.5303 9.46967C18.8232 9.76256 18.8232 10.2374 18.5303 10.5303C18.2374 10.8232 17.7626 10.8232 17.4697 10.5303L12.75 5.81066L12.75 20C12.75 20.4142 12.4142 20.75 12 20.75C11.5858 20.75 11.25 20.4142 11.25 20L11.25 5.81066L6.53033 10.5303C6.23744 10.8232 5.76256 10.8232 5.46967 10.5303C5.17678 10.2374 5.17678 9.76256 5.46967 9.46967L11.4697 3.46967Z" ></path> </g></svg>
-                        <span style={voted ? { color: "#00d3f3" } : {}}>{upVotes}</span> </button>
+                    <button onClick={handleUpVote}>
+                        <svg viewBox="0 0 24 24" fill={hasVoted ? "#00d3f3" : "currentColor"} xmlns="http://www.w3.org/2000/svg">
+                            <path fillRule="evenodd" clipRule="evenodd" d="M12 3C12.2652 3 12.5196 3.10536 12.7071 3.29289L19.7071 10.2929C20.0976 10.6834 20.0976 11.3166 19.7071 11.7071C19.3166 12.0976 18.6834 12.0976 18.2929 11.7071L13 6.41421V20C13 20.5523 12.5523 21 12 21C11.4477 21 11 20.5523 11 20V6.41421L5.70711 11.7071C5.31658 12.0976 4.68342 12.0976 4.29289 11.7071C3.90237 11.3166 3.90237 10.6834 4.29289 10.2929L11.2929 3.29289C11.4804 3.10536 11.7348 3 12 3Z"></path>
+                        </svg>
+                        <span>{votes}</span>
+                    </button>
                 </div>
-            </div>}
-            {showEditModal && (
-                <EditCommentModal
-                    onClose={() => setShowEditModal(false)}
-                    comment={{ textContent: commentText, id }}
-                    onSave={handleSave}
-                />
-            )}
+            </div>
         </div>
-
-
-    )
+    );
 }

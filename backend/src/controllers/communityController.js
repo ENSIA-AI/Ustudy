@@ -1,4 +1,5 @@
 const Community = require('../models/communityModel');
+const supabaseService = require('../services/supabaseService');
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -11,7 +12,7 @@ const isValidUUID = (id) => {
 
 exports.createCommunity = async (req, res, next) => {
   try {
-    const { name, description, interests } = req.body;
+    const { name, description, interests, rules } = req.body;
     const image = req.file?.buffer; // Binary data
     const imageFilename = req.file?.originalname;
 
@@ -59,19 +60,36 @@ exports.createCommunity = async (req, res, next) => {
       ? parsedInterests.filter(i => typeof i === 'string' && i.trim().length > 0).slice(0, 20)
       : [];
 
-    // Note: Removed required interests check as per user preference in some contexts, 
-    // but can re-enable if strict strict validation is needed.
-    // if (validatedInterests.length === 0) {
-    //   return res.status(400).json({ error: 'At least one interest is required' });
-    // }
+    // Parse rules if it's a JSON string
+    let parsedRules = rules;
+    if (typeof rules === 'string') {
+      try {
+        parsedRules = JSON.parse(rules);
+      } catch (e) {
+        // If not JSON, split by newlines
+        parsedRules = rules.split('\n').map(r => r.trim()).filter(r => r.length > 0);
+      }
+    }
+
+    const validatedRules = parsedRules && Array.isArray(parsedRules)
+      ? parsedRules.filter(r => typeof r === 'string' && r.trim().length > 0).slice(0, 20)
+      : [];
+
+    let imageUrl = null;
+    if (req.file) {
+      imageUrl = await supabaseService.uploadFile(req.file);
+    } else {
+      imageUrl = supabaseService.getDefaultUrl('community');
+    }
 
     const community = await Community.create({
       name: name.trim(),
       description: description.trim(),
-      image: image || null,
+      image: imageUrl,
       imageFilename: imageFilename || null,
       createdBy: req.user.id,
-      interests: validatedInterests
+      interests: validatedInterests,
+      rules: validatedRules
     });
 
     res.status(201).json(community);
@@ -107,11 +125,27 @@ exports.getCommunity = async (req, res, next) => {
 exports.listCommunities = async (req, res, next) => {
   try {
     const limit = Math.min(parseInt(req.query.limit) || 50, 100);
-    const offset = Math.max(parseInt(req.query.offset) || 0, 0);
+    const beforeMembers = req.query.beforeMembers !== undefined ? parseInt(req.query.beforeMembers) : null;
+    const beforeId = req.query.beforeId || null;
 
-    const communities = await Community.getAll(limit, offset);
+    const communities = await Community.getAll(limit, beforeMembers, beforeId);
 
     res.json(communities);
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.checkNameExists = async (req, res, next) => {
+  try {
+    const { name } = req.params;
+
+    if (!name) {
+      return res.status(400).json({ error: 'Name is required' });
+    }
+
+    const existing = await Community.findByName(name);
+    res.json({ exists: !!existing });
   } catch (err) {
     next(err);
   }
@@ -163,9 +197,14 @@ exports.updateCommunity = async (req, res, next) => {
       ? parsedInterests.filter(i => typeof i === 'string' && i.trim().length > 0).slice(0, 20)
       : undefined;
 
+    let imageUrl = undefined;
+    if (req.file) {
+      imageUrl = await supabaseService.uploadFile(req.file);
+    }
+
     const updated = await Community.update(id, {
       description: description || undefined,
-      image: image || undefined,
+      image: imageUrl,
       imageFilename: imageFilename || undefined,
       interests: validatedInterests
     });
@@ -267,6 +306,45 @@ exports.getCommunityMembers = async (req, res, next) => {
 
     const members = await Community.getMembers(id, limit, offset);
     res.json(members);
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.getCommunityReports = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const limit = Math.min(parseInt(req.query.limit) || 50, 100);
+    const offset = Math.max(parseInt(req.query.offset) || 0, 0);
+
+    if (!isValidUUID(id)) {
+      return res.status(400).json({ error: 'Invalid community ID' });
+    }
+
+    const community = await Community.findById(id);
+    if (!community) {
+      return res.status(404).json({ error: 'Community not found' });
+    }
+
+    // Check ownership
+    if (community.createdBy !== req.user.id) {
+      return res.status(403).json({ error: 'Only community owner can view reports' });
+    }
+
+    // We need Post model here. It's likely not imported yet in communityController.
+    // We should require it at the top or here.
+    const Post = require('../models/postModel');
+    const postReports = await Post.getReportsByCommunity(id, limit, offset);
+
+    // Also fetch comment reports (we can fetch all and limit in memory for simplicity 
+    // or share the limit/offset logic carefully. For now, let's fetch both and simplistic merge)
+    // In a real app, we'd probably have one unified query or table.
+    // Let's just grab them and merge.
+    const commentReports = await Post.getCommentReportsByCommunity(id, limit, offset);
+
+    const allReports = [...postReports, ...commentReports].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+    res.json(allReports);
   } catch (err) {
     next(err);
   }

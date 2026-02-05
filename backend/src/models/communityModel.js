@@ -14,7 +14,7 @@ Community.create = async (communityData) => {
   try {
     await client.query('BEGIN');
 
-    const { name, description, image, imageFilename, createdBy, interests } = communityData;
+    const { name, description, image, imageFilename, createdBy, interests, rules } = communityData;
 
     // Insert into community table
     const result = await client.query(
@@ -46,6 +46,17 @@ Community.create = async (communityData) => {
       }
     }
 
+    // Add rules if provided (insert each rule as a separate row in community_rules table)
+    if (rules && rules.length > 0) {
+      for (const ruleText of rules) {
+        await client.query(
+          `INSERT INTO community_rules (community_id, text_content)
+           VALUES ($1, $2)`,
+          [communityId, ruleText.trim()]
+        );
+      }
+    }
+
     await client.query('COMMIT');
 
     const community = result.rows[0];
@@ -57,7 +68,8 @@ Community.create = async (communityData) => {
       createdBy: community.owner_id,
       membersCount: community.community_members,
       createdAt: community.created_at,
-      interests: interests || []
+      interests: interests || [],
+      rules: rules || []
     };
   } catch (err) {
     await client.query('ROLLBACK');
@@ -87,7 +99,14 @@ Community.findById = async (id) => {
     [id]
   );
 
+  // Get rules
+  const rulesResult = await pool.query(
+    `SELECT text_content FROM community_rules WHERE community_id = $1 ORDER BY community_rule_id`,
+    [id]
+  );
+
   community.interests = interestsResult.rows.map(row => row.interest_name);
+  community.rules = rulesResult.rows.map(row => row.text_content);
 
   // Map to expected format
   return {
@@ -98,7 +117,8 @@ Community.findById = async (id) => {
     createdBy: community.owner_id,
     membersCount: community.community_members,
     createdAt: community.created_at,
-    interests: community.interests
+    interests: community.interests,
+    rules: community.rules
   };
 };
 
@@ -121,7 +141,14 @@ Community.findByName = async (name) => {
     [community.community_id]
   );
 
+  // Get rules
+  const rulesResult = await pool.query(
+    `SELECT text_content FROM community_rules WHERE community_id = $1 ORDER BY community_rule_id`,
+    [community.community_id]
+  );
+
   community.interests = interestsResult.rows.map(row => row.interest_name);
+  community.rules = rulesResult.rows.map(row => row.text_content);
 
   return {
     id: community.community_id,
@@ -131,16 +158,26 @@ Community.findByName = async (name) => {
     createdBy: community.owner_id,
     membersCount: community.community_members,
     createdAt: community.created_at,
-    interests: community.interests
+    interests: community.interests,
+    rules: community.rules
   };
 };
 
-Community.getAll = async (limit = 50, offset = 0) => {
-  const result = await pool.query(
-    `SELECT community_id, community_name, community_description, communinty_image, owner_id, created_at, community_members
-     FROM community ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
-    [limit, offset]
-  );
+Community.getAll = async (limit = 50, beforeMembers = null, beforeId = null) => {
+  let query = `
+    SELECT community_id, community_name, community_description, communinty_image, owner_id, created_at, community_members
+    FROM community
+  `;
+
+  const params = [limit];
+  if (beforeMembers !== null && beforeId !== null) {
+    query += ` WHERE (community_members, community_id) < ($2, $3)`;
+    params.push(beforeMembers, beforeId);
+  }
+
+  query += ` ORDER BY community_members DESC, community_id DESC LIMIT $1`;
+
+  const result = await pool.query(query, params);
 
   const communities = [];
   for (const row of result.rows) {

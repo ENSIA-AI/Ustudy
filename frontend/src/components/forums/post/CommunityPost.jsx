@@ -3,14 +3,15 @@ import { ArrowUp, ArrowDown, User } from "lucide-react"
 import { getPassedTime } from '../../../../utils/helpers';
 import pfpImage from '../../../assets/images/pfp-image.jpeg'
 import { useNavigate } from 'react-router-dom';
+import { postAPI } from '../../../services/forumAPI';
+
 import PostMenu from "./PostMenu"
 import "./CommunityPost.css";
 
-
-
-export default function CommunityPost({ title, textContent, image, createdBy, createdAt, actualUpVotes, commentsCount, id, userId, community }) {
-    const post = { title, textContent, image, id, userId }
-    const [upVotes, setUpVotes] = useState(() => actualUpVotes);
+export default function CommunityPost({ title, textContent, image, createdBy, createdAt, upVotes: initialUpVotes, commentsCount, id, community }) {
+    console.log('[DEBUG CommunityPost] id:', id, 'image:', image);
+    const post = { title, textContent, image, id, userId: createdBy?.id || createdBy }
+    const [upVotes, setUpVotes] = useState(() => initialUpVotes);
     const [userVote, setUserVote] = useState(() => null);
     const [now, setNow] = useState(() => new Date);
     const navigate = useNavigate();
@@ -20,24 +21,58 @@ export default function CommunityPost({ title, textContent, image, createdBy, cr
 
     function handleUpVote() {
         if (userVote === "up") {
-            setUpVotes(upVotes - 1);
-            setUserVote(null);
-        }
-        else {
-            setUpVotes(upVotes + 1);
-            setUserVote("up")
+            postAPI.upvotePost(id).then(res => {
+                setUpVotes(res.upVotes);
+                setUserVote(null);
+            }).catch(console.error);
+        } else {
+            postAPI.upvotePost(id).then(res => {
+                setUpVotes(res.upVotes);
+                setUserVote("up");
+            }).catch(console.error);
         }
     }
+
     function handleDownVote() {
         if (userVote === "down") {
-            setUserVote(null);
-        }
-        else {
-            if (userVote === "up")
-                setUpVotes(upVotes - 1);
-            setUserVote("down");
+            postAPI.downvotePost(id).then(res => {
+                setUpVotes(res.upVotes);
+                setUserVote(null);
+            }).catch(console.error);
+        } else {
+            postAPI.downvotePost(id).then(res => {
+                setUpVotes(res.upVotes);
+                setUserVote("down");
+            }).catch(console.error);
         }
     }
+
+    async function handleDelete() {
+        try {
+            await postAPI.deletePost(id);
+            alert("Post deleted successfully");
+            window.location.reload(); // Simple refresh for now
+        } catch (err) {
+            console.error(err);
+            alert("Failed to delete post");
+        }
+    }
+
+    async function handleReport() {
+        if (!window.confirm("Report this post?")) return;
+        try {
+            await postAPI.reportPost(id);
+            alert("Post reported");
+        } catch (err) {
+            console.error(err);
+            alert("Failed to report post");
+        }
+    }
+
+    function handleEdit() {
+        // PostMenu handles the modal opening
+    }
+
     function handleClick(e) {
 
         if (e.target.closest(".upvote-button") || e.target.closest(".downvote-button") || e.target.closest(".post-options"))
@@ -64,12 +99,22 @@ export default function CommunityPost({ title, textContent, image, createdBy, cr
                 <div className="post-header">
                     <div className="creator">
                         <div className="pfp-container">
-                            <img className="pfp-image" src={pfpImage} alt="random pfp" />
+                            <img
+                                className="pfp-image"
+                                src={createdBy?.avatar || pfpImage}
+                                alt={createdBy?.name || "User"}
+                            />
                         </div>
                         <div className="user-id">{createdBy?.name || createdBy}</div>
                         <div className="time-passed">{getPassedTime(createdAt, now)}</div>
                     </div>
-                    <PostMenu post={post} community={community} />
+                    <PostMenu
+                        post={post}
+                        community={community}
+                        onReport={handleReport}
+                        onDelete={handleDelete}
+                        onSuccess={() => window.location.reload()}
+                    />
                 </div>
                 <div className="post-body">
                     <div className="post-title">{title}</div>

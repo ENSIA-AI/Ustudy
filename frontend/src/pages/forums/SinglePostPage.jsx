@@ -4,6 +4,7 @@ import { getPassedTime } from '../../../utils/helpers'
 import userImage from '../../assets/images/tswira.jpeg'
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 
 import PostMenu from '../../components/forums/post/PostMenu';
 import CommentsList from '../../components/forums/post/CommentList';
@@ -12,6 +13,7 @@ import { communityAPI, postAPI } from '../../services/forumAPI';
 
 
 export default function SinglePostPage() {
+    const { user } = useAuth();
     const navigate = useNavigate();
 
     const post = useLoaderData();
@@ -103,6 +105,17 @@ export default function SinglePostPage() {
         }
     }
 
+    async function handleReport() {
+        if (!window.confirm("Report this post?")) return;
+        try {
+            await postAPI.reportPost(id);
+            alert("Post reported");
+        } catch (err) {
+            console.error(err);
+            alert("Failed to report post");
+        }
+    }
+
     return (
         <div className="single-post-container">
             <div
@@ -140,7 +153,7 @@ export default function SinglePostPage() {
                                 <div className="user-id"> Posted By  {createdBy?.name || createdBy}</div>
                                 <div className="time-passed">{getPassedTime(createdAt, now)}</div>
                             </div>
-                            <PostMenu post={{ ...post, userId: createdBy?.id }} community={community} onDelete={() => navigate(-1)} />
+                            <PostMenu post={{ ...post, userId: createdBy?.id }} community={community} onDelete={() => navigate(-1)} onReport={handleReport} />
                         </div>
                         <div className="post-body">
                             <div className="post-title">{title}</div>
@@ -180,7 +193,12 @@ export default function SinglePostPage() {
                                     </div>
                                 </form>
                             </div>
-                            <CommentsList postId={id} refreshTrigger={refreshComments} />
+                            <CommentsList
+                                postId={id}
+                                refreshTrigger={refreshComments}
+                                currentUserId={user?.id}
+                                communityOwnerId={community?.createdBy}
+                            />
 
 
                         </div>
