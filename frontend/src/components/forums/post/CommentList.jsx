@@ -3,7 +3,7 @@ import Comment from "./Comment";
 import './CommentList.css'
 import { postAPI } from "../../../services/forumAPI";
 
-export default function CommentsList({ postId, refreshTrigger = 0 }) {
+export default function CommentsList({ postId, refreshTrigger = 0, currentUserId, communityOwnerId }) {
   const [comments, setComments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -27,14 +27,8 @@ export default function CommentsList({ postId, refreshTrigger = 0 }) {
     fetchComments();
   }, [postId, refreshTrigger]);
 
-  const handleDeleteComment = async (commentId) => {
-    try {
-      await postAPI.deleteComment(commentId);
-      setComments(comments.filter(c => c.id !== commentId));
-    } catch (err) {
-      console.error('Error deleting comment:', err);
-      alert('Failed to delete comment');
-    }
+  const handleDeleteComment = (commentId) => {
+    setComments(comments.filter(c => c.id !== commentId));
   };
 
   if (loading) {
@@ -54,7 +48,14 @@ export default function CommentsList({ postId, refreshTrigger = 0 }) {
       {comments.map((c) => (
         <Comment
           key={c.id}
-          {...c}
+          id={c.id}
+          ownerId={c.userId || c.user?.id}
+          ownerName={c.user?.name || 'Anonymous'}
+          textContent={c.textContent}
+          createdAt={c.createdAt}
+          upvotes={c.upvotes || 0}
+          currentUserId={currentUserId}
+          communityOwnerId={communityOwnerId}
           onDelete={() => handleDeleteComment(c.id)}
         />
       ))}

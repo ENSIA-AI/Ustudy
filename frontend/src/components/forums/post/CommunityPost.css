@@ -1,8 +1,9 @@
-.post, button{
+.post,
+button {
     cursor: pointer;
 }
 
-.post{
+.post {
     margin: 0;
     padding: 1.5rem;
     display: flex;
@@ -15,12 +16,13 @@
     transition: border-color 0.3s ease;
     box-sizing: border-box;
 }
-.post:hover{
+
+.post:hover {
     border-color: rgba(0, 211, 243, 0.6);
 }
 
 
-.post .post-vote{
+.post .post-vote {
     padding-top: 5px;
     display: flex;
     flex-direction: column;
@@ -29,31 +31,35 @@
     gap: 20px;
 }
 
-.post button{
+.post button {
     background-color: #151F33;
     border: none;
     border-radius: 10px;
 }
-.post button:hover{
-    background-color :#3b455a;
+
+.post button:hover {
+    background-color: #3b455a;
 }
 
-.post .upvote-count{
+.post .upvote-count {
     color: #00d3f3;
     font-weight: 700;
     font-size: 1.2rem;
 }
-.post .post-body{
+
+.post .post-body {
     flex: 1;
     display: flex;
     flex-direction: column;
     gap: 1.2rem;
 }
-.post .post-body .post-header{
+
+.post .post-body .post-header {
     display: flex;
     justify-content: space-between;
 }
-.post .post-body .creator{
+
+.post .post-body .creator {
     display: flex;
     color: rgb(185, 185, 185);
     font-weight: 300;
@@ -61,43 +67,48 @@
     column-gap: 1rem;
     align-items: center;
 }
-.post .pfp-container{
+
+.post .pfp-container {
     width: 30px;
     height: 30px;
     overflow: hidden;
     border-radius: 50%;
     flex-shrink: 0;
 }
+
 .post .pfp-container img {
     width: 100%;
     height: 100%;
-    object-fit: cover;      
-    object-position: center; 
+    object-fit: cover;
+    object-position: center;
 }
+
 .post .post-body {
     display: flex;
     flex-direction: column;
     row-gap: 0.8rem;
-      min-width: 0;
-}
-.post .post-body .post-title{
-    font-weight: 400;
-    font-size: 1.2rem;
-     color: white;
-    transition: color 0.3s ease;
-}
-.post .post-body .post-title:hover{
-    color:#00d3f3;
+    min-width: 0;
 }
 
-.post .post-body .post-text{
+.post .post-body .post-title {
+    font-weight: 400;
+    font-size: 1.2rem;
+    color: white;
+    transition: color 0.3s ease;
+}
+
+.post .post-body .post-title:hover {
+    color: #00d3f3;
+}
+
+.post .post-body .post-text {
     line-height: 1.5rem;
     color: rgb(185, 185, 185);
     font-weight: 300;
     font-size: 1rem;
     display: -webkit-box;
-    -webkit-line-clamp: 3; 
-    line-clamp: 3; 
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -108,10 +119,14 @@
     width: 100%;
     border-radius: 0.75rem;
     overflow: hidden;
+    display: flex;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.2);
 }
 
 .post .post-image {
-    width: 100%;
+    max-width: 100%;
+    width: auto;
     height: auto;
     max-height: 500px;
     object-fit: contain;
@@ -119,7 +134,7 @@
     border-radius: 0.75rem;
 }
 
-.post .post-footer{
+.post .post-footer {
     display: flex;
     flex-direction: row;
 
@@ -127,7 +142,8 @@
     gap: 20px;
 
 }
-.post .post-footer .comments{
+
+.post .post-footer .comments {
     display: flex;
     column-gap: 5px;
     align-items: center;
@@ -142,41 +158,41 @@
         column-gap: 12px;
         border-radius: 16px;
     }
-    
+
     .post .post-vote {
         gap: 12px;
     }
-    
+
     .post .upvote-count {
         font-size: 1rem;
     }
-    
+
     .post .post-body {
         gap: 1rem;
     }
-    
+
     .post .post-body .post-title {
         font-size: 1.1rem;
     }
-    
+
     .post .post-body .post-text {
         font-size: 0.9rem;
         line-height: 1.4rem;
     }
-    
+
     .post .post-body .creator {
         font-size: 0.85rem;
         column-gap: 0.75rem;
     }
-    
+
     .post .post-footer {
         gap: 15px;
     }
-    
+
     .post .post-footer .comments {
         font-size: 0.75rem;
     }
-    
+
     .post .post-image {
         max-height: 300px;
     }
@@ -188,45 +204,45 @@
         column-gap: 10px;
         border-radius: 12px;
     }
-    
+
     .post .post-vote {
         gap: 10px;
         padding-top: 3px;
     }
-    
+
     .post .upvote-count {
         font-size: 0.9rem;
     }
-    
+
     .post .post-body {
         gap: 0.8rem;
     }
-    
+
     .post .post-body .post-title {
         font-size: 1rem;
     }
-    
+
     .post .post-body .post-text {
         font-size: 0.85rem;
         line-height: 1.3rem;
         -webkit-line-clamp: 2;
         line-clamp: 2;
     }
-    
+
     .post .post-body .creator {
         font-size: 0.8rem;
         column-gap: 0.5rem;
         flex-wrap: wrap;
     }
-    
+
     .post .post-footer {
         gap: 12px;
     }
-    
+
     .post .post-footer .comments {
         font-size: 0.7rem;
     }
-    
+
     .post .post-image {
         max-height: 250px;
     }
