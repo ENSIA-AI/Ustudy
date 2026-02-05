@@ -63,7 +63,7 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const { accessToken: savedAccessToken, refreshToken: savedRefreshToken } = getTokens();
-    
+
     if (savedAccessToken) {
       const decoded = decodeToken(savedAccessToken);
       if (decoded && decoded.exp * 1000 > Date.now()) {
@@ -86,12 +86,12 @@ export function AuthProvider({ children }) {
     setLoading(false);
   }, []);
 
-  async function register(name, fullname, email, password) {
+  async function register(name, fullname, email, password, role) {
     try {
       const response = await fetch(`${API_URL}/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, fullname, email, password })
+        body: JSON.stringify({ name, fullname, email, password, role })
       });
 
       if (!response.ok) {
@@ -143,7 +143,7 @@ export function AuthProvider({ children }) {
             'Authorization': `Bearer ${accessToken}`
           },
           body: JSON.stringify({ refreshToken })
-        }).catch(() => {});
+        }).catch(() => { });
       }
     } finally {
       clearTokens();
@@ -160,7 +160,7 @@ export function AuthProvider({ children }) {
           headers: {
             'Authorization': `Bearer ${accessToken}`
           }
-        }).catch(() => {});
+        }).catch(() => { });
       }
     } finally {
       clearTokens();

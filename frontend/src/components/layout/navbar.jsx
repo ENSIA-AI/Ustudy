@@ -175,7 +175,7 @@ export default function Navbar() {
                 }
               }}
             >
-              <img src={profile} alt="Profile" className="profile-pic" />
+              <img src={user.avatar || profile} alt="Profile" className="profile-pic" />
             </div>
           </div>
         </div>

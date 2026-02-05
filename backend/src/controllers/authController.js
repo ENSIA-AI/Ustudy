@@ -57,7 +57,7 @@ exports.protect = async (req, res, next) => {
 exports.register = async (req, res, next) => {
   const client = await pool.connect();
   try {
-    const { name, fullname, email, password } = req.body;
+    const { name, fullname, email, password, role } = req.body;
 
     if (!name || !fullname || !email || !password) {
       return res.status(400).json({ error: 'Missing required fields' });
@@ -85,6 +85,7 @@ exports.register = async (req, res, next) => {
 
     const hashed = await bcrypt.hash(password, 12);
     const defaultAvatar = 'https://cdn.yourapp.com/avatars/default.png';
+    const userRole = role === 'instructor' ? 'instructor' : 'student';
 
     // 1. Insert into academic first to satisfy FK constraint fk_users_academic
     const academicResult = await client.query(
@@ -96,10 +97,10 @@ exports.register = async (req, res, next) => {
     const result = await client.query(
       `
       INSERT INTO users (id, name, fullname, email, password, avatar, "USER_TYPE")
-      VALUES ($1, $2, $3, $4, $5, $6, 'student')
+      VALUES ($1, $2, $3, $4, $5, $6, $7)
       RETURNING id, name, fullname, email, avatar, "USER_TYPE"
       `,
-      [userId, name, fullname, email, hashed, defaultAvatar]
+      [userId, name, fullname, email, hashed, defaultAvatar, userRole]
     );
 
     const user = result.rows[0];

@@ -25,6 +25,7 @@ export default function Landing() {
   const { user, login, register } = useAuth();
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [isStudent, setIsStudent] = useState(true);
+  const [selectedFile, setSelectedFile] = useState(null);
 
   const learningTracks = [
     {
@@ -194,11 +195,11 @@ export default function Landing() {
     // Use email prefix as username
     const username = email.split('@')[0];
     const fullname = name;
-    // const role = isStudent ? 'student' : 'teacher'; // Role handling might need backend support if passing as param, currently backend defaults to student
+    const role = isStudent ? 'student' : 'instructor';
 
     try {
       // Call register from AuthContext
-      await register(username, fullname, email, password);
+      await register(username, fullname, email, password, role);
 
       // Clear form
       nameInput.value = '';
@@ -209,7 +210,12 @@ export default function Landing() {
       navigate('/forums');
     } catch (err) {
       console.error("Signup failed", err);
-      alert(err.message || 'Signup failed. Please try again.');
+      // alert(err.message || 'Signup failed. Please try again.');
+      if (err.message === 'Email already exists') {
+        setFormErrors(prev => ({ ...prev, email: 'Email already exists' }));
+      } else {
+        alert(err.message || 'Signup failed. Please try again.');
+      }
     }
   };
 
@@ -218,7 +224,7 @@ export default function Landing() {
       <header className="dashboard-header">
         <div>
           <p className="welcome-text">
-            Welcome back, <span className="gradient-text">{user?.username || 'Learner'}</span>!
+            Welcome back, <span className="gradient-text">{user?.userType === 'instructor' ? 'Teacher' : 'Learner'}</span>!
           </p>
           <p className="welcome-subtext">Ready to continue your learning journey?</p>
         </div>
@@ -226,66 +232,28 @@ export default function Landing() {
 
       <div className="dashboard-grid">
         <div className="dashboard-main">
-          <section className="dashboard-card continue-card">
+
+
+          <section className="dashboard-card groups-card">
             <div className="section-heading">
               <div className="heading-left">
-                <BookOpen size={18} />
-                <span>Continue Learning</span>
+                <Users size={18} />
+                <span>Active Study Groups</span>
               </div>
-              <button className="text-link" onClick={() => navigate('/courses')}>
+              <button className="text-link purple" onClick={() => navigate('/forums')}>
                 View All
                 <ArrowRight size={16} />
               </button>
             </div>
-            {learningTracks.map((track) => (
-              <div className="learning-row" key={track.id}>
-                <div className="learning-info">
+            <div className="groups-list">
+              {studyGroups.map((group) => (
+                <div className="group-item" key={group.id}>
                   <div>
-                    <h3>{track.title}</h3>
-                    <p>by {track.instructor}</p>
+                    <h4>{group.title}</h4>
+                    <p>{group.members}</p>
+                    <span>{group.status}</span>
                   </div>
-                  <span className={`level-chip level-${track.level.toLowerCase()}`}>{track.level}</span>
-                </div>
-                <div className="progress-row">
-                  <div className="progress-label">Progress</div>
-                  <div className="progress-track">
-                    <div className="progress-value" style={{ width: `${track.progress}%` }} />
-                  </div>
-                  <div className="progress-percentage">{track.progress}%</div>
-                </div>
-                <div className="learning-footer">
-                  <div className="next-session">
-                    Next:{' '}
-                    <button className="link-inline" onClick={() => navigate('/courses')}>
-                      {track.next}
-                    </button>
-                  </div>
-                  <button className="continue-btn" onClick={() => navigate('/courses')}>
-                    <Play size={16} />
-                    Continue
-                  </button>
-                </div>
-              </div>
-            ))}
-          </section>
-
-          <section className="dashboard-card recommendations-card">
-            <div className="section-heading">
-              <div>
-                <div className="heading-left">
-                  <Brain size={18} />
-                  <span>AI-Powered Recommendations</span>
-                </div>
-                <p className="heading-subcopy">Based on your learning patterns and goals</p>
-              </div>
-            </div>
-            <div className="recommendations-grid">
-              {aiRecommendations.map((rec) => (
-                <div className="recommendation-card" key={rec.id}>
-                  <span className="match-pill">{rec.matchRate} match</span>
-                  <h3>{rec.title}</h3>
-                  <p>{rec.description}</p>
-                  <button className="outline-btn">Explore Course</button>
+                  <span className="group-badge">{group.badge}</span>
                 </div>
               ))}
             </div>
@@ -293,25 +261,7 @@ export default function Landing() {
         </div>
 
         <aside className="dashboard-sidebar">
-          <section className="dashboard-card quick-actions-card">
-            <div className="section-heading">
-              <div className="heading-left">
-                <Sparkles size={18} />
-                <span>Quick Actions</span>
-              </div>
-            </div>
-            <div className="quick-actions-grid">
-              {quickActions.map((action) => (
-                <button className="quick-action" key={action.id}>
-                  <div className="quick-icon">{action.icon}</div>
-                  <div>
-                    <p>{action.title}</p>
-                    <span>{action.description}</span>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </section>
+
 
           <section className="dashboard-card upcoming-card">
             <div className="section-heading">
@@ -338,30 +288,7 @@ export default function Landing() {
             </div>
           </section>
 
-          <section className="dashboard-card groups-card">
-            <div className="section-heading">
-              <div className="heading-left">
-                <Users size={18} />
-                <span>Active Study Groups</span>
-              </div>
-              <button className="text-link purple" onClick={() => navigate('/roadmaps')}>
-                View All
-                <ArrowRight size={16} />
-              </button>
-            </div>
-            <div className="groups-list">
-              {studyGroups.map((group) => (
-                <div className="group-item" key={group.id}>
-                  <div>
-                    <h4>{group.title}</h4>
-                    <p>{group.members}</p>
-                    <span>{group.status}</span>
-                  </div>
-                  <span className="group-badge">{group.badge}</span>
-                </div>
-              ))}
-            </div>
-          </section>
+
         </aside>
       </div>
     </div>
@@ -678,9 +605,10 @@ export default function Landing() {
                   <input
                     type="email"
                     placeholder="Enter your email"
-                    className="form-input"
+                    className={`form-input ${formErrors.email ? 'error' : ''}`}
                     required
                   />
+                  {formErrors.email && <span className="error-message">{formErrors.email}</span>}
                 </div>
               </div>
 
@@ -720,10 +648,20 @@ export default function Landing() {
                   {isStudent ? 'Upload Student Card' : 'Upload Professor Card'}
                   <span className="text-muted"> (Required for verification)</span>
                 </p>
-                <div className="upload-area">
+                <div className="upload-area" onClick={() => document.getElementById('file-upload').click()} style={{ cursor: 'pointer' }}>
+                  <input
+                    type="file"
+                    id="file-upload"
+                    style={{ display: 'none' }}
+                    onChange={(e) => setSelectedFile(e.target.files[0])}
+                    accept="image/png, image/jpeg"
+                  />
                   <Upload className="upload-icon" />
                   <p className="upload-text">
-                    Click to upload your {isStudent ? 'student card' : 'professor card'}
+                    {selectedFile
+                      ? `Selected: ${selectedFile.name}`
+                      : `Click to upload your ${isStudent ? 'student card' : 'professor card'}`
+                    }
                   </p>
                   <p className="upload-hint">PNG, JPG up to 10MB</p>
                 </div>
