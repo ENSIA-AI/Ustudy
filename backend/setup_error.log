@@ -1,0 +1,12 @@
+{
+  "stack": "error: foreign key constraint \"groups_organizer_id_fkey\" cannot be implemented\n    at C:\\Users\\zaki\\projectpush\\Ustudy\\backend\\node_modules\\pg\\lib\\client.js:545:17\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async createTables (C:\\Users\\zaki\\projectpush\\Ustudy\\backend\\src\\setup_debug.js:20:9)",
+  "message": "foreign key constraint \"groups_organizer_id_fkey\" cannot be implemented",
+  "length": 227,
+  "name": "error",
+  "severity": "ERROR",
+  "code": "42804",
+  "detail": "Key columns \"organizer_id\" and \"id\" are of incompatible types: integer and uuid.",
+  "file": "tablecmds.c",
+  "line": "9896",
+  "routine": "ATAddForeignKeyConstraint"
+}
