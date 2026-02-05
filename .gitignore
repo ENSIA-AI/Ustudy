@@ -5,4 +5,3 @@ backend/courses/node_modules/
 frontend/.env
 backend/.env
 backend/courses/.env
-frontend/dist/
