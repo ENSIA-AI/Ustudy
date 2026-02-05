@@ -10,13 +10,13 @@
 }
 
 .manage-groups-header {
-  color: rgb(163 , 230 ,53);
-  text-shadow: 0 0 8px rgb(163 , 230 ,53);
+  color: rgb(163, 230, 53);
+  text-shadow: 0 0 8px rgb(163, 230, 53);
   border-bottom: calc(4px * 1/3) solid oklab(0.715 -0.116822 -0.0824726 / 0.3);
   display: block;
   display: flex;
   justify-content: space-between;
-  padding:6px 0 16px 0;
+  padding: 6px 0 16px 0;
 }
 
 .create-group {
@@ -146,6 +146,7 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
+  max-height: 100%;
 }
 
 .owned-group-card-title {
@@ -154,8 +155,12 @@
   margin-bottom: 4px;
   font-weight: 800;
   font-size: clamp(20px, 4vw, 36px);
-  word-wrap: break-word;
-  overflow-wrap: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
   line-height: 1.2;
 }
 
@@ -233,7 +238,10 @@
   padding: 4px 0;
 }
 
-.edit-group, .delete-group, .deploy-group, .manage-requests {
+.edit-group,
+.delete-group,
+.deploy-group,
+.manage-requests {
   color: #121212;
   background: rgb(139, 92, 246);
   font-weight: 700;
@@ -281,6 +289,7 @@
     opacity: 0;
     transform: translateY(-10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -290,31 +299,38 @@
 .modal-content form {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.5rem;
 }
 
 .modal-content label {
   display: flex;
   flex-direction: column;
   font-weight: 500;
+  gap: 12px;
+  /* Space between label text and input */
+  margin-bottom: 0;
 }
 
-.tags-container, .days-container {
+.tags-container,
+.days-container {
   margin: 15px 0;
 }
 
-.tags-container h4, .days-container h4 {
+.tags-container h4,
+.days-container h4 {
   margin-bottom: 10px;
   font-size: 16px;
 }
 
-.tags-buttons, .days-buttons {
+.tags-buttons,
+.days-buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.tag-btn, .day-btn {
+.tag-btn,
+.day-btn {
   padding: 8px 16px;
   border: 2px solid #ddd;
   background: white;
@@ -324,18 +340,21 @@
   transition: all 0.2s ease;
 }
 
-.tag-btn:hover, .day-btn:hover {
+.tag-btn:hover,
+.day-btn:hover {
   border-color: #007bff;
   background: #f0f8ff;
 }
 
-.tag-btn.selected, .day-btn.selected {
+.tag-btn.selected,
+.day-btn.selected {
   background: #007bff;
   color: white;
   border-color: #007bff;
 }
 
-.tag-btn.selected:hover, .day-btn.selected:hover {
+.tag-btn.selected:hover,
+.day-btn.selected:hover {
   background: #0056b3;
   border-color: #0056b3;
 }
@@ -418,6 +437,7 @@
 .modal-content::-webkit-scrollbar {
   width: 6px;
 }
+
 .modal-content::-webkit-scrollbar-thumb {
   background: #ccc;
   border-radius: 10px;
@@ -456,38 +476,45 @@
   display: flex;
   align-items: flex-end;
   gap: 12px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  /* Force single line */
 }
 
 .time-inputs label {
   flex: 1;
-  min-width: 200px;
+  min-width: fit-content;
+  /* Allow fitting content but prefer not wrapping */
 }
 
-.time-picker {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+/* Modern Time Input Styles */
+.time-input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 16px;
+  color-scheme: dark;
+  /* Ensures browser picker is dark mode if supported */
+  cursor: pointer;
 }
 
-.time-select {
-  padding: 6px 8px;
-  min-width: 60px;
-  flex: 1;
+/* Customizing the clock icon in WebKit browsers */
+.time-input::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  /* Make icon white */
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s;
 }
 
-.time-colon {
-  font-size: 18px;
-  font-weight: bold;
-  color: white;
-  margin: 0 2px;
+.time-input::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
 }
 
 .time-separator {
   font-size: 20px;
   font-weight: bold;
   color: white;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
+  /* Align with input baseline */
   align-self: flex-end;
 }
 
@@ -560,6 +587,13 @@
   border-radius: 16px;
   color: white;
   font-size: 13px;
+  max-width: 200px;
+}
+
+.selected-tag span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .remove-tag-btn {
@@ -696,7 +730,7 @@
     flex-direction: column;
     align-items: stretch;
   }
-  
+
   .add-member-btn {
     width: 100%;
   }
@@ -707,7 +741,7 @@
     flex-direction: row;
     height: 200px;
   }
-  
+
   .owned-group-card-left {
     width: 50%;
     min-width: 50%;
@@ -716,27 +750,37 @@
     flex-grow: 0;
     height: 200px;
   }
-  
+
   .owned-group-card-right {
     min-width: 0;
+    width: 50%;
+    max-width: 50%;
+    flex: 1;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
   }
-  
+
   .owned-group-card-information {
     min-width: 0;
     flex: 1;
+    width: 100%;
     overflow: hidden;
-    justify-content: center;
     padding: 20px 24px;
-    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
-  
+
   .owned-group-card-actions {
     flex-wrap: nowrap;
     overflow-x: auto;
   }
-  
-  .edit-group, .delete-group, .deploy-group, .manage-requests {
+
+  .edit-group,
+  .delete-group,
+  .deploy-group,
+  .manage-requests {
     font-size: 11px;
     padding: 8px 12px;
   }
@@ -746,17 +790,17 @@
   .manage-groups {
     width: 95%;
   }
-  
+
   .owned-group-card-left {
     width: 50%;
     min-width: 50%;
     max-width: 50%;
   }
-  
+
   .owned-group-card-information {
     padding: 16px 20px;
   }
-  
+
   .owned-group-card-title {
     font-size: clamp(18px, 3vw, 28px);
   }
@@ -809,12 +853,17 @@
     position: relative;
     overflow: hidden;
   }
-  
+
   .owned-group-card-right {
     width: 100%;
     height: 50%;
     min-height: 50%;
     flex: 1;
+    min-width: 0;
+    /* Prevent flex child expansion */
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
   }
 
   .owned-group-card-image {
@@ -840,12 +889,19 @@
   .owned-group-card-information {
     padding: 12px;
     min-height: auto;
+    width: 100%;
+    overflow: hidden;
+    /* Contain children */
   }
 
   .owned-group-card-title {
     font-size: 20px;
     margin-bottom: 8px;
     line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
   }
 
   .owned-group-card-description {
@@ -879,7 +935,10 @@
     margin-top: 12px;
   }
 
-  .edit-group, .delete-group, .deploy-group, .manage-requests {
+  .edit-group,
+  .delete-group,
+  .deploy-group,
+  .manage-requests {
     padding: 8px 16px;
     font-size: 12px;
     flex: 1;
@@ -940,7 +999,7 @@
   }
 }
 
-.accept-group-request{
+.accept-group-request {
   background-color: rgb(129, 210, 7);
   color: white;
   padding: 4px 8px;
@@ -948,10 +1007,143 @@
   border-radius: 6px;
 }
 
-.refuse-group-request{
+.refuse-group-request {
   background-color: red;
   color: white;
   padding: 4px 8px;
   border: none;
   border-radius: 6px;
+}
+
+/* Enhancement Styles */
+
+/* Empty State */
+.empty-state-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 20px;
+  border: 2px dashed rgba(255, 255, 255, 0.1);
+  margin: 20px 0;
+  text-align: center;
+  color: white;
+}
+
+.empty-state-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  opacity: 0.8;
+}
+
+.empty-state-container h3 {
+  margin: 0 0 8px 0;
+  font-size: 20px;
+  color: white;
+}
+
+.empty-state-container p {
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 24px;
+}
+
+.create-group-hero-btn {
+  background: linear-gradient(135deg, rgb(6, 182, 212), rgb(139, 92, 246));
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 50px;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(6, 182, 212, 0.4);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.create-group-hero-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(6, 182, 212, 0.6);
+}
+
+/* Form Styling */
+.group-form {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.form-section {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 16px;
+  padding: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.form-section h4 {
+  margin: 0 0 16px 0;
+  color: rgb(163, 230, 53);
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 8px;
+}
+
+.form-row {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.form-row>label {
+  flex: 1;
+}
+
+.short-input {
+  flex: 0 0 100px !important;
+}
+
+.image-preview {
+  margin-top: 10px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  max-height: 200px;
+}
+
+.image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Enhancing existing inputs */
+.group-input {
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 12px 16px;
+  color: white;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  font-size: 15px;
+}
+
+.group-input:focus {
+  outline: none;
+  border-color: rgb(139, 92, 246);
+  box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2);
+}
+
+/* Time Picker improvements */
+.time-picker {
+  background: rgba(0, 0, 0, 0.2);
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }

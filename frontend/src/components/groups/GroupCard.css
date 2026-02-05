@@ -39,72 +39,122 @@ h2 {
 
 /* Waiting List Styles */
 .waiting-list {
-  margin-top: 30px;
+  margin-top: 40px;
   width: 100%;
-  max-width: 500px;
+  max-width: 600px;
+  /* Slightly wider constraint */
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .section-title {
   color: #a3e635;
   text-shadow: 0 0 8px rgb(163, 230, 53);
   font-size: 20px;
-  margin-bottom: 15px;
+  margin-bottom: 20px;
   text-align: center;
+  font-weight: 700;
+  letter-spacing: 0.5px;
 }
 
 .waiting-cards {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 16px;
 }
 
 .waiting-card {
   display: flex;
   align-items: center;
-  gap: 15px;
-  padding: 15px;
+  gap: 16px;
+  padding: 16px;
+  background-color: rgba(15, 23, 42, 0.6);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.waiting-card:hover {
+  transform: translateX(4px);
+  border-color: rgba(6, 182, 212, 0.3);
   background-color: rgba(15, 23, 42, 0.8);
-  border-radius: 15px;
-  border: calc(4px * 1/3) solid oklab(0.715 -0.116822 -0.0824726 / 0.3);
 }
 
 .waiting-image {
-  width: 60px;
-  height: 60px;
+  width: 64px;
+  height: 64px;
   object-fit: cover;
-  border-radius: 10px;
+  border-radius: 12px;
+  flex-shrink: 0;
 }
 
 .waiting-card h4 {
-  color: #a3e635;
-  margin: 0 0 5px 0;
+  color: white;
+  margin: 0 0 4px 0;
   font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 250px;
 }
 
 .waiting-card p {
-  color: #94a3b8;
-  margin: 0;
-  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6);
+  margin: 0 0 8px 0;
+  font-size: 13px;
 }
 
 .waiting-status {
   color: #fbbf24 !important;
-  font-weight: bold;
-  font-size: 12px !important;
+  font-weight: 700;
+  font-size: 11px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: inline-block;
+  background: rgba(251, 191, 36, 0.1);
+  padding: 2px 8px;
+  border-radius: 6px;
+  margin-bottom: 8px !important;
+}
+
+.waiting-cancel-btn {
+  background: transparent;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  color: rgba(239, 68, 68, 0.9);
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 4px;
+}
+
+.waiting-cancel-btn:hover {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: #ef4444;
+  color: #ef4444;
 }
 
 .group-card {
   position: relative;
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   flex-direction: column;
-  flex: 1fr 1fr;
-  border: calc(4px * 1/3) solid oklab(0.715 -0.116822 -0.0824726 / 0.3);
-  border-radius: 20px;
-  background-color: rgba(15, 23, 42, 0.8);
-  width: 500px;
-  transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
+  flex: 1;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  background-color: rgba(15, 23, 42, 0.9);
+  width: 100%;
+  max-width: 400px;
+  min-height: 560px;
+  /* Taller card */
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease, opacity 0.3s ease;
   transform-origin: center;
+  overflow: hidden;
+  box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.5);
 }
 
 .group-card:hover:not(.swipe-out-right):not(.swipe-out-left) {
@@ -119,6 +169,7 @@ h2 {
     opacity: 0;
     transform: scale(0.9) translateY(20px);
   }
+
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
@@ -135,10 +186,12 @@ h2 {
     transform: translateX(0) rotate(0deg);
     opacity: 1;
   }
+
   50% {
     transform: translateX(100px) rotate(15deg) scale(0.9);
     opacity: 0.7;
   }
+
   100% {
     transform: translateX(600px) rotate(30deg) scale(0.7);
     opacity: 0;
@@ -157,10 +210,12 @@ h2 {
     transform: translateX(0) rotate(0deg);
     opacity: 1;
   }
+
   50% {
     transform: translateX(-100px) rotate(-15deg) scale(0.9);
     opacity: 0.7;
   }
+
   100% {
     transform: translateX(-600px) rotate(-30deg) scale(0.7);
     opacity: 0;
@@ -175,15 +230,17 @@ h2 {
 
 .group-card-image {
   width: 100%;
-  height: 200px;
-  object-fit: fill;
-  border-top-right-radius: 18px;
-  border-top-left-radius: 18px;
+  height: 280px;
+  /* Taller image */
+  object-fit: cover;
   display: block;
-  background-image: linear-gradient(to top, oklab(0.208 -0.00310889 -0.0418848 / 0.8) 0%, rgba(0, 0, 0, 0) 100%);
-  border-bottom: rgba(6, 182, 212, 0.2) solid calc(2 * 1/3);
-  height: 192px;
-  opacity: 0.4;
+  mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: transform 0.5s ease;
+}
+
+.group-card:hover .group-card-image {
+  transform: scale(1.05);
 }
 
 
@@ -230,11 +287,27 @@ h2 {
 .group-card-title {
   color: white;
   margin-bottom: 8px;
+  font-size: 24px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.5px;
 }
 
 .group-card-description {
-  font-size: 14px;
-  margin-bottom: 12px;
+  font-size: 15px;
+  margin-bottom: 16px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.8);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-height: 4.5em;
+  /* Reserve space for 3 lines */
 }
 
 .group-card-tag {
@@ -246,6 +319,12 @@ h2 {
   margin-right: 8px;
   font-weight: 500;
   font-size: 12px;
+  max-width: 150px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-block;
+  vertical-align: middle;
 }
 
 .details-pin {
@@ -259,6 +338,14 @@ h2 {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  overflow: hidden;
+}
+
+.details {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .group-card-tags {
@@ -285,6 +372,10 @@ h2 {
   color: white;
   margin: 0;
   line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 150px;
 }
 
 .group-card-rating {
@@ -378,32 +469,7 @@ h2 {
   transform: scale(1.2) rotate(-5deg);
 }
 
-.waiting-list {
-  margin-top: 30px;
-}
 
-.waiting-cards {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.waiting-card {
-  display: flex;
-  align-items: center;
-  background: oklab(0.715 -0.116822 -0.0824726 / 0.3);
-  color: white;
-  padding: 8px;
-  border-radius: 10px;
-  width: 200px;
-}
-
-.waiting-image {
-  width: 50px;
-  height: 50px;
-  border-radius: 10px;
-  margin-right: 10px;
-}
 
 /* Members Modal Styles */
 .group-card-modal-overlay {

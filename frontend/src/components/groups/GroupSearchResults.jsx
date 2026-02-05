@@ -3,7 +3,8 @@ import './GroupSearchResults.css';
 import { filterGroups, applyGroupFilters } from '../../../utils/groupFilters';
 import { daysOfWeek } from '../../../seeds/groups/groups';
 import { getAllTags } from '../../../seeds/tags/tags';
-import { getGroups, sendJoinRequest } from '../../../utils/storage';
+import { groupAPI } from "../../services/groupAPI";
+
 
 const hourOptions = Array.from({ length: 12 }, (_, idx) => idx + 1);
 const minuteOptions = [0, 15, 30, 45];
@@ -16,16 +17,23 @@ const GroupSearchResults = ({
   defaultFilters,
   onExit
 }) => {
-  const [allGroups, setAllGroups] = useState(() => getGroups());
+  const [allGroups, setAllGroups] = useState([]);
   const [tagSearch, setTagSearch] = useState('');
   const [availableTags, setAvailableTags] = useState(() => getAllTags());
   const [selectedGroup, setSelectedGroup] = useState(null);
   const [processingGroupId, setProcessingGroupId] = useState(null);
+  const [pendingRequests, setPendingRequests] = useState([]);
 
   useEffect(() => {
-    const handleStorageChange = () => setAllGroups(getGroups());
-    window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
+    const fetchGroups = async () => {
+      try {
+        const groups = await groupAPI.getAllGroups();
+        setAllGroups(groups);
+      } catch (err) {
+        console.error("Failed to fetch groups", err);
+      }
+    };
+    fetchGroups();
   }, []);
 
   useEffect(() => {
@@ -89,12 +97,25 @@ const GroupSearchResults = ({
     setTagSearch('');
   };
 
-  const refreshGroups = () => setAllGroups(getGroups());
+  const refreshGroups = async () => {
+    try {
+      const groups = await groupAPI.getAllGroups();
+      setAllGroups(groups);
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
-  const openMembersModal = (groupId) => {
-    const latest = getGroups().find((g) => g.id === groupId);
-    if (latest) {
-      setSelectedGroup(latest);
+  const openMembersModal = async (groupId) => {
+    try {
+      const latest = await groupAPI.getGroupById(groupId);
+      if (latest) {
+        setSelectedGroup(latest);
+      }
+    } catch (err) {
+      console.error("Failed to fetch group details:", err);
+      const fallback = allGroups.find((g) => g.id === groupId);
+      if (fallback) setSelectedGroup(fallback);
     }
   };
 
@@ -106,11 +127,7 @@ const GroupSearchResults = ({
     group.members.some((member) => member.id === currentUser);
 
   const hasPendingRequest = (group) =>
-    Array.isArray(group.joinRequests) &&
-    group.joinRequests.some((req) => {
-      const reqId = typeof req === 'string' ? req : req.id;
-      return reqId === currentUser;
-    });
+    pendingRequests.includes(group.id);
 
   const isFull = (group) => {
     const capacity = parseInt(group.size, 10);
@@ -136,10 +153,29 @@ const GroupSearchResults = ({
   const handleSendRequest = async (groupId) => {
     try {
       setProcessingGroupId(groupId);
-      await sendJoinRequest(groupId, currentUser);
-      refreshGroups();
+      await groupAPI.joinGroup(groupId);
+
+      setAllGroups(prev => prev.filter(g => g.id !== groupId));
+
+      setPendingRequests((prev) =>
+        prev.includes(groupId) ? prev : [...prev, groupId]
+      );
+    } catch (err) {
+      console.error("Failed to join:", err);
     } finally {
       setProcessingGroupId(null);
+    }
+  };
+
+  const handleCancelRequest = async (groupId) => {
+    try {
+      await groupAPI.cancelJoinRequest(groupId);
+      setPendingRequests((prev) => prev.filter((id) => id !== groupId));
+
+      const refreshed = await groupAPI.getAllGroups();
+      setAllGroups(refreshed);
+    } catch (err) {
+      console.error("Failed to cancel join request:", err);
     }
   };
 
@@ -152,7 +188,7 @@ const GroupSearchResults = ({
           <h2>Search Results</h2>
           <p>
             {results.length} group{results.length === 1 ? '' : 's'} found
-            {searchQuery ? ` for “${searchQuery}”` : ''}
+            {searchQuery ? ` for "${searchQuery}"` : ''}
           </p>
         </div>
         <button type="button" className="search-back-tabs" onClick={onExit}>
@@ -176,9 +212,8 @@ const GroupSearchResults = ({
               <button
                 key={day}
                 type="button"
-                className={`filter-chip ${
-                  filters?.days?.includes(day) ? 'selected' : ''
-                }`}
+                className={`filter-chip ${filters?.days?.includes(day) ? 'selected' : ''
+                  }`}
                 onClick={() => toggleFilterValue('days', day)}
               >
                 {day}
@@ -209,9 +244,8 @@ const GroupSearchResults = ({
                 <button
                   key={tag}
                   type="button"
-                  className={`filter-chip ${
-                    filters?.tags?.includes(tag) ? 'selected' : ''
-                  }`}
+                  className={`filter-chip ${filters?.tags?.includes(tag) ? 'selected' : ''
+                    }`}
                   onClick={() => toggleFilterValue('tags', tag)}
                 >
                   {tag}
@@ -335,46 +369,55 @@ const GroupSearchResults = ({
           results.map((group) => (
             <article key={group.id} className="search-result-card">
               <div>
-              <div className="search-result-image">
-                <img src={group.image} alt={group.title} />
-              </div>
-              <div className="search-result-body">
-                <div className="search-result-header">
-                  <h3>{group.title}</h3>
-                  {group.organizer?.rating && (
-                    <span className="search-result-rating">
-                      ⭐ {group.organizer.rating}
-                    </span>
-                  )}
+                <div className="search-result-image">
+                  <img src={group.image} alt={group.title} />
                 </div>
-                <p className="search-result-description">{group.description}</p>
-                <div className="search-result-details">
-                  <p>
-                    <strong>Location:</strong> {group.location || 'TBA'}
-                  </p>
-                  <p>
-                    <strong>Schedule:</strong>{' '}
-                    {Array.isArray(group.schedule?.days)
-                      ? group.schedule.days.join(', ')
-                      : 'Flexible'}
-                    {group.schedule?.time ? ` • ${group.schedule.time}` : ''}
-                  </p>
+                <div className="search-result-body">
+                  <div className="search-result-header">
+                    <h3>{group.title}</h3>
+                    {group.organizer?.rating && (
+                      <span className="search-result-rating">
+                        ⭐ {group.organizer.rating}
+                      </span>
+                    )}
+                  </div>
+                  <p className="search-result-description">{group.description}</p>
+                  <div className="search-result-details">
+                    <p>
+                      <strong>Location:</strong> {group.location || 'TBA'}
+                    </p>
+                    <p>
+                      <strong>Schedule:</strong>{' '}
+                      {Array.isArray(group.schedule?.days)
+                        ? group.schedule.days.join(', ')
+                        : 'Flexible'}
+                      {group.schedule?.time ? ` • ${group.schedule.time}` : ''}
+                    </p>
+                  </div>
+                  <div className="search-result-tags">
+                    {(group.tags || []).slice(0, 6).map((tag) => (
+                      <span key={tag}>{tag}</span>
+                    ))}
+                  </div>
                 </div>
-                <div className="search-result-tags">
-                  {(group.tags || []).slice(0, 6).map((tag) => (
-                    <span key={tag}>{tag}</span>
-                  ))}
-                </div>
-              </div>
               </div>
               <div className="search-result-actions">
+                <button
+                  type="button"
+                  className="search-members-btn"
+                  onClick={() => openMembersModal(group.id)}
+                >
+                  Members
+                </button>
+                {hasPendingRequest(group) ? (
                   <button
                     type="button"
-                    className="search-members-btn"
-                    onClick={() => openMembersModal(group.id)}
+                    className="search-cancel-btn"
+                    onClick={() => handleCancelRequest(group.id)}
                   >
-                    Members
+                    Cancel Request
                   </button>
+                ) : (
                   <button
                     type="button"
                     className="search-request-btn"
@@ -383,7 +426,8 @@ const GroupSearchResults = ({
                   >
                     {getRequestLabel(group)}
                   </button>
-                </div>
+                )}
+              </div>
             </article>
           ))
         )}
@@ -432,4 +476,3 @@ const GroupSearchResults = ({
 };
 
 export default GroupSearchResults;
-

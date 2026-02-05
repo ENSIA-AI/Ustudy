@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import './GroupCard.css';
-import { getDiscoverableGroups, getPendingRequests, sendJoinRequest, getGroups } from '../../../utils/storage';
+import { groupAPI } from "../../services/groupAPI";
 import { filterGroups } from '../../../utils/groupFilters';
+
 
 const GroupCard = ({ currentUser, searchQuery = '' }) => {
   const [allGroups, setAllGroups] = useState([]);
@@ -12,11 +13,28 @@ const GroupCard = ({ currentUser, searchQuery = '' }) => {
   const [animationDirection, setAnimationDirection] = useState(null);
 
   useEffect(() => {
-    const discoverableGroups = getDiscoverableGroups(currentUser);
-    const pending = getPendingRequests(currentUser);
-    setAllGroups(discoverableGroups);
-    setPendingRequests(pending);
+    const fetchGroups = async () => {
+      try {
+        const all = await groupAPI.getAllGroups();
+        setAllGroups(all);
+
+        const requested = await groupAPI.getRequestedGroups();
+        setPendingRequests(requested);
+
+        const joined = await groupAPI.getJoinedGroups();
+        const joinedIds = new Set(joined.map(g => g.id));
+        setPendingRequests(prev => {
+          return requested.filter(g => !joinedIds.has(g.id));
+        });
+      } catch (err) {
+        console.error("Failed to fetch discovery groups:", err);
+      }
+    };
+    fetchGroups();
     setCurrentIndex(0);
+
+    const interval = setInterval(fetchGroups, 5000);
+    return () => clearInterval(interval);
   }, [currentUser]);
 
   const groups = useMemo(() => {
@@ -31,34 +49,43 @@ const GroupCard = ({ currentUser, searchQuery = '' }) => {
 
   const currentGroup = groups[currentIndex];
 
-  const handleMatch = () => {
+  const handleMatch = async () => {
     if (!currentGroup || isAnimating) return;
 
     setIsAnimating(true);
     setAnimationDirection('match');
 
-    setTimeout(() => {
-      sendJoinRequest(currentGroup.id, currentUser);
+    try {
+      await groupAPI.joinGroup(currentGroup.id);
 
-      const remaining = allGroups.filter(g => g.id !== currentGroup.id);
-      setAllGroups(remaining);
+      setTimeout(() => {
+        const remaining = allGroups.filter(g => g.id !== currentGroup.id);
+        setAllGroups(remaining);
 
-      setPendingRequests(prev => [...prev, currentGroup]);
+        setPendingRequests(prev => {
+          if (prev.some(g => g.id === currentGroup.id)) return prev;
+          return [...prev, { ...currentGroup }];
+        });
 
-      const remainingFiltered = filterGroups(remaining, searchQuery);
-      
-      if (remainingFiltered.length > 0) {
-        const newIndex = currentIndex < remainingFiltered.length 
-          ? currentIndex 
-          : remainingFiltered.length - 1;
-        setCurrentIndex(newIndex);
-      } else {
-        setCurrentIndex(0);
-      }
+        const remainingFiltered = filterGroups(remaining, searchQuery);
+        if (remainingFiltered.length > 0) {
+          const newIndex = currentIndex < remainingFiltered.length
+            ? currentIndex
+            : remainingFiltered.length - 1;
+          setCurrentIndex(newIndex);
+        } else {
+          setCurrentIndex(0);
+        }
 
+        setIsAnimating(false);
+        setAnimationDirection(null);
+      }, 500);
+
+    } catch (err) {
+      console.error("Failed to join group:", err);
       setIsAnimating(false);
       setAnimationDirection(null);
-    }, 500); 
+    }
   };
 
   const handleCancel = () => {
@@ -74,38 +101,62 @@ const GroupCard = ({ currentUser, searchQuery = '' }) => {
     }
   };
 
-  const openMembersModal = (group) => {
-    const allGroupsData = getGroups();
-    const updatedGroup = allGroupsData.find(g => g.id === group.id);
-    setMembersModalGroup(updatedGroup || group);
+  const openMembersModal = async (group) => {
+    try {
+      const updatedGroup = await groupAPI.getGroupById(group.id);
+      setMembersModalGroup(updatedGroup || group);
+    } catch (err) {
+      setMembersModalGroup(group);
+    }
   };
 
   const closeMembersModal = () => {
     setMembersModalGroup(null);
   };
 
+  const handleCancelRequest = async (group) => {
+    try {
+      await groupAPI.cancelJoinRequest(group.id);
+
+      setPendingRequests(prev => prev.filter(g => g.id !== group.id));
+
+      const refreshed = await groupAPI.getAllGroups();
+      setAllGroups(refreshed);
+
+      if (currentGroup && currentGroup.id === group.id) {
+        const refreshedFiltered = filterGroups(refreshed, searchQuery);
+        if (refreshedFiltered.length > 0) {
+          setCurrentIndex(0);
+        }
+      }
+    } catch (err) {
+      console.error("Failed to cancel join request:", err);
+    }
+  };
+
+  const hasPendingRequestForCurrent =
+    currentGroup && pendingRequests.some(g => g.id === currentGroup.id);
+
   return (
     <div className="group-container">
-      {/* ========== Discover Section ========== */}
       {currentGroup ? (
         <>
-          <div 
+          <div
             key={currentGroup.id}
-            className={`group-card ${
-              isAnimating 
-                ? animationDirection === 'match' 
-                  ? 'swipe-out-right' 
-                  : 'swipe-out-left'
-                : ''
-            }`}
+            className={`group-card ${isAnimating
+              ? animationDirection === 'match'
+                ? 'swipe-out-right'
+                : 'swipe-out-left'
+              : ''
+              }`}
           >
             <div className="group-card-top">
-              <button 
+              <button
                 className="group-members"
                 onClick={() => openMembersModal(currentGroup)}
               >
                 <img src="/members-icon.png" className="members-icon" alt="members" />
-                {currentGroup.members.length}/{currentGroup.size}
+                {currentGroup.members?.length || 0}/{currentGroup.size}
               </button>
               <img
                 src={currentGroup.image}
@@ -126,17 +177,17 @@ const GroupCard = ({ currentUser, searchQuery = '' }) => {
                 <p>
                   <img src="/calendar-date.png" className="details-pin" alt="schedule" />
                   <span>
-                    {currentGroup.schedule.days.join(' & ')} {currentGroup.schedule.time}
+                    {currentGroup.schedule?.days?.join(' & ') || 'TBD'} {currentGroup.schedule?.time || ''}
                   </span>
                 </p>
                 <p>
                   <img src="/book.png" className="details-pin" alt="skill level" />
-                  {currentGroup.skillLevel}
+                  {currentGroup.skill_level || currentGroup.skillLevel}
                 </p>
               </div>
 
               <div className="group-card-tags">
-                {currentGroup.tags.map(tag => (
+                {(currentGroup.tags || []).map(tag => (
                   <button key={tag} className="group-card-tag">
                     {tag}
                   </button>
@@ -153,12 +204,12 @@ const GroupCard = ({ currentUser, searchQuery = '' }) => {
                 />
                 <div>
                   <p className="organizer-name">
-                    Organized by {currentGroup.organizer.name}
+                    Organized by {currentGroup.organizer?.name || 'Unknown'}
                   </p>
                   <p>
                     <img src="/group-rating.png" className="rating-pin" alt="rating" />
                     <span className="group-card-rating">
-                      {currentGroup.organizer.rating}
+                      {currentGroup.organizer?.rating || 'N/A'}
                     </span>
                   </p>
                 </div>
@@ -167,17 +218,17 @@ const GroupCard = ({ currentUser, searchQuery = '' }) => {
           </div>
 
           <div className="group-card-actions">
-            <button 
-              className="cancel-button" 
+            <button
+              className="cancel-button"
               onClick={handleCancel}
               disabled={isAnimating}
             >
               <img src="/cancel-icon.png" className="control-icon" alt="cancel" />
             </button>
-            <button 
-              className="match-button" 
+            <button
+              className="match-button"
               onClick={handleMatch}
-              disabled={isAnimating}
+              disabled={isAnimating || hasPendingRequestForCurrent}
             >
               <img src="/match-icon.png" className="control-icon" alt="match" />
             </button>
@@ -186,30 +237,36 @@ const GroupCard = ({ currentUser, searchQuery = '' }) => {
       ) : (
         <div className="no-groups-message">
           <h3>
-            {searchQuery 
-              ? `No groups found matching "${searchQuery}"` 
+            {searchQuery
+              ? `No groups found matching "${searchQuery}"`
               : 'No more groups to discover!'}
           </h3>
           <p>
-            {searchQuery 
-              ? 'Try a different search term or check back later for new groups.' 
+            {searchQuery
+              ? 'Try a different search term or check back later for new groups.'
               : 'Check back later for new groups or create your own in the Manage tab.'}
           </p>
         </div>
       )}
 
-      {/* ========== Waiting List Section ========== */}
       {pendingRequests.length > 0 && (
         <div className="waiting-list">
           <h3 className="section-title">Waiting List</h3>
           <div className="waiting-cards">
-            {pendingRequests.map((group, index) => (
-              <div className="waiting-card" key={index}>
+            {pendingRequests.map((group) => (
+              <div className="waiting-card" key={group.id}>
                 <img src={group.image} className="waiting-image" alt={group.title} />
                 <div>
                   <h4>{group.title}</h4>
                   <p>{group.location}</p>
                   <p className="waiting-status">Request Pending</p>
+                  <button
+                    type="button"
+                    className="waiting-cancel-btn"
+                    onClick={() => handleCancelRequest(group)}
+                  >
+                    Cancel Request
+                  </button>
                 </div>
               </div>
             ))}
@@ -217,7 +274,6 @@ const GroupCard = ({ currentUser, searchQuery = '' }) => {
         </div>
       )}
 
-      {/* Members Modal (View Only) */}
       {membersModalGroup && (
         <div
           className="group-card-modal-overlay"
@@ -228,11 +284,11 @@ const GroupCard = ({ currentUser, searchQuery = '' }) => {
           <div className="group-card-modal-content">
             <h3>Members - {membersModalGroup.title}</h3>
             <p className="group-card-members-count">
-              {membersModalGroup.members.length} / {membersModalGroup.size} members
+              {membersModalGroup.members?.length || 0} / {membersModalGroup.size} members
             </p>
 
             <div className="group-card-members-list">
-              {membersModalGroup.members.map((member) => (
+              {(membersModalGroup.members || []).map((member) => (
                 <div key={member.id} className="group-card-member-item">
                   <div className="group-card-member-info">
                     <span className="group-card-member-name">

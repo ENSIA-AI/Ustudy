@@ -1,8 +1,9 @@
 import React, { useEffect, useState, useMemo } from "react";
 import "./MatchedGroups.css";
-import { getMemberGroups, leaveGroup, getGroups, removeMember } from "../../../utils/storage";
+import { groupAPI } from "../../services/groupAPI";
 import { getAllUsers } from "../../../seeds/users/users";
 import { filterGroups } from "../../../utils/groupFilters";
+
 
 const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
   const [allMatchedGroups, setAllMatchedGroups] = useState([]);
@@ -11,19 +12,32 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
   const [availableUsers, setAvailableUsers] = useState([]);
 
   useEffect(() => {
-    const memberGroups = getMemberGroups(currentUser);
-    setAllMatchedGroups(memberGroups);
+    const fetchGroups = async () => {
+      try {
+        const groups = await groupAPI.getJoinedGroups();
+        setAllMatchedGroups(groups);
+      } catch (err) {
+        console.error("Failed to fetch matched groups:", err);
+      }
+    };
+    fetchGroups();
     setAvailableUsers(getAllUsers());
   }, [currentUser]);
 
-  // Filter groups based on search query
   const matchedGroups = useMemo(() => {
     return filterGroups(allMatchedGroups, searchQuery);
   }, [allMatchedGroups, searchQuery]);
 
-  const handleRemoveFromList = (groupId) => {
-    leaveGroup(groupId, currentUser);
-    setAllMatchedGroups(getMemberGroups(currentUser));
+  const handleRemoveFromList = async (groupId) => {
+    if (window.confirm("Are you sure you want to leave this group?")) {
+      try {
+        await groupAPI.leaveGroup(groupId);
+        const groups = await groupAPI.getJoinedGroups();
+        setAllMatchedGroups(groups);
+      } catch (err) {
+        console.error("Failed to leave group:", err);
+      }
+    }
   };
 
   const openInfoModal = (group) => {
@@ -34,10 +48,14 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
     setSelectedGroup(null);
   };
 
-  const openMembersModal = (group) => {
-    const allGroupsData = getGroups();
-    const updatedGroup = allGroupsData.find(g => g.id === group.id);
-    setMembersModalGroup(updatedGroup || group);
+  const openMembersModal = async (group) => {
+    try {
+      const updatedGroup = await groupAPI.getGroupById(group.id);
+      setMembersModalGroup(updatedGroup || group);
+    } catch (err) {
+      console.error("Failed to fetch group details:", err);
+      setMembersModalGroup(group);
+    }
   };
 
   const closeMembersModal = () => {
@@ -48,16 +66,6 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
     return group.organizer?.id === currentUser;
   };
 
-  const handleRemoveMember = (groupId, memberId) => {
-    if (window.confirm('Are you sure you want to remove this member?')) {
-      removeMember(groupId, memberId);
-      const allGroupsData = getGroups();
-      const updatedGroup = allGroupsData.find(g => g.id === groupId);
-      setMembersModalGroup(updatedGroup);
-      setAllMatchedGroups(getMemberGroups(currentUser));
-    }
-  };
-
   if (matchedGroups.length === 0) {
     return (
       <div className="match-panel">
@@ -66,13 +74,13 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
         </div>
         <div className="match-empty">
           <h3>
-            {searchQuery 
-              ? `No matched groups found matching "${searchQuery}"` 
+            {searchQuery
+              ? `No matched groups found matching "${searchQuery}"`
               : 'You have no matched groups yet!'}
           </h3>
           <p>
-            {searchQuery 
-              ? 'Try a different search term or check your matched groups.' 
+            {searchQuery
+              ? 'Try a different search term or check your matched groups.'
               : 'Join groups from the Discover tab or create your own in the Manage tab.'}
           </p>
         </div>
@@ -90,8 +98,8 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
         {matchedGroups.map((group) => (
           <div className="match-card" key={group.id}>
             <div className="match-card__media">
-              <button 
-                className="match-pill" 
+              <button
+                className="match-pill"
                 type="button"
                 onClick={() => openMembersModal(group)}
               >
@@ -100,7 +108,7 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
                   className="match-pill__icon"
                   alt="members"
                 />
-                {group.members.length}/{group.size}
+                {group.members?.length || 0}/{group.size}
               </button>
               <img
                 src={group.image}
@@ -115,7 +123,7 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
                   <h2 className="match-card__title">{group.title}</h2>
                   <div className="match-card__actions">
                     <a
-                      href={group.discordLink}
+                      href={group.discord_link || group.discordLink}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="match-btn match-btn--discord"
@@ -153,7 +161,7 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
                         className="match-icon"
                         alt="skill level"
                       />
-                      {group.skillLevel}
+                      {group.skill_level || group.skillLevel}
                     </p>
                   </div>
 
@@ -169,14 +177,14 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
                 </div>
 
                 <div className="match-card__footer match-hide-desktop">
-                    <a
-                      href={group.discordLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="match-btn match-btn--ghost"
-                    >
-                      Join Discord
-                    </a>
+                  <a
+                    href={group.discord_link || group.discordLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="match-btn match-btn--ghost"
+                  >
+                    Join Discord
+                  </a>
                   <button
                     type="button"
                     className="match-btn match-btn--danger"
@@ -191,7 +199,6 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
         ))}
       </div>
 
-      {/* Info Modal */}
       {selectedGroup && (
         <div
           className="match-modal-overlay"
@@ -201,7 +208,7 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
         >
           <div className="match-modal">
             <h3>{selectedGroup.title}</h3>
-            
+
             <div className="match-modal__media">
               <img
                 src={selectedGroup.image}
@@ -214,7 +221,7 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
                   className="match-pill__icon"
                   alt="members"
                 />
-                {selectedGroup.members.length}/{selectedGroup.size}
+                {selectedGroup.members?.length || 0}/{selectedGroup.size}
               </div>
             </div>
 
@@ -254,7 +261,7 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
                     className="match-icon"
                     alt="skill level"
                   />
-                  <strong>Skill Level:</strong> {selectedGroup.skillLevel}
+                  <strong>Skill Level:</strong> {selectedGroup.skill_level || selectedGroup.skillLevel}
                 </p>
                 {selectedGroup.organizer && (
                   <p>
@@ -282,7 +289,7 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
 
             <div className="match-modal__actions">
               <a
-                href={selectedGroup.discordLink}
+                href={selectedGroup.discord_link || selectedGroup.discordLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="match-btn match-btn--discord"
@@ -308,7 +315,6 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
         </div>
       )}
 
-      {/* Members Modal */}
       {membersModalGroup && (
         <div
           className="match-modal-overlay"
@@ -319,11 +325,11 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
           <div className="match-modal match-modal--compact">
             <h3>Members - {membersModalGroup.title}</h3>
             <p className="match-member-count">
-              {membersModalGroup.members.length} / {membersModalGroup.size} members
+              {membersModalGroup.members?.length || 0} / {membersModalGroup.size} members
             </p>
 
             <div className="match-member-list">
-              {membersModalGroup.members.map((member) => (
+              {(membersModalGroup.members || []).map((member) => (
                 <div key={member.id} className="match-member-item">
                   <div className="match-member-info">
                     <span className="match-member-name">
@@ -333,17 +339,6 @@ const MatchedGroups = ({ currentUser, searchQuery = '' }) => {
                       <span className="match-member-badge">Owner</span>
                     )}
                   </div>
-                  {isOwner(membersModalGroup) && 
-                   membersModalGroup.organizer?.id !== member.id && (
-                    <button
-                      type="button"
-                      className="match-btn match-btn--danger"
-                      onClick={() => handleRemoveMember(membersModalGroup.id, member.id)}
-                      title="Remove member"
-                    >
-                      Remove
-                    </button>
-                  )}
                 </div>
               ))}
             </div>
