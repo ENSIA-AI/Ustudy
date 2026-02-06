@@ -99,8 +99,6 @@ exports.createCommunity = async (req, res, next) => {
     let imageUrl = null;
     if (req.file) {
       imageUrl = await supabaseService.uploadFile(req.file);
-    } else {
-      imageUrl = supabaseService.getDefaultUrl('community');
     }
 
     const community = await Community.create({
@@ -280,8 +278,7 @@ exports.updateCommunity = async (req, res, next) => {
     const updated = await Community.update(id, {
       name: name || undefined,
       description: description || undefined,
-      image: imageUrl,
-      imageFilename: imageFilename || undefined,
+      image: imageUrl, // Will be undefined if req.file is missing, which COALESCE handles
       interests: validatedInterests,
       rules: validatedRules
     });

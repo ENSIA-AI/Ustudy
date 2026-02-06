@@ -12,7 +12,8 @@ export default function CreateCommunityModal({ onClose, community }) {
     description: "",
     rules: "",
     categories: [],
-    interests: []
+    interests: [],
+    image: null
   });
 
   useEffect(() => {
@@ -34,7 +35,8 @@ export default function CreateCommunityModal({ onClose, community }) {
         description: community.description || "",
         rules: community.rules?.join("\n") || "",
         categories: community.categories || [],
-        interests: community.communityInterests || []
+        interests: community.interests || [],
+        image: community.image || null
       });
     }
   }, [community]);
@@ -67,6 +69,8 @@ export default function CreateCommunityModal({ onClose, community }) {
             onClose={onClose}
             back={back}
             isEdit={!!community}
+            communityId={community?.id}
+            community={community}
           />
         )}
       </div>

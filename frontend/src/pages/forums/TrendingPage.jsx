@@ -172,10 +172,11 @@ export default function TrendingPage() {
                                                 <img
                                                     className="trending-community-image"
                                                     src={c.image || image}
-                                                    alt=""
+                                                    alt={c.name}
                                                     onError={(e) => {
-                                                        e.target.onerror = null;
-                                                        e.target.src = image;
+                                                        if (e.target.src !== image) {
+                                                            e.target.src = image;
+                                                        }
                                                     }}
                                                 />
                                             </div>

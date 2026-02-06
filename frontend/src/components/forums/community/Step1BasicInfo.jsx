@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { communityAPI } from "../../../services/forumAPI";
+import defaultCommunityImage from "../../../assets/images/default-community.jpeg";
 import "./Step1BasicInfo.css";
 
 export default function Step1BasicInfo({ formData, setFormData, next, onClose, isEdit }) {
@@ -8,25 +9,30 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
   const [isCheckingName, setIsCheckingName] = useState(false);
 
   useEffect(() => {
+    let objectUrl;
     if (formData.image instanceof File) {
-      setImagePreview(URL.createObjectURL(formData.image));
-    } else if (typeof formData.image === "string") {
+      objectUrl = URL.createObjectURL(formData.image);
+      setImagePreview(objectUrl);
+    } else if (typeof formData.image === "string" && formData.image) {
       setImagePreview(formData.image);
+    } else {
+      setImagePreview(defaultCommunityImage);
     }
+
+    return () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
   }, [formData.image]);
 
   function handleImageChange(e) {
     const file = e.target.files[0];
-    if (!file) return;
-
-    const previewUrl = URL.createObjectURL(file);
-    setFormData({ ...formData, image: file });
-    setImagePreview(previewUrl);
+    if (file) {
+      setFormData({ ...formData, image: file });
+    }
   }
 
   function removeImage() {
     setFormData({ ...formData, image: null });
-    setImagePreview(null);
   }
 
   function handleNameChange(e) {
@@ -92,7 +98,9 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
     }
 
     // Check name uniqueness
-    const nameChanged = isEdit && formData.name.trim() !== formData.originalName;
+    const currentName = formData.name.trim();
+    const originalName = formData.originalName ? formData.originalName.trim() : "";
+    const nameChanged = isEdit && currentName !== originalName;
     if (!isEdit || nameChanged) {
       try {
         setIsCheckingName(true);
@@ -184,14 +192,22 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
           <span className="upload-image-text">Upload Image</span>
         </label>
 
-        {imagePreview && (
-          <div className="image-preview">
-            <img src={imagePreview} alt="Preview" />
+        <div className="image-preview">
+          <img
+            src={imagePreview}
+            alt="Preview"
+            onError={(e) => {
+              if (e.target.src !== defaultCommunityImage) {
+                e.target.src = defaultCommunityImage;
+              }
+            }}
+          />
+          {formData.image && (
             <button type="button" className="remove-image-btn" onClick={removeImage}>
               Remove Image
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       <div className="modal-form-footer">

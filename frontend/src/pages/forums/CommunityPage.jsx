@@ -96,8 +96,9 @@ export default function CommunityPage() {
                                 src={community.image || defaultCommunityImage}
                                 alt={name}
                                 onError={(e) => {
-                                    e.target.onerror = null;
-                                    e.target.src = defaultCommunityImage;
+                                    if (e.target.src !== defaultCommunityImage) {
+                                        e.target.src = defaultCommunityImage;
+                                    }
                                 }}
                             />
                         </div>

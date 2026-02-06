@@ -4,7 +4,7 @@ import { communityAPI } from "../../../services/forumAPI";
 import CategorySelector from "./CategorySelector";
 import categories from "../../../../seeds/forums/categories.json";
 
-export default function Step2Categories({ formData, setFormData, back, onClose, isEdit, communityId }) {
+export default function Step2Categories({ formData, setFormData, back, onClose, isEdit, communityId, community }) {
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
@@ -20,9 +20,28 @@ export default function Step2Categories({ formData, setFormData, back, onClose, 
       setIsSubmitting(true);
       setError("");
 
-      if (isEdit && communityId) {
+      if (isEdit && communityId && community) {
+        // Change detection
+        const nameChanged = formData.name.trim() !== (community.name || "").trim();
+        const descriptionChanged = formData.description.trim() !== (community.description || "").trim();
+        const rulesChanged = formData.rules.trim() !== (community.rules?.join("\n") || "").trim();
+
+        // Arrays comparison
+        const interestsChanged = JSON.stringify([...formData.interests].sort()) !==
+          JSON.stringify([...(community.interests || [])].sort());
+
+        // Image changed if it's a File object (new upload) or if it's null and was not null before
+        const imageChanged = formData.image instanceof File;
+
+        const hasChanged = nameChanged || descriptionChanged || rulesChanged || interestsChanged || imageChanged;
+
+        if (!hasChanged) {
+          console.log("No changes detected, skipping update");
+          onClose();
+          return;
+        }
+
         await communityAPI.updateCommunity(communityId, formData);
-        // If editing, maybe just reload or close
         window.location.reload();
       } else {
         const newCommunity = await communityAPI.createCommunity(formData);

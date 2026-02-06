@@ -49,7 +49,7 @@ export const communityAPI = {
       const rulesArray = updates.rules.split('\n').map(r => r.trim()).filter(r => r.length > 0);
       fd.append('rules', JSON.stringify(rulesArray));
     }
-    if (updates.image) fd.append('image', updates.image);
+    if (updates.image && updates.image instanceof File) fd.append('image', updates.image);
 
     return apiCall(`/communities/${id}`, {
       method: 'PUT',

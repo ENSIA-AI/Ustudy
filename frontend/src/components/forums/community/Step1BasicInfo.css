@@ -10,6 +10,30 @@
   border: 1px solid rgba(0, 211, 243, 0.2);
   row-gap: 1rem;
   animation: fadeIn 0.25s ease;
+  max-height: 80vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-bottom: 2rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 211, 243, 0.3) #0f172a;
+}
+
+.create-community-modal::-webkit-scrollbar {
+  width: 6px;
+}
+
+.create-community-modal::-webkit-scrollbar-track {
+  background: #0f172a;
+  border-radius: 10px;
+}
+
+.create-community-modal::-webkit-scrollbar-thumb {
+  background: rgba(0, 211, 243, 0.3);
+  border-radius: 10px;
+}
+
+.create-community-modal::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 211, 243, 0.5);
 }
 
 .create-community-modal .create-community-header {
@@ -140,41 +164,65 @@
 
 .create-community-modal .image-preview {
   color: white;
-  margin-top: 0.7rem;
+  margin-top: 1rem;
   display: flex;
   flex-direction: column;
-  row-gap: 1rem;
   align-items: center;
+  margin-bottom: 1.5rem;
+  flex-shrink: 0;
+  position: relative;
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .create-community-modal .image-preview img {
   max-width: 100%;
   max-height: 200px;
   border-radius: 0.5rem;
-  border: 1px solid #2a2a2a;
+  border: 1px solid rgba(0, 211, 243, 0.4);
   object-fit: cover;
+  display: block;
 }
 
 .create-community-modal .remove-image-btn {
-  margin-top: 0.5rem;
-  background-color: #dc2626;
+  background-color: rgba(220, 38, 38, 0.9);
   color: white;
-  padding: 0.4rem 0.75rem;
+  padding: 0.4rem 0.8rem;
   border-radius: 0.4rem;
   border: none;
   cursor: pointer;
-  font-size: 0.85rem;
-  transition: 0.2s;
+  font-size: 0.8rem;
+  transition: all 0.2s ease;
+  width: fit-content;
+  font-weight: 500;
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  white-space: nowrap;
 }
 
 .create-community-modal .remove-image-btn:hover {
-  background-color: #b91c1c;
+  background-color: #dc2626;
+  transform: translateX(-50%) translateY(-1px);
 }
 
 .create-community-modal .modal-form-footer {
   display: flex;
   column-gap: 1rem;
-  margin-top: 0.5rem;
+  margin-top: 1rem;
+  flex-shrink: 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(0, 211, 243, 0.1);
+  background-color: #0f172a;
+  position: sticky;
+  bottom: -2rem;
+  /* Matches padding-bottom of modal */
+  margin-bottom: -2rem;
+  padding-bottom: 1.5rem;
 }
 
 .create-community-modal .modal-form-footer button {
