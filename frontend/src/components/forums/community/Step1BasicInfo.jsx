@@ -45,8 +45,18 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
     }
   }
 
+  function handleRulesChange(e) {
+    const value = e.target.value;
+    if (value.length <= 500) {
+      setFormData({ ...formData, rules: value });
+      if (errors.rules) {
+        setErrors({ ...errors, rules: "" });
+      }
+    }
+  }
+
   async function handleNext() {
-    const newErrors = { name: "", description: "" };
+    const newErrors = { name: "", description: "", rules: "" };
 
     // Validate name
     if (!formData.name.trim()) {
@@ -68,6 +78,11 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
       newErrors.description = "Description must be at least 10 characters";
     } else if (formData.description.trim().length > 500) {
       newErrors.description = "Description must be less than 500 characters";
+    }
+
+    // Validate rules length
+    if (formData.rules && formData.rules.length > 500) {
+      newErrors.rules = "Rules must be less than 500 characters";
     }
 
     setErrors(newErrors);
@@ -130,14 +145,22 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
       </div>
 
       <div className="create-community-row">
-        <label htmlFor="input-community-rules">Community Rules</label>
+        <label htmlFor="input-community-rules">
+          Community Rules
+          <span className={`rules-char-count ${formData.rules.length >= 500 ? 'limit-reached' : ''}`}>
+            {formData.rules.length}/500
+          </span>
+        </label>
         <textarea
           id="input-community-rules"
           placeholder="Community Rules"
           value={formData.rules}
-          onChange={(e) => setFormData({ ...formData, rules: e.target.value })}
+          onChange={handleRulesChange}
+          maxLength={500}
+          className={errors.rules ? "error" : ""}
         />
         <span className="input-reminder">Write each rule in a separate line</span>
+        {errors.rules && <span className="error-span">{errors.rules}</span>}
       </div>
 
       <div className="create-community-row">

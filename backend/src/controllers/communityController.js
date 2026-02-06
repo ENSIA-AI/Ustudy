@@ -76,6 +76,11 @@ exports.createCommunity = async (req, res, next) => {
       ? parsedInterests.filter(i => typeof i === 'string' && i.trim().length > 0).slice(0, 20)
       : [];
 
+    // Validate rules raw length if it's a string from FormData
+    if (typeof rules === 'string' && rules.length > 500) {
+      return res.status(400).json({ error: 'Community rules must be less than 500 characters' });
+    }
+
     // Parse rules if it's a JSON string
     let parsedRules = rules;
     if (typeof rules === 'string') {
@@ -244,21 +249,28 @@ exports.updateCommunity = async (req, res, next) => {
       ? parsedInterests.filter(i => typeof i === 'string' && i.trim().length > 0).slice(0, 20)
       : undefined;
 
-    // Parse rules
     const { rules } = req.body;
-    let parsedRules = rules;
-    if (typeof rules === 'string') {
-      try {
-        parsedRules = JSON.parse(rules);
-      } catch (e) {
-        // If not JSON, split by newlines (though frontend should send JSON)
-        parsedRules = rules.split('\n').map(r => r.trim()).filter(r => r.length > 0);
-      }
-    }
+    let validatedRules = undefined;
 
-    const validatedRules = parsedRules && Array.isArray(parsedRules)
-      ? parsedRules.filter(r => typeof r === 'string' && r.trim().length > 0).slice(0, 20)
-      : undefined;
+    if (rules !== undefined) {
+      if (typeof rules === 'string' && rules.length > 500) {
+        return res.status(400).json({ error: 'Community rules must be less than 500 characters' });
+      }
+
+      let parsedRules = rules;
+      if (typeof rules === 'string') {
+        try {
+          parsedRules = JSON.parse(rules);
+        } catch (e) {
+          // If not JSON, split by newlines
+          parsedRules = rules.split('\n').map(r => r.trim()).filter(r => r.length > 0);
+        }
+      }
+
+      validatedRules = parsedRules && Array.isArray(parsedRules)
+        ? parsedRules.filter(r => typeof r === 'string' && r.trim().length > 0).slice(0, 20)
+        : [];
+    }
 
     let imageUrl = undefined;
     if (req.file) {

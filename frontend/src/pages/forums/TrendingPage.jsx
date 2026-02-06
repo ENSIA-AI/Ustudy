@@ -158,7 +158,7 @@ export default function TrendingPage() {
                         <div className="trending-page-side">
                             <div className="trending-communities">
                                 <div className="list-header">
-                                    <h2>popular communities</h2>
+                                    <h2>Popular Communities</h2>
                                     <button className="create-community-button"
                                         onClick={() => setOpenForm(true)}>
                                         <Plus size={16} />
