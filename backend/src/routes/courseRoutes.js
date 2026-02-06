@@ -3,10 +3,16 @@ const router = express.Router();
 const courseController = require('../controllers/courseController');
 const { protect } = require('../controllers/authController');
 
-router.get('/', courseController.getAllCourses);
-router.get('/:id', courseController.getCourse);
-router.post('/', protect, courseController.createCourse);
-router.put('/:id', protect, courseController.updateCourse);
-router.delete('/:id', protect, courseController.deleteCourse);
+router.use(protect);
+
+router.get('/catalogue', courseController.getCatalogue);
+router.get('/my-courses', courseController.getMyCourses);
+router.get('/instructor', courseController.getInstructorCourses);
+
+router.post('/enroll', courseController.enroll);
+router.delete('/enroll/:courseId', courseController.unenroll);
+
+router.post('/', courseController.createCourse);
+router.delete('/:courseId', courseController.deleteCourse);
 
 module.exports = router;

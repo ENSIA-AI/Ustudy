@@ -1,71 +1,58 @@
-const Course = require('../models/courseModel');
+const pool = require('../config/db');
 
-exports.getAllCourses = async (req, res, next) => {
+exports.getCatalogue = async (req, res, next) => {
     try {
-        const filters = {
-            search: req.query.search,
-            category: req.query.category,
-            difficulty: req.query.difficulty,
-            instructorId: req.query.instructorId,
-            excludeUserId: req.query.excludeUserId
-        };
-        const courses = await Course.getAll(filters);
-        res.json(courses);
+        const userId = req.user.id;
+        const query = `
+            SELECT c.*, u.name as instructor_name 
+            FROM course c
+            LEFT JOIN users u ON c.instructor_id = u.id
+            WHERE c.course_id NOT IN (
+                SELECT course_id FROM enrollments WHERE user_id = $1
+            )
+            ORDER BY c.created_at DESC
+        `;
+        const result = await pool.query(query, [userId]);
+        res.json(result.rows);
     } catch (err) {
         next(err);
     }
 };
 
-exports.getCourse = async (req, res, next) => {
+exports.getMyCourses = async (req, res, next) => {
     try {
-        const course = await Course.getById(req.params.id);
-        if (!course) return res.status(404).json({ error: 'Course not found' });
-        res.json(course);
+        const userId = req.user.id;
+        const query = `
+            SELECT c.*, e.enrollment_date, u.name as instructor_name
+            FROM course c
+            JOIN enrollments e ON c.course_id = e.course_id
+            LEFT JOIN users u ON c.instructor_id = u.id
+            WHERE e.user_id = $1
+            ORDER BY e.created_at DESC
+        `;
+        const result = await pool.query(query, [userId]);
+        res.json(result.rows);
     } catch (err) {
         next(err);
     }
 };
 
-exports.createCourse = async (req, res, next) => {
+exports.getInstructorCourses = async (req, res, next) => {
     try {
-        const { title, description } = req.body;
-        if (!title || !description) return res.status(400).json({ error: 'Title and description are required' });
+        const userId = req.user.id;
+        if (req.user.userType !== 'instructor' && req.user.USER_TYPE !== 'instructor') {
+        }
 
-        const courseData = {
-            ...req.body,
-            instructorId: req.user.id,
-            instructorName: req.user.fullname || req.user.name
-        };
-        const newCourse = await Course.create(courseData);
-        res.status(201).json(newCourse);
-    } catch (err) {
-        next(err);
-    }
-};
-
-exports.updateCourse = async (req, res, next) => {
-    try {
-        const { id } = req.params;
-        const existing = await Course.getById(id);
-        if (!existing) return res.status(404).json({ error: 'Course not found' });
-        if (String(existing.instructor_id) !== String(req.user.id)) return res.status(403).json({ error: 'Not authorized' });
-
-        const updated = await Course.update(id, req.body);
-        res.json(updated);
-    } catch (err) {
-        next(err);
-    }
-};
-
-exports.deleteCourse = async (req, res, next) => {
-    try {
-        const { id } = req.params;
-        const existing = await Course.getById(id);
-        if (!existing) return res.status(404).json({ error: 'Course not found' });
-        if (String(existing.instructor_id) !== String(req.user.id)) return res.status(403).json({ error: 'Not authorized' });
-
-        await Course.delete(id);
-        res.json({ message: 'Course deleted successfully' });
+        const query = `
+            SELECT c.*, CAST(COUNT(e.user_id) AS INTEGER) as student_count
+            FROM course c
+            LEFT JOIN enrollments e ON c.course_id = e.course_id
+            WHERE c.instructor_id = $1
+            GROUP BY c.course_id
+            ORDER BY c.created_at DESC
+        `;
+        const result = await pool.query(query, [userId]);
+        res.json(result.rows);
     } catch (err) {
         next(err);
     }
@@ -73,10 +60,25 @@ exports.deleteCourse = async (req, res, next) => {
 
 exports.enroll = async (req, res, next) => {
     try {
-        const { course_id } = req.body;
-        if (!course_id) return res.status(400).json({ error: 'Course ID is required' });
-        const result = await Course.enroll(req.user.id, course_id);
-        res.status(201).json(result);
+        const userId = req.user.id;
+        const { courseId } = req.body;
+
+        if (!courseId) return res.status(400).json({ error: 'Course ID required' });
+
+        const check = await pool.query(
+            'SELECT * FROM enrollments WHERE user_id = $1 AND course_id = $2',
+            [userId, courseId]
+        );
+        if (check.rows.length > 0) {
+            return res.status(409).json({ error: 'Already enrolled' });
+        }
+
+        await pool.query(
+            'INSERT INTO enrollments (user_id, course_id, created_at) VALUES ($1, $2, NOW())',
+            [userId, courseId]
+        );
+
+        res.status(201).json({ message: 'Enrolled successfully' });
     } catch (err) {
         next(err);
     }
@@ -84,21 +86,64 @@ exports.enroll = async (req, res, next) => {
 
 exports.unenroll = async (req, res, next) => {
     try {
-        const { course_id } = req.body;
-        if (!course_id) return res.status(400).json({ error: 'Course ID is required' });
-        await Course.unenroll(req.user.id, course_id);
+        const userId = req.user.id;
+        const { courseId } = req.params;
+
+        await pool.query(
+            'DELETE FROM enrollments WHERE user_id = $1 AND course_id = $2',
+            [userId, courseId]
+        );
+
         res.json({ message: 'Unenrolled successfully' });
     } catch (err) {
         next(err);
     }
 };
 
-exports.getMyEnrollments = async (req, res, next) => {
+exports.createCourse = async (req, res, next) => {
     try {
-        const userId = req.params.userId;
-        if (userId !== req.user.id.toString()) return res.status(403).json({ error: 'Unauthorized' });
-        const courses = await Course.getEnrolledByUser(userId);
-        res.json(courses);
+        const userId = req.user.id;
+        const { title, description, category, difficulty, duration, lessons, thumbnail, content_url } = req.body;
+
+        if (!title || !description) return res.status(400).json({ error: 'Title/Description required' });
+
+        const query = `
+            INSERT INTO course (
+                instructor_id, title, description, category, difficulty, 
+                duration, lessons, thumbnail, content_url, created_at, updated_at, price
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW(), NOW(), 0)
+            RETURNING *
+        `;
+        const values = [
+            userId, title, description, category || 'General',
+            difficulty || 'Beginner', duration || '0h', lessons || 0,
+            thumbnail || '', content_url || ''
+        ];
+
+        const result = await pool.query(query, values);
+        res.status(201).json(result.rows[0]);
+    } catch (err) {
+        next(err);
+    }
+};
+
+exports.deleteCourse = async (req, res, next) => {
+    try {
+        const userId = req.user.id;
+        const { courseId } = req.params;
+
+        const courseCheck = await pool.query('SELECT * FROM course WHERE course_id = $1', [courseId]);
+        if (courseCheck.rows.length === 0) return res.status(404).json({ error: 'Not found' });
+
+        if (courseCheck.rows[0].instructor_id !== userId) {
+            return res.status(403).json({ error: 'Unauthorized delete' });
+        }
+
+        await pool.query('DELETE FROM enrollments WHERE course_id = $1', [courseId]);
+
+        await pool.query('DELETE FROM course WHERE course_id = $1', [courseId]);
+
+        res.json({ message: 'Deleted successfully' });
     } catch (err) {
         next(err);
     }

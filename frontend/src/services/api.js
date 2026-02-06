@@ -1,86 +1,76 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+const API_URL = import.meta.env.VITE_COURSES_API_URL || 'http://localhost:3000/api/courses';
 
-function getAuthHeaders() {
+const getAuthHeaders = () => {
   const token = localStorage.getItem('accessToken');
   return {
     'Content-Type': 'application/json',
-    ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+    'Authorization': `Bearer ${token}`
   };
-}
+};
 
 export const coursesAPI = {
-  getAllCourses: async (filters = {}) => {
-    const params = new URLSearchParams();
-    if (filters.search) params.append('search', filters.search);
-    if (filters.category && filters.category !== 'All') params.append('category', filters.category);
-    if (filters.difficulty && filters.difficulty !== 'All') params.append('difficulty', filters.difficulty);
-    if (filters.instructorId) params.append('instructorId', filters.instructorId);
-    if (filters.excludeUserId) params.append('excludeUserId', filters.excludeUserId);
-    const res = await fetch(`${API_URL}/courses?${params.toString()}`, { headers: getAuthHeaders() });
-    if (!res.ok) throw new Error('Failed to fetch courses');
-    const data = await res.json();
-    return { courses: data };
+  getCatalogue: async () => {
+    const res = await fetch(`${API_URL}/catalogue`, {
+      headers: getAuthHeaders()
+    });
+    if (!res.ok) throw new Error('Failed to fetch catalogue');
+    return res.json();
   },
 
-  getCourse: async (id) => {
-    const res = await fetch(`${API_URL}/courses/${id}`, { headers: getAuthHeaders() });
-    if (!res.ok) throw new Error('Failed to fetch course');
-    const data = await res.json();
-    return { course: data };
+  getMyCourses: async () => {
+    const res = await fetch(`${API_URL}/my-courses`, {
+      headers: getAuthHeaders()
+    });
+    if (!res.ok) throw new Error('Failed to fetch my courses');
+    return res.json();
   },
 
-  create: async (courseData) => {
-    const res = await fetch(`${API_URL}/courses`, {
+  getInstructorCourses: async () => {
+    const res = await fetch(`${API_URL}/instructor`, {
+      headers: getAuthHeaders()
+    });
+    if (!res.ok) throw new Error('Failed to fetch instructor courses');
+    return res.json();
+  },
+
+  enroll: async (courseId) => {
+    const res = await fetch(`${API_URL}/enroll`, {
       method: 'POST',
       headers: getAuthHeaders(),
-      body: JSON.stringify(courseData)
+      body: JSON.stringify({ courseId })
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error || 'Enrollment failed');
+    }
+    return res.json();
+  },
+
+  unenroll: async (courseId) => {
+    const res = await fetch(`${API_URL}/enroll/${courseId}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders()
+    });
+    if (!res.ok) throw new Error('Unenrollment failed');
+    return res.json();
+  },
+
+  createCourse: async (data) => {
+    const res = await fetch(`${API_URL}/`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(data)
     });
     if (!res.ok) throw new Error('Failed to create course');
-    return await res.json();
+    return res.json();
   },
 
-  update: async (id, courseData) => {
-    const res = await fetch(`${API_URL}/courses/${id}`, {
-      method: 'PUT',
-      headers: getAuthHeaders(),
-      body: JSON.stringify(courseData)
-    });
-    if (!res.ok) throw new Error('Failed to update course');
-    return await res.json();
-  },
-
-  delete: async (id) => {
-    const res = await fetch(`${API_URL}/courses/${id}`, {
+  deleteCourse: async (courseId) => {
+    const res = await fetch(`${API_URL}/${courseId}`, {
       method: 'DELETE',
       headers: getAuthHeaders()
     });
     if (!res.ok) throw new Error('Failed to delete course');
-    return await res.json();
-  },
-
-  getEnrolledCourses: async (userId) => {
-    const res = await fetch(`${API_URL}/enrollments/${encodeURIComponent(userId)}`, { headers: getAuthHeaders() });
-    if (!res.ok) throw new Error('Failed to fetch enrolled courses');
-    return await res.json();
-  },
-
-  enroll: async (courseId) => {
-    const res = await fetch(`${API_URL}/enrollments`, {
-      method: 'POST',
-      headers: getAuthHeaders(),
-      body: JSON.stringify({ course_id: courseId })
-    });
-    if (!res.ok) throw new Error('Failed to enroll');
-    return await res.json();
-  },
-
-  unenroll: async (courseId) => {
-    const res = await fetch(`${API_URL}/enrollments`, {
-      method: 'DELETE',
-      headers: getAuthHeaders(),
-      body: JSON.stringify({ course_id: courseId })
-    });
-    if (!res.ok) throw new Error('Failed to unenroll');
-    return await res.json();
+    return res.json();
   }
 };

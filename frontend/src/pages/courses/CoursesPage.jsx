@@ -1,4 +1,4 @@
-import CourseHub from '../../components/courses/StudentView/CourseHub';
+import CourseHub from '../../components/courses/CourseHub';
 
 export function CoursesPage() {
   return <CourseHub />;
