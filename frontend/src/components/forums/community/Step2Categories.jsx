@@ -10,7 +10,6 @@ export default function Step2Categories({ formData, setFormData, back, onClose, 
   const navigate = useNavigate();
 
   async function handleFinish() {
-    // Validate that at least one interest is selected
     if (formData.interests.length === 0) {
       setError("Please select one interest");
       return;
@@ -21,22 +20,19 @@ export default function Step2Categories({ formData, setFormData, back, onClose, 
       setError("");
 
       if (isEdit && communityId && community) {
-        // Change detection
         const nameChanged = formData.name.trim() !== (community.name || "").trim();
         const descriptionChanged = formData.description.trim() !== (community.description || "").trim();
         const rulesChanged = formData.rules.trim() !== (community.rules?.join("\n") || "").trim();
 
-        // Arrays comparison
         const interestsChanged = JSON.stringify([...formData.interests].sort()) !==
           JSON.stringify([...(community.interests || [])].sort());
 
-        // Image changed if it's a File object (new upload) or if it's null and was not null before
         const imageChanged = formData.image instanceof File;
 
         const hasChanged = nameChanged || descriptionChanged || rulesChanged || interestsChanged || imageChanged;
 
         if (!hasChanged) {
-          console.log("No changes detected, skipping update");
+
           onClose();
           return;
         }
@@ -45,7 +41,6 @@ export default function Step2Categories({ formData, setFormData, back, onClose, 
         window.location.reload();
       } else {
         const newCommunity = await communityAPI.createCommunity(formData);
-        // Navigate to the new community page
         navigate(`/forums/${newCommunity.name}`);
       }
 
@@ -75,7 +70,6 @@ export default function Step2Categories({ formData, setFormData, back, onClose, 
             categories: selected.categories,
             interests: selected.interests
           });
-          // Clear error when user selects something
           if (error) setError("");
         }}
       />

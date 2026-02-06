@@ -12,7 +12,6 @@ import CommentsList from '../../components/forums/post/CommentList';
 import './SinglePostPage.css';
 import { communityAPI, postAPI } from '../../services/forumAPI';
 
-
 export default function SinglePostPage() {
     const { user } = useAuth();
     const navigate = useNavigate();
@@ -28,7 +27,6 @@ export default function SinglePostPage() {
     const [now, setNow] = useState(() => getServerTime());
     const [refreshComments, setRefreshComments] = useState(0);
 
-    // Fetch community data
     useEffect(() => {
         async function fetchCommunity() {
             if (communityId) {
@@ -44,7 +42,7 @@ export default function SinglePostPage() {
     }, [communityId]);
 
     useEffect(() => {
-        const interval = setInterval(() => setNow(getServerTime()), 1000 * 60); // Refreshes every minute
+        const interval = setInterval(() => setNow(getServerTime()), 1000 * 60);
         return () => clearInterval(interval);
     }, [])
     function handleChangeComment(e) {
@@ -92,8 +90,7 @@ export default function SinglePostPage() {
             setSubmitting(true);
             await postAPI.addComment(id, commentText);
             setCommentText('');
-            setRefreshComments(prev => prev + 1); // Trigger comment list refresh
-            // Reset textarea height
+            setRefreshComments(prev => prev + 1);
             const textarea = e.target.querySelector('textarea');
             if (textarea) {
                 textarea.style.height = 'auto';
@@ -114,6 +111,17 @@ export default function SinglePostPage() {
         } catch (err) {
             console.error(err);
             alert("Failed to report post");
+        }
+    }
+
+    async function handleDelete() {
+        try {
+            await postAPI.deletePost(id);
+            alert("Post deleted successfully");
+            navigate('/forums', { replace: true });
+        } catch (err) {
+            console.error('Error deleting post:', err);
+            alert("Failed to delete post");
         }
     }
 
@@ -138,7 +146,6 @@ export default function SinglePostPage() {
                         <svg viewBox="0 0 24 24" fill={userVote === "down" ? "#00d3f3" : "#FFFFFF"} height="15px" width="15px" xmlns="http://www.w3.org/2000/svg"> <path fillRule="evenodd" clipRule="evenodd" d="M12 3C12.5523 3 13 3.44772 13 4V17.5858L18.2929 12.2929C18.6834 11.9024 19.3166 11.9024 19.7071 12.2929C20.0976 12.6834 20.0976 13.3166 19.7071 13.7071L12.7071 20.7071C12.3166 21.0976 11.6834 21.0976 11.2929 20.7071L4.29289 13.7071C3.90237 13.3166 3.90237 12.6834 4.29289 12.2929C4.68342 11.9024 5.31658 11.9024 5.70711 12.2929L11 17.5858V4C11 3.44772 11.4477 3 12 3Z"></path></svg>
                     </button>
 
-
                 </div>
 
                 <div className="post-main">
@@ -154,7 +161,7 @@ export default function SinglePostPage() {
                                 <div className="user-id"> Posted By  {createdBy?.name || createdBy}</div>
                                 <div className="time-passed">{getPassedTime(createdAt, now)}</div>
                             </div>
-                            <PostMenu post={{ ...post, userId: createdBy?.id }} community={community} onDelete={() => navigate(-1)} onReport={handleReport} />
+                            <PostMenu post={{ ...post, userId: createdBy?.id }} community={community} onDelete={handleDelete} onReport={handleReport} />
                         </div>
                         <div className="post-body">
                             <div className="post-title">{title}</div>
@@ -208,7 +215,6 @@ export default function SinglePostPage() {
                                 currentUserId={user?.id}
                                 communityOwnerId={community?.createdBy}
                             />
-
 
                         </div>
                     </div>

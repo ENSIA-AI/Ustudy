@@ -11,7 +11,6 @@ export default function PostFormModal({ onClose, post, communityId, onSuccess })
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    // Disable scrolling
     document.body.style.overflow = "hidden";
     document.body.classList.add("no-scrollbar");
 
@@ -39,7 +38,6 @@ export default function PostFormModal({ onClose, post, communityId, onSuccess })
     const targetField = event.target.name;
     const value = event.target.value;
     setFormData((oldData) => ({ ...oldData, [targetField]: value }));
-    // Clear error when user starts typing
     if (errors[targetField]) {
       setErrors((oldErrors) => ({ ...oldErrors, [targetField]: "" }));
     }
@@ -63,7 +61,6 @@ export default function PostFormModal({ onClose, post, communityId, onSuccess })
     event.preventDefault();
     const catchedErrors = { title: "", textContent: "" };
 
-    // Validate title
     if (!formData.title.trim()) {
       catchedErrors.title = "Title can't be empty";
     } else if (formData.title.trim().length < 3) {
@@ -72,7 +69,6 @@ export default function PostFormModal({ onClose, post, communityId, onSuccess })
       catchedErrors.title = "Title must be less than 200 characters";
     }
 
-    // Validate text content
     if (!formData.textContent.trim()) {
       catchedErrors.textContent = "Content can't be empty";
     } else if (formData.textContent.trim().length < 10) {
@@ -89,14 +85,12 @@ export default function PostFormModal({ onClose, post, communityId, onSuccess })
     setIsSubmitting(true);
     try {
       if (post) {
-        // Edit Mode
         await postAPI.updatePost(post.id, {
           title: formData.title,
           textContent: formData.textContent,
           image: formData.image instanceof File ? formData.image : undefined
         });
       } else {
-        // Create Mode
         if (!communityId) {
           setSubmitError("Error: No community selected.");
           setIsSubmitting(false);
@@ -173,9 +167,9 @@ export default function PostFormModal({ onClose, post, communityId, onSuccess })
             </label>
             {imagePreview && (
               <div className="image-preview">
-                <div>Image Preview</div>
-                <img src={imagePreview} alt="Preview" />
-                <div>
+                <div className="preview-label">Image Preview</div>
+                <div className="preview-container">
+                  <img src={imagePreview} alt="Preview" />
                   <button
                     type="button"
                     className="remove-image-btn"

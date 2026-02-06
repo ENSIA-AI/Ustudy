@@ -1,6 +1,7 @@
 import { useState } from "react";
 import React from "react";
 import profile from '../../assets/images/tswira.jpeg';
+import defaultUserImage from '../../assets/images/default-user.jpeg';
 import './navbar.css';
 import { useNavigate } from "react-router-dom";
 import { useAuth } from '../../context/AuthContext';

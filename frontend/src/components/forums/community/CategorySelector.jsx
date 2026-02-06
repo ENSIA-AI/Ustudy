@@ -6,7 +6,6 @@ export default function CategorySelector({ categories,  onSelect, selectedCatego
   const [openCat, setOpenCat] = useState(null);
   const [selectedInterests, setSelectedInterests] = useState(selectedInterestsProp || []);
 
-
   useEffect(() => {
     setSelectedInterests(selectedInterestsProp || []);
   }, [selectedInterestsProp]);

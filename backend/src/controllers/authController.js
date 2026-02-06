@@ -91,7 +91,7 @@ exports.register = async (req, res, next) => {
     await client.query('BEGIN');
 
     const hashed = await bcrypt.hash(password, 12);
-    const defaultAvatar = 'https://cdn.yourapp.com/avatars/default.png';
+    const defaultAvatar = null;
     const userRole = role === 'instructor' ? 'instructor' : 'student';
 
     // 1. Insert into academic first to satisfy FK constraint fk_users_academic

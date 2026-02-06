@@ -5,7 +5,7 @@
     width: 100%;
 }
 
-/* Responsive Design */
+
 @media (max-width: 768px) {
     .posts-list {
         row-gap: 16px;

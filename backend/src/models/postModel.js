@@ -2,7 +2,6 @@ const pool = require('../config/db');
 
 const Post = {};
 
-
 Post.create = async (postData) => {
   const { communityId, createdBy, title, textContent, image, imageFilename } = postData;
 
@@ -13,7 +12,6 @@ Post.create = async (postData) => {
     [communityId, createdBy, title, textContent, image || null]
   );
 
-  // Update community editor count (unique authors)
   await pool.query(
     `UPDATE community 
      SET community_members = (
@@ -54,13 +52,11 @@ Post.findById = async (id) => {
 
   const post = result.rows[0];
 
-
   const voteResult = await pool.query(
     `SELECT COUNT(*) FILTER (WHERE vote = 'up') - COUNT(*) FILTER (WHERE vote = 'down') as up_votes
      FROM post_votes WHERE post_id = $1`,
     [id]
   );
-
 
   const commentResult = await pool.query(
     `SELECT COUNT(*) as count FROM comment WHERE post_id = $1`,
@@ -227,12 +223,43 @@ Post.update = async (id, updates) => {
 };
 
 Post.delete = async (id) => {
-  const result = await pool.query(
-    `DELETE FROM post WHERE post_id = $1 RETURNING post_id`,
-    [id]
-  );
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
 
-  return result.rowCount > 0;
+    // 1. Delete comment-related records (reports and votes)
+    await client.query(
+      `DELETE FROM comment_reports 
+       WHERE comment_id IN (SELECT comment_id FROM comment WHERE post_id = $1)`,
+      [id]
+    );
+    await client.query(
+      `DELETE FROM comment_votes 
+       WHERE comment_id IN (SELECT comment_id FROM comment WHERE post_id = $1)`,
+      [id]
+    );
+
+    // 2. Delete comments
+    await client.query('DELETE FROM comment WHERE post_id = $1', [id]);
+
+    // 3. Delete post-related records (votes and reports)
+    await client.query('DELETE FROM post_votes WHERE post_id = $1', [id]);
+    await client.query('DELETE FROM post_reports WHERE post_id = $1', [id]);
+
+    // 4. Finally delete the post itself
+    const result = await client.query(
+      `DELETE FROM post WHERE post_id = $1 RETURNING post_id`,
+      [id]
+    );
+
+    await client.query('COMMIT');
+    return result.rowCount > 0;
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
 };
 
 Post.upvote = async (postId, userId) => {
@@ -343,7 +370,6 @@ Post.addComment = async (postId, userId, textContent) => {
 
   const comment = result.rows[0];
 
-  // Fetch user info for the comment
   const userResult = await pool.query(
     `SELECT name, fullname, avatar FROM users WHERE id = $1`,
     [userId]
@@ -421,7 +447,6 @@ Post.deleteComment = async (commentId) => {
   return result.rowCount > 0;
 };
 
-// Get a single comment with owner and community info for permission checks
 Post.getComment = async (commentId) => {
   const result = await pool.query(
     `SELECT c.comment_id, c.post_id, c.owner_id, c.text_content, c.created_at,
@@ -451,7 +476,6 @@ Post.getComment = async (commentId) => {
   };
 };
 
-// Upvote a comment (toggle)
 Post.upvoteComment = async (commentId, userId) => {
   const client = await pool.connect();
   try {
@@ -495,7 +519,6 @@ Post.upvoteComment = async (commentId, userId) => {
   }
 };
 
-// Get comment vote count
 Post.getCommentVotes = async (commentId) => {
   const result = await pool.query(
     `SELECT COUNT(*) FILTER (WHERE vote = 'up') - COUNT(*) FILTER (WHERE vote = 'down') as votes
@@ -504,7 +527,6 @@ Post.getCommentVotes = async (commentId) => {
   );
   return parseInt(result.rows[0].votes) || 0;
 };
-
 
 Post.getReportsByCommunity = async (communityId, limit = 50, offset = 0) => {
   const result = await pool.query(
@@ -536,7 +558,6 @@ Post.getReportsByCommunity = async (communityId, limit = 50, offset = 0) => {
   }));
 };
 
-
 Post.getReport = async (reportId) => {
   const result = await pool.query(
     `SELECT r.report_id, r.post_id, p.community_id, c.owner_id as community_owner
@@ -566,7 +587,6 @@ Post.reportPost = async (postId, userId) => {
   );
   return result.rows[0];
 };
-
 
 Post.reportComment = async (commentId, userId) => {
   const result = await pool.query(
@@ -612,7 +632,6 @@ Post.getCommentReportsByCommunity = async (communityId, limit = 50, offset = 0) 
 };
 
 Post.deleteCommentReport = async (reportId) => {
-  // First verify report exists
   const check = await pool.query('SELECT report_id FROM comment_reports WHERE report_id = $1', [reportId]);
   if (check.rows.length === 0) return false;
 
@@ -623,7 +642,6 @@ Post.deleteCommentReport = async (reportId) => {
   return result.rowCount > 0;
 };
 
-// Also we need to get a single comment report to verify ownership
 Post.getCommentReport = async (reportId) => {
   const result = await pool.query(
     `SELECT r.report_id, c.comment_id, p.community_id, comm.owner_id as community_owner

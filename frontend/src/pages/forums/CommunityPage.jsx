@@ -13,7 +13,6 @@ import { useNavigate } from "react-router-dom";
 import { ChevronDown, ChevronUp, Pencil, Trash2, ArrowLeft } from "lucide-react";
 import { communityAPI, postAPI } from "../../services/forumAPI";
 
-
 export default function CommunityPage() {
     const { user } = useAuth();
 
@@ -32,7 +31,6 @@ export default function CommunityPage() {
     const [isRulesExpanded, setIsRulesExpanded] = useState(true);
     const [isInterestsExpanded, setIsInterestsExpanded] = useState(true);
     const [isReportsExpanded, setIsReportsExpanded] = useState(true);
-
 
     const handleSortChange = (event) => {
         setSortOption(event.target.value);
@@ -68,7 +66,6 @@ export default function CommunityPage() {
             } else {
                 await postAPI.deleteReport(reportId);
             }
-            // Refresh the page data (loader revalidation would be better but navigate refetches)
             navigate(".", { replace: true });
         } catch (err) {
             console.error('Error deleting report:', err);
@@ -181,10 +178,8 @@ export default function CommunityPage() {
                             </button>
                         </div>
 
-
                         <CommunityPostList communityPosts={sortedPosts} community={community} />
                     </div>
-
 
                     <div className="community-page-side">
                         <div className="community-rules-container">

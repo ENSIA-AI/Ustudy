@@ -3,11 +3,9 @@ const Community = require('../models/communityModel');
 const supabaseService = require('../services/supabaseService');
 const moderationService = require('../services/moderationService');
 
-
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
-// ID validation helper
 const isValidUUID = (id) => {
   const regex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   return regex.test(id);
@@ -51,12 +49,6 @@ exports.createPost = async (req, res, next) => {
     if (!community) {
       return res.status(404).json({ error: 'Community not found' });
     }
-
-    // Skip membership check for now as schema doesn't fully support it yet
-    // const isMember = await Community.isMember(communityId, req.user.id);
-    // if (!isMember) {
-    //   return res.status(403).json({ error: 'Must be a community member to post' });
-    // }
 
     if (req.file) {
       const moderation = await supabaseService.moderateImage(req.file.buffer);
@@ -246,7 +238,6 @@ exports.deletePost = async (req, res, next) => {
       return res.status(404).json({ error: 'Post not found' });
     }
 
-    // Allow deletion by post creator OR community owner
     if (post.createdBy.id !== req.user.id && post.communityOwnerId !== req.user.id) {
       return res.status(403).json({ error: 'Only post creator or community admin can delete' });
     }
@@ -273,7 +264,6 @@ exports.upvotePost = async (req, res, next) => {
 
     const result = await Post.upvote(postId, req.user.id);
 
-    // Fetch updated post to get new vote count
     const updatedPost = await Post.findById(postId);
 
     res.json({ voteStatus: result, upVotes: updatedPost.upVotes });
@@ -297,7 +287,6 @@ exports.downvotePost = async (req, res, next) => {
 
     const result = await Post.downvote(postId, req.user.id);
 
-    // Fetch updated post to get new vote count
     const updatedPost = await Post.findById(postId);
 
     res.json({ voteStatus: result, upVotes: updatedPost.upVotes });
@@ -379,13 +368,11 @@ exports.updateComment = async (req, res, next) => {
 
     const cleanComment = moderationService.cleanText(textContent.trim());
 
-    // Check if comment exists and get owner info
     const comment = await Post.getComment(commentId);
     if (!comment) {
       return res.status(404).json({ error: 'Comment not found' });
     }
 
-    // Only comment owner or community admin can edit
     if (comment.ownerId !== req.user.id && comment.communityOwnerId !== req.user.id) {
       return res.status(403).json({ error: 'Only comment owner or community admin can edit this comment' });
     }
@@ -406,13 +393,11 @@ exports.deleteComment = async (req, res, next) => {
       return res.status(400).json({ error: 'Invalid comment ID' });
     }
 
-    // Check if comment exists and get owner/community info
     const comment = await Post.getComment(commentId);
     if (!comment) {
       return res.status(404).json({ error: 'Comment not found' });
     }
 
-    // Only comment owner or community admin can delete comments
     if (comment.ownerId !== req.user.id && comment.communityOwnerId !== req.user.id) {
       return res.status(403).json({ error: 'Only comment owner or community admin can delete comments' });
     }
@@ -423,7 +408,6 @@ exports.deleteComment = async (req, res, next) => {
     next(err);
   }
 };
-
 
 exports.deleteReport = async (req, res, next) => {
   try {
@@ -438,8 +422,6 @@ exports.deleteReport = async (req, res, next) => {
       return res.status(404).json({ error: 'Report not found' });
     }
 
-    // Verify ownership: Only community owner can delete reports?
-    // User requested: "only the admin of that community can see it and access it and and also it can chooose to delete the report"
     if (report.community_owner !== req.user.id) {
       return res.status(403).json({ error: 'Only community admin can manage reports' });
     }
@@ -459,7 +441,6 @@ exports.reportPost = async (req, res, next) => {
       return res.status(400).json({ error: 'Invalid post ID' });
     }
 
-    // Optional: Check if post exists first
     const post = await Post.findById(postId);
     if (!post) {
       return res.status(404).json({ error: 'Post not found' });
@@ -476,7 +457,6 @@ exports.reportComment = async (req, res, next) => {
   try {
     const { commentId } = req.params;
 
-    // We assume commentId is valid UUID (or check it)
     await Post.reportComment(commentId, req.user.id);
     res.status(201).json({ message: 'Comment reported successfully' });
   } catch (err) {
@@ -519,7 +499,6 @@ exports.deleteCommentReport = async (req, res, next) => {
       return res.status(404).json({ error: 'Report not found' });
     }
 
-    // Checking ownership
     if (report.community_owner !== req.user.id) {
       return res.status(403).json({ error: 'Only community admin can manage reports' });
     }

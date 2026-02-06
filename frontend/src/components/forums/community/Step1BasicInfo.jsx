@@ -64,7 +64,6 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
   async function handleNext() {
     const newErrors = { name: "", description: "", rules: "" };
 
-    // Validate name
     if (!formData.name.trim()) {
       newErrors.name = "Community name can't be empty";
     } else if (formData.name.trim().length < 3) {
@@ -77,7 +76,6 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
       newErrors.name = "Community name cannot contain #";
     }
 
-    // Validate description
     if (!formData.description.trim()) {
       newErrors.description = "Description can't be empty";
     } else if (formData.description.trim().length < 10) {
@@ -86,7 +84,6 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
       newErrors.description = "Description must be less than 500 characters";
     }
 
-    // Validate rules length
     if (formData.rules && formData.rules.length > 500) {
       newErrors.rules = "Rules must be less than 500 characters";
     }
@@ -97,7 +94,6 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
       return;
     }
 
-    // Check name uniqueness
     const currentName = formData.name.trim();
     const originalName = formData.originalName ? formData.originalName.trim() : "";
     const nameChanged = isEdit && currentName !== originalName;
@@ -111,7 +107,6 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
         }
       } catch (err) {
         console.error("Error checking name:", err);
-        // Continue anyway if the check fails
       } finally {
         setIsCheckingName(false);
       }

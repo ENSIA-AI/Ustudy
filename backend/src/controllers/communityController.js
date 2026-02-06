@@ -5,7 +5,6 @@ const moderationService = require('../services/moderationService');
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
-// ID validation helper
 const isValidUUID = (id) => {
   const regex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   return regex.test(id);
@@ -14,7 +13,7 @@ const isValidUUID = (id) => {
 exports.createCommunity = async (req, res, next) => {
   try {
     const { name, description, interests, rules } = req.body;
-    const image = req.file?.buffer; // Binary data
+    const image = req.file?.buffer;
     const imageFilename = req.file?.originalname;
 
     if (!name || !description) {
@@ -61,13 +60,11 @@ exports.createCommunity = async (req, res, next) => {
       return res.status(409).json({ error: 'Community name already exists' });
     }
 
-    // Parse interests if it's a JSON string (FormData behavior)
     let parsedInterests = interests;
     if (typeof interests === 'string') {
       try {
         parsedInterests = JSON.parse(interests);
       } catch (e) {
-        // If not JSON, treat as single string or leave as is
         parsedInterests = [interests];
       }
     }
@@ -76,18 +73,15 @@ exports.createCommunity = async (req, res, next) => {
       ? parsedInterests.filter(i => typeof i === 'string' && i.trim().length > 0).slice(0, 20)
       : [];
 
-    // Validate rules raw length if it's a string from FormData
     if (typeof rules === 'string' && rules.length > 500) {
       return res.status(400).json({ error: 'Community rules must be less than 500 characters' });
     }
 
-    // Parse rules if it's a JSON string
     let parsedRules = rules;
     if (typeof rules === 'string') {
       try {
         parsedRules = JSON.parse(rules);
       } catch (e) {
-        // If not JSON, split by newlines
         parsedRules = rules.split('\n').map(r => r.trim()).filter(r => r.length > 0);
       }
     }
@@ -233,7 +227,6 @@ exports.updateCommunity = async (req, res, next) => {
       }
     }
 
-    // Parse interests
     let parsedInterests = interests;
     if (typeof interests === 'string') {
       try {
@@ -260,7 +253,6 @@ exports.updateCommunity = async (req, res, next) => {
         try {
           parsedRules = JSON.parse(rules);
         } catch (e) {
-          // If not JSON, split by newlines
           parsedRules = rules.split('\n').map(r => r.trim()).filter(r => r.length > 0);
         }
       }
@@ -278,7 +270,7 @@ exports.updateCommunity = async (req, res, next) => {
     const updated = await Community.update(id, {
       name: name || undefined,
       description: description || undefined,
-      image: imageUrl, // Will be undefined if req.file is missing, which COALESCE handles
+      image: imageUrl,
       interests: validatedInterests,
       rules: validatedRules
     });
@@ -326,7 +318,6 @@ exports.joinCommunity = async (req, res, next) => {
       return res.status(404).json({ error: 'Community not found' });
     }
 
-    // Supabase schema doesn't track membership well yet, but we'll try
     const alreadyMember = await Community.isMember(id, req.user.id);
     if (alreadyMember) {
       return res.status(409).json({ error: 'Already a member of this community' });
@@ -400,20 +391,13 @@ exports.getCommunityReports = async (req, res, next) => {
       return res.status(404).json({ error: 'Community not found' });
     }
 
-    // Check ownership
     if (community.createdBy !== req.user.id) {
       return res.status(403).json({ error: 'Only community owner can view reports' });
     }
 
-    // We need Post model here. It's likely not imported yet in communityController.
-    // We should require it at the top or here.
     const Post = require('../models/postModel');
     const postReports = await Post.getReportsByCommunity(id, limit, offset);
 
-    // Also fetch comment reports (we can fetch all and limit in memory for simplicity 
-    // or share the limit/offset logic carefully. For now, let's fetch both and simplistic merge)
-    // In a real app, we'd probably have one unified query or table.
-    // Let's just grab them and merge.
     const commentReports = await Post.getCommentReportsByCommunity(id, limit, offset);
 
     const allReports = [...postReports, ...commentReports].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));

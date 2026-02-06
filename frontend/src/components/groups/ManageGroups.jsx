@@ -172,7 +172,7 @@ export default function ManageGroups({ currentUser, searchQuery = '' }) {
     const isValid = Object.keys(newErrors).length === 0;
 
     if (!isValid) {
-      console.log("Validation errors:", newErrors);
+
     }
 
     return isValid;
@@ -195,7 +195,7 @@ export default function ManageGroups({ currentUser, searchQuery = '' }) {
     }
 
     if (!validateForm()) {
-      console.log("Validation failed:", errors);
+
       const firstErrorField = Object.keys(errors)[0];
       if (firstErrorField) {
         const errorElement = document.querySelector(`.input-error`);
@@ -252,7 +252,7 @@ export default function ManageGroups({ currentUser, searchQuery = '' }) {
         status: form.deployed ? 'Discover' : 'Private'
       };
 
-      console.log("Submitting group:", safeGroup);
+
 
       if (editingId) {
         await groupAPI.updateGroup(editingId, safeGroup);
@@ -362,7 +362,7 @@ export default function ManageGroups({ currentUser, searchQuery = '' }) {
           ...updatedGroup,
           joinRequests: updatedGroup.joinRequests || updatedGroup.joinrequests || []
         };
-        console.log("Opening requests for group:", normalizedGroup.title, "Requests:", normalizedGroup.joinRequests);
+
         setShowRequestsFor(normalizedGroup);
         setAllGroups(owned);
       } else {
@@ -873,7 +873,7 @@ export default function ManageGroups({ currentUser, searchQuery = '' }) {
 
             {(() => {
               const requests = showRequestsFor.joinRequests || showRequestsFor.joinrequests || [];
-              console.log("Requests modal - group:", showRequestsFor.title, "requests count:", requests.length, "requests:", requests);
+
 
               if (requests.length === 0) {
                 return <p>No pending requests.</p>;
