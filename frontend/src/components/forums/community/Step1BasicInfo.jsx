@@ -76,8 +76,9 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
       return;
     }
 
-    // Check name uniqueness (only for new communities, not edits)
-    if (!isEdit) {
+    // Check name uniqueness
+    const nameChanged = isEdit && formData.name.trim() !== formData.originalName;
+    if (!isEdit || nameChanged) {
       try {
         setIsCheckingName(true);
         const result = await communityAPI.checkNameExists(formData.name.trim());
@@ -112,7 +113,6 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
           value={formData.name}
           onChange={handleNameChange}
           className={errors.name ? "error" : ""}
-          disabled={isEdit}
         />
         {errors.name && <span className="error-span">{errors.name}</span>}
       </div>

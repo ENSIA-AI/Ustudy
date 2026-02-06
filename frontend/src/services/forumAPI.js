@@ -28,10 +28,11 @@ export const communityAPI = {
     return apiCall(`/communities/${id}`);
   },
 
-  listCommunities: async (limit = 50, beforeMembers = null, beforeId = null) => {
+  listCommunities: async (limit = 50, beforeMembers = null, beforeId = null, search = null) => {
     let url = `/communities?limit=${limit}`;
     if (beforeMembers !== null) url += `&beforeMembers=${beforeMembers}`;
     if (beforeId !== null) url += `&beforeId=${beforeId}`;
+    if (search !== null) url += `&search=${encodeURIComponent(search)}`;
     return apiCall(url);
   },
 
@@ -41,8 +42,13 @@ export const communityAPI = {
 
   updateCommunity: async (id, updates) => {
     const fd = new FormData();
+    if (updates.name) fd.append('name', updates.name);
     if (updates.description) fd.append('description', updates.description);
     if (updates.interests) fd.append('interests', JSON.stringify(updates.interests));
+    if (updates.rules) {
+      const rulesArray = updates.rules.split('\n').map(r => r.trim()).filter(r => r.length > 0);
+      fd.append('rules', JSON.stringify(rulesArray));
+    }
     if (updates.image) fd.append('image', updates.image);
 
     return apiCall(`/communities/${id}`, {

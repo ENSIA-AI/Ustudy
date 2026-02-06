@@ -19,14 +19,14 @@ const upload = multer({
 });
 
 router.post('/', protect, upload.single('image'), communityController.createCommunity);
-router.get('/', communityController.listCommunities);
+router.get('/', protect, communityController.listCommunities);
 router.get('/check-name/:name', communityController.checkNameExists);
-router.get('/:id', communityController.getCommunity);
+router.get('/:id', protect, communityController.getCommunity);
 router.put('/:id', protect, upload.single('image'), communityController.updateCommunity);
 router.delete('/:id', protect, communityController.deleteCommunity);
 router.post('/:id/join', protect, communityController.joinCommunity);
 router.post('/:id/leave', protect, communityController.leaveCommunity);
 router.get('/:id/reports', protect, communityController.getCommunityReports);
-router.get('/:id/members', communityController.getCommunityMembers);
+router.get('/:id/members', protect, communityController.getCommunityMembers);
 
 module.exports = router;

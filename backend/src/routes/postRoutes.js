@@ -19,16 +19,16 @@ const upload = multer({
 });
 
 router.post('/', protect, upload.single('image'), postController.createPost);
-router.get('/trending', postController.getTrendingPosts);
-router.get('/community/:communityId', postController.listPostsByCommunity);
-router.get('/:postId', postController.getPost);
+router.get('/trending', protect, postController.getTrendingPosts);
+router.get('/community/:communityId', protect, postController.listPostsByCommunity);
+router.get('/:postId', protect, postController.getPost);
 router.put('/:postId', protect, upload.single('image'), postController.updatePost);
 router.delete('/:postId', protect, postController.deletePost);
 router.post('/:postId/upvote', protect, postController.upvotePost);
 router.post('/:postId/downvote', protect, postController.downvotePost);
 router.post('/:postId/comments', protect, postController.addComment);
 router.post('/:postId/report', protect, postController.reportPost);
-router.get('/:postId/comments', postController.getComments);
+router.get('/:postId/comments', protect, postController.getComments);
 router.put('/comments/:commentId', protect, postController.updateComment);
 router.delete('/comments/:commentId', protect, postController.deleteComment);
 router.post('/comments/:commentId/report', protect, postController.reportComment);

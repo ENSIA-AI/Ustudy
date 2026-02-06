@@ -51,7 +51,7 @@ const refreshAccessToken = async () => {
       localStorage.removeItem("accessToken");
       localStorage.removeItem("refreshToken");
       localStorage.removeItem("user");
-      window.location.href = '/login';
+      window.location.href = '/';
       return null;
     }
 
@@ -129,7 +129,7 @@ export const apiCall = async (endpoint, options = {}) => {
     localStorage.removeItem("accessToken");
     localStorage.removeItem("refreshToken");
     localStorage.removeItem("user");
-    window.location.href = '/login';
+    window.location.href = '/';
     throw new Error(errorData.error || 'Unauthorized');
   }
 

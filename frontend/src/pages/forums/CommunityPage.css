@@ -356,40 +356,82 @@
 }
 
 .community-reports {
+    padding: 1.25rem;
     display: flex;
     flex-direction: column;
-}
-
-.community-reports {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    gap: 1rem;
     animation: slideDown 0.3s ease-out;
 }
 
 .report-item {
-    padding: 0.75rem 1rem;
-    border-radius: 0.8rem;
-    background-color: #151F33;
-    transition: background-color 0.25s ease, transform 0.2s ease;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    background-color: rgba(46, 55, 77, 0.4);
+    border: 1px solid rgba(83, 95, 122, 0.3);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     cursor: pointer;
+    position: relative;
+    overflow: hidden;
 }
 
 .report-item:hover {
-    background-color: #2e374d;
+    background-color: rgba(46, 55, 77, 0.7);
+    border-color: rgba(0, 211, 243, 0.4);
     transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.report-type-badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    margin-bottom: 0.5rem;
+    background-color: rgba(127, 34, 254, 0.2);
+    color: #a855f7;
+    border: 1px solid rgba(127, 34, 254, 0.3);
 }
 
 .report-item h4 {
     margin: 0;
-    font-size: 1rem;
-    color: white;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #ffffff;
+    line-height: 1.4;
+    max-width: 90%;
 }
 
 .report-item p {
-    margin: 0.25rem 0 0;
+    margin: 0.5rem 0 1rem;
     font-size: 0.9rem;
-    color: #b6c2de;
+    color: #94a3b8;
+    line-height: 1.5;
+    font-weight: 300;
+}
+
+.delete-report-button {
+    background: rgba(244, 63, 94, 0.1);
+    color: #fb7185;
+    border: 1px solid rgba(244, 63, 94, 0.2);
+    padding: 0.4rem 0.8rem;
+    border-radius: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    align-self: flex-start;
+}
+
+.delete-report-button:hover {
+    background: #f43f5e;
+    color: white;
+    border-color: #f43f5e;
+    transform: scale(1.05);
+}
+
+.delete-report-button:active {
+    transform: scale(0.95);
 }
 
 /* Responsive Design */

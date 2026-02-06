@@ -30,8 +30,9 @@ export default function CreateCommunityModal({ onClose, community }) {
     if (community) {
       setFormData({
         name: community.name || "",
+        originalName: community.name || "",
         description: community.description || "",
-        rules: community.communityRules?.join("\n") || "",
+        rules: community.rules?.join("\n") || "",
         categories: community.categories || [],
         interests: community.communityInterests || []
       });
