@@ -1,5 +1,11 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
+let timeOffset = 0;
+
+export const getServerTime = () => {
+  return new Date(Date.now() + timeOffset);
+};
+
 const getTokens = () => {
   const accessToken = localStorage.getItem("accessToken");
   const refreshToken = localStorage.getItem("refreshToken");
@@ -94,6 +100,16 @@ export const apiCall = async (endpoint, options = {}) => {
     ...options,
     headers
   });
+
+  const serverDateHeader = response.headers.get('Date');
+  if (serverDateHeader) {
+    const serverDate = new Date(serverDateHeader);
+    const clientDate = new Date();
+    // Only update if it's a valid date and we haven't synced or it's a significant drift
+    if (!isNaN(serverDate.getTime())) {
+      timeOffset = serverDate.getTime() - clientDate.getTime();
+    }
+  }
 
   if (response.status === 401) {
     const errorData = await response.json();

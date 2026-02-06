@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { getPassedTime } from '../../../../utils/helpers';
+import { getServerTime } from '../../../services/apiClient';
 import pfpImage from '../../../assets/images/pfp-image.jpeg';
 import defaultUserImage from '../../../assets/images/default-user.jpeg';
 import PostMenu from './PostMenu';
@@ -18,7 +19,7 @@ export default function Comment({
     currentUserId,
     communityOwnerId
 }) {
-    const [now, setNow] = useState(() => new Date());
+    const [now, setNow] = useState(() => getServerTime());
     const [votes, setVotes] = useState(() => upvotes);
     const [hasVoted, setHasVoted] = useState(false);
     const [commentText, setCommentText] = useState(textContent);
@@ -28,7 +29,7 @@ export default function Comment({
     const isCommunityAdmin = currentUserId === communityOwnerId;
 
     useEffect(() => {
-        const interval = setInterval(() => setNow(new Date()), 1000 * 60 * 3);
+        const interval = setInterval(() => setNow(getServerTime()), 1000 * 60);
         return () => clearInterval(interval);
     }, []);
 

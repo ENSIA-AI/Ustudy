@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowUp, ArrowDown, User } from "lucide-react"
 import { getPassedTime } from '../../../../utils/helpers';
+import { getServerTime } from '../../../services/apiClient';
 import { postAPI } from '../../../services/forumAPI';
 
 import PostMenu from "./PostMenu"
@@ -19,10 +20,11 @@ export default function TrendingPost({ title, textContent, image, communityName,
     const navigate = useNavigate();
     const [upVotes, setUpVotes] = useState(() => initialUpVotes);
     const [userVote, setUserVote] = useState(() => null);
-    const [now, setNow] = useState(() => new Date);
+    const [now, setNow] = useState(() => getServerTime());
 
     useEffect(() => {
-        setInterval(() => setNow(new Date), 1000 * 60 * 3) //refreshes the actual time every 3 minutes
+        const timer = setInterval(() => setNow(getServerTime()), 1000 * 60) // Refreshes every minute
+        return () => clearInterval(timer);
     }, [])
 
     function handleUpVote() {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLoaderData } from 'react-router-dom';
 import { getPassedTime } from '../../../utils/helpers'
+import { getServerTime } from '../../services/apiClient'
 import defaultUserImage from '../../assets/images/default-user.jpeg'
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
@@ -24,7 +25,7 @@ export default function SinglePostPage() {
     const { upVotes: initialUpVotes, image, title, textContent, createdAt, createdBy, commentsCount, communityId, userVote: initialUserVote, id } = post;
     const [upVotes, setUpVotes] = useState(() => initialUpVotes || 0);
     const [userVote, setUserVote] = useState(() => initialUserVote || null);
-    const [now, setNow] = useState(() => new Date());
+    const [now, setNow] = useState(() => getServerTime());
     const [refreshComments, setRefreshComments] = useState(0);
 
     // Fetch community data
@@ -43,8 +44,8 @@ export default function SinglePostPage() {
     }, [communityId]);
 
     useEffect(() => {
-        const interval = setInterval(() => setNow(new Date), 1000 * 60 * 3); //refreshes the actual time every 3 minutes
-        return clearInterval(interval);
+        const interval = setInterval(() => setNow(getServerTime()), 1000 * 60); // Refreshes every minute
+        return () => clearInterval(interval);
     }, [])
     function handleChangeComment(e) {
         e.target.style.height = "auto";

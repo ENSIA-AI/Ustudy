@@ -1,5 +1,6 @@
 const Community = require('../models/communityModel');
 const supabaseService = require('../services/supabaseService');
+const moderationService = require('../services/moderationService');
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -28,6 +29,14 @@ exports.createCommunity = async (req, res, next) => {
       return res.status(400).json({ error: 'Name cannot contain spaces or #' });
     }
 
+    if (moderationService.isProfane(name)) {
+      return res.status(400).json({ error: 'Community name contains inappropriate language' });
+    }
+
+    if (moderationService.isProfane(description)) {
+      return res.status(400).json({ error: 'Community description contains inappropriate language' });
+    }
+
     if (description.length < 10 || description.length > 500) {
       return res.status(400).json({ error: 'Description must be between 10 and 500 characters' });
     }
@@ -38,6 +47,13 @@ exports.createCommunity = async (req, res, next) => {
 
     if (req.file && !ALLOWED_IMAGE_TYPES.includes(req.file.mimetype)) {
       return res.status(400).json({ error: 'Only JPEG, PNG, WebP, and GIF images are allowed' });
+    }
+
+    if (req.file) {
+      const moderationResult = await moderationService.checkImage(req.file.buffer);
+      if (!moderationResult.isSafe) {
+        return res.status(400).json({ error: moderationResult.reason });
+      }
     }
 
     const existing = await Community.findByName(name);
@@ -181,6 +197,17 @@ exports.updateCommunity = async (req, res, next) => {
 
     if (req.file && !ALLOWED_IMAGE_TYPES.includes(req.file.mimetype)) {
       return res.status(400).json({ error: 'Only JPEG, PNG, WebP, and GIF images are allowed' });
+    }
+
+    if (description && moderationService.isProfane(description)) {
+      return res.status(400).json({ error: 'Community description contains inappropriate language' });
+    }
+
+    if (req.file) {
+      const moderationResult = await moderationService.checkImage(req.file.buffer);
+      if (!moderationResult.isSafe) {
+        return res.status(400).json({ error: moderationResult.reason });
+      }
     }
 
     // Parse interests

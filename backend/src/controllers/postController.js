@@ -3,6 +3,7 @@ const Community = require('../models/communityModel');
 const supabaseService = require('../services/supabaseService');
 const moderationService = require('../services/moderationService');
 
+
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
@@ -69,6 +70,10 @@ exports.createPost = async (req, res, next) => {
 
     let imageUrl = null;
     if (req.file) {
+      const moderationResult = await moderationService.checkImage(req.file.buffer);
+      if (!moderationResult.isSafe) {
+        return res.status(400).json({ error: moderationResult.reason });
+      }
       imageUrl = await supabaseService.uploadFile(req.file);
     } else {
       imageUrl = supabaseService.getDefaultUrl('post');
@@ -83,8 +88,8 @@ exports.createPost = async (req, res, next) => {
     const post = await Post.create({
       communityId,
       createdBy: req.user.id,
-      title: cleanTitle,
-      textContent: cleanContent,
+      title: moderationService.cleanText(title),
+      textContent: moderationService.cleanText(textContent),
       image: imageUrl,
       imageFilename: imageFilename || null
     });
@@ -205,6 +210,10 @@ exports.updatePost = async (req, res, next) => {
 
     let imageUrl = undefined;
     if (req.file) {
+      const moderationResult = await moderationService.checkImage(req.file.buffer);
+      if (!moderationResult.isSafe) {
+        return res.status(400).json({ error: moderationResult.reason });
+      }
       imageUrl = await supabaseService.uploadFile(req.file);
     }
 
@@ -212,8 +221,8 @@ exports.updatePost = async (req, res, next) => {
     const cleanContent = textContent ? await moderationService.cleanText(textContent.trim()) : undefined;
 
     const updated = await Post.update(postId, {
-      title: cleanTitle,
-      textContent: cleanContent,
+      title: title ? moderationService.cleanText(title) : undefined,
+      textContent: textContent ? moderationService.cleanText(textContent) : undefined,
       image: imageUrl,
       imageFilename: imageFilename || undefined
     });
@@ -321,7 +330,7 @@ exports.addComment = async (req, res, next) => {
       return res.status(404).json({ error: 'Post not found' });
     }
 
-    const comment = await Post.addComment(postId, req.user.id, cleanComment);
+    const comment = await Post.addComment(postId, req.user.id, moderationService.cleanText(textContent));
 
     res.status(201).json(comment);
   } catch (err) {
@@ -381,7 +390,7 @@ exports.updateComment = async (req, res, next) => {
       return res.status(403).json({ error: 'Only comment owner or community admin can edit this comment' });
     }
 
-    const updatedComment = await Post.updateComment(commentId, cleanComment);
+    const updatedComment = await Post.updateComment(commentId, moderationService.cleanText(textContent));
 
     res.json(updatedComment);
   } catch (err) {
