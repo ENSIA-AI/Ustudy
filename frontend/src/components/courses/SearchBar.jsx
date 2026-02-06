@@ -9,44 +9,33 @@ export default function SearchBar({ value, onChange, placeholder = "Search cours
     setLocalValue(value || '');
   }, [value]);
 
-
-  const handleChange = (e) => {
+  function handleChange(e) {
     const newValue = e.target.value;
     setLocalValue(newValue);
-    
-  
     if (error) {
       setError('');
     }
-
     onChange(newValue);
-  };
+  }
 
-
-  const handleSubmit = (e) => {
+  function handleSubmit(e) {
     e.preventDefault();
-    
-    
     const validation = validateSearchQuery(localValue);
-    
     if (!validation.isValid) {
       setError(validation.error);
       return;
     }
-
-
     if (validation.trimmed !== localValue) {
       setLocalValue(validation.trimmed);
       onChange(validation.trimmed);
     }
-  };
+  }
 
-
-  const handleClear = () => {
+  function handleClear() {
     setLocalValue('');
     setError('');
     onChange('');
-  };
+  }
 
   return (
     <form className="search-bar" onSubmit={handleSubmit}>
@@ -63,7 +52,6 @@ export default function SearchBar({ value, onChange, placeholder = "Search cours
           type="button"
           className="search-bar__clear"
           onClick={handleClear}
-          aria-label="Clear search"
         >
           ×
         </button>

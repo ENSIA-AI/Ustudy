@@ -8,7 +8,17 @@ if (!SUPABASE_URL || !SUPABASE_KEY) {
     console.warn('Supabase credentials missing in .env');
 }
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+const supabase = (SUPABASE_URL && SUPABASE_KEY)
+    ? createClient(SUPABASE_URL, SUPABASE_KEY)
+    : {
+        storage: {
+            from: () => ({
+                upload: async () => ({ error: new Error('Supabase not configured') }),
+                getPublicUrl: () => ({ data: { publicUrl: '' } }),
+                remove: async () => ({ error: null })
+            })
+        }
+    };
 
 async function uploadFile(file) {
     if (!SUPABASE_URL || !SUPABASE_KEY) {

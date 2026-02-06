@@ -1,12 +1,12 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
-const getAuthHeaders = () => {
+function getAuthHeaders() {
   const token = localStorage.getItem('accessToken');
   return {
     'Content-Type': 'application/json',
     ...(token ? { 'Authorization': `Bearer ${token}` } : {})
   };
-};
+}
 
 export const coursesAPI = {
   getAllCourses: async (filters = {}) => {
@@ -14,7 +14,8 @@ export const coursesAPI = {
     if (filters.search) params.append('search', filters.search);
     if (filters.category && filters.category !== 'All') params.append('category', filters.category);
     if (filters.difficulty && filters.difficulty !== 'All') params.append('difficulty', filters.difficulty);
-
+    if (filters.instructorId) params.append('instructorId', filters.instructorId);
+    if (filters.excludeUserId) params.append('excludeUserId', filters.excludeUserId);
     const res = await fetch(`${API_URL}/courses?${params.toString()}`, { headers: getAuthHeaders() });
     if (!res.ok) throw new Error('Failed to fetch courses');
     const data = await res.json();
@@ -63,21 +64,21 @@ export const coursesAPI = {
     return await res.json();
   },
 
-  enroll: async (userId, courseId) => {
+  enroll: async (courseId) => {
     const res = await fetch(`${API_URL}/enrollments`, {
       method: 'POST',
       headers: getAuthHeaders(),
-      body: JSON.stringify({ user_id: userId, course_id: courseId })
+      body: JSON.stringify({ course_id: courseId })
     });
     if (!res.ok) throw new Error('Failed to enroll');
     return await res.json();
   },
 
-  unenroll: async (userId, courseId) => {
+  unenroll: async (courseId) => {
     const res = await fetch(`${API_URL}/enrollments`, {
       method: 'DELETE',
       headers: getAuthHeaders(),
-      body: JSON.stringify({ user_id: userId, course_id: courseId })
+      body: JSON.stringify({ course_id: courseId })
     });
     if (!res.ok) throw new Error('Failed to unenroll');
     return await res.json();

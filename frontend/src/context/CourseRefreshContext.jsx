@@ -1,13 +1,13 @@
-import { useState, useEffect, createContext, useContext } from 'react';
+import { useState, createContext, useContext } from 'react';
 
 const CourseRefreshContext = createContext();
 
 export function CourseRefreshProvider({ children }) {
     const [refreshTrigger, setRefreshTrigger] = useState(0);
 
-    const triggerRefresh = () => {
+    function triggerRefresh() {
         setRefreshTrigger(prev => prev + 1);
-    };
+    }
 
     return (
         <CourseRefreshContext.Provider value={{ refreshTrigger, triggerRefresh }}>

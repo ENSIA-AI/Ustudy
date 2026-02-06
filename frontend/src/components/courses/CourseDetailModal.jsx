@@ -1,14 +1,11 @@
-import { X } from 'lucide-react';
 import './CourseDetailModal.css';
 
-function CourseDetailModal({ course, onClose, onEnroll, onRemove }) {
-    const isFree = course.price === 0 || course.price === '0';
-
+function CourseDetailModal({ course, onClose, onEnroll }) {
     return (
         <div className="modal-overlay" onClick={onClose}>
             <div className="modal-content detail-modal" onClick={e => e.stopPropagation()}>
                 <button className="modal-close-btn" onClick={onClose}>
-                    <X size={24} />
+                    ✕
                 </button>
 
                 <img
@@ -20,9 +17,6 @@ function CourseDetailModal({ course, onClose, onEnroll, onRemove }) {
                 <div className="modal-body">
                     <div className="modal-header-section">
                         <h2 className="modal-title">{course.title}</h2>
-                        <span className={`modal-price ${isFree ? 'free' : ''}`}>
-                            {isFree ? 'Free' : `$${course.price}`}
-                        </span>
                     </div>
 
                     <p className="modal-instructor">by {course.instructor || 'Unknown Instructor'}</p>
@@ -56,11 +50,7 @@ function CourseDetailModal({ course, onClose, onEnroll, onRemove }) {
                         <p>{course.description}</p>
                     </div>
 
-                    {onRemove ? (
-                        <button className="enroll-btn remove-btn" onClick={() => onRemove(course.id || course.course_id)} style={{ backgroundColor: '#dc3545' }}>
-                            Remove Course
-                        </button>
-                    ) : (
+                    {onEnroll && (
                         <button className="enroll-btn" onClick={() => onEnroll(course.course_id)}>
                             Enroll Now
                         </button>

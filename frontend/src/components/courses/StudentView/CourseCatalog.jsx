@@ -23,7 +23,9 @@ function CourseCatalog() {
     async function loadCourses() {
         setLoading(true);
         try {
-            const data = await coursesAPI.getAllCourses();
+            const user = JSON.parse(localStorage.getItem('user'));
+            const filters = user ? { excludeUserId: user.id } : {};
+            const data = await coursesAPI.getAllCourses(filters);
             setCourses(Array.isArray(data) ? data : data.courses || []);
         } catch (err) {
             console.error(err);
@@ -56,8 +58,6 @@ function CourseCatalog() {
             result = result.filter(c => c.isbestseller);
         } else if (activeTab === 'New') {
             result = result.sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 10);
-        } else if (activeTab === 'Free Courses') {
-            result = result.filter(c => c.price === 0 || c.price === '0');
         }
 
         if (sort === 'Most Popular') {
@@ -87,13 +87,12 @@ function CourseCatalog() {
                 <h2 className="catalog-title">
                     <span className="title-accent">Course</span> Catalog
                 </h2>
-                <p className="catalog-subtitle">
-                    Discover our comprehensive collection of courses. Learn new skills, advance your career, and achieve your goals.
-                </p>
+                <p className="catalog-subtitle">Discover courses to expand your knowledge</p>
             </div>
 
             <div className="filters-section">
                 <div className="search-bar">
+                    <span className="search-icon">🔍</span>
                     <input
                         type="text"
                         placeholder="Search courses, instructors, technologies..."
@@ -126,7 +125,7 @@ function CourseCatalog() {
             </div>
 
             <div className="tabs-section">
-                {['All Courses', 'Bestsellers', 'New', 'Free Courses'].map(tab => (
+                {['All Courses', 'Bestsellers', 'New'].map(tab => (
                     <button
                         key={tab}
                         className={`tab-btn ${activeTab === tab ? 'active' : ''}`}

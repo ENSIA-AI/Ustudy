@@ -45,16 +45,16 @@
 }
 
 .nav-btn:hover {
-    border-color: #38bdf8;
-    color: #38bdf8;
+    border-color: #8b5cf6;
+    color: #8b5cf6;
     transform: translateY(-1px);
 }
 
 .nav-btn.active {
-    background: linear-gradient(135deg, #38bdf8, #3b82f6);
+    background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
     border-color: transparent;
     color: white;
-    box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
 }
 
 .dashboard-content {

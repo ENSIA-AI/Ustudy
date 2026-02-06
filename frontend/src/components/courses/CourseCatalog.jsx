@@ -4,7 +4,7 @@ import { coursesAPI } from "../../services/api";
 
 const categories = ["All Categories", "Web Development", "Design", "Machine Learning", "Data Science", "Mobile Development", "DevOps"];
 const levels = ["All Levels", "Beginner", "Intermediate", "Advanced"];
-const sortOptions = ["Most Popular", "Newest", "Highest Rated", "Price: Low to High", "Price: High to Low"];
+const sortOptions = ["Most Popular", "Newest", "Highest Rated"];
 
 export default function CourseCatalog({ onEnroll, enrolledCourseIds = [] }) {
   const [courses, setCourses] = useState([]);
@@ -18,7 +18,7 @@ export default function CourseCatalog({ onEnroll, enrolledCourseIds = [] }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const loadCourses = async () => {
+    async function loadCourses() {
       try {
         setLoading(true);
         const { courses: fetched } = await coursesAPI.getAllCourses();
@@ -28,7 +28,7 @@ export default function CourseCatalog({ onEnroll, enrolledCourseIds = [] }) {
       } finally {
         setLoading(false);
       }
-    };
+    }
     loadCourses();
   }, []);
 
@@ -49,12 +49,9 @@ export default function CourseCatalog({ onEnroll, enrolledCourseIds = [] }) {
 
     if (activeTab === "Bestsellers") filtered = filtered.filter(c => c.isBestseller);
     else if (activeTab === "New") filtered = filtered.filter(c => c.isNew);
-    else if (activeTab === "Free Courses") filtered = filtered.filter(c => c.price === 0);
 
     if (sortBy === "Newest") filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     else if (sortBy === "Highest Rated") filtered.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-    else if (sortBy === "Price: Low to High") filtered.sort((a, b) => a.price - b.price);
-    else if (sortBy === "Price: High to Low") filtered.sort((a, b) => b.price - a.price);
     else filtered.sort((a, b) => (b.students || 0) - (a.students || 0));
 
     return filtered;
@@ -94,7 +91,7 @@ export default function CourseCatalog({ onEnroll, enrolledCourseIds = [] }) {
       </div>
 
       <div className="catalog-tabs">
-        {["All Courses", "Bestsellers", "New", "Free Courses"].map(tab => (
+        {["All Courses", "Bestsellers", "New"].map(tab => (
           <button key={tab} className={`catalog-tab ${activeTab === tab ? "active" : ""}`} onClick={() => setActiveTab(tab)}>
             {tab}
           </button>
@@ -110,7 +107,6 @@ export default function CourseCatalog({ onEnroll, enrolledCourseIds = [] }) {
               <div className="course-card-image">
                 <img src={course.thumbnail} alt={course.title} />
                 <div className="course-badges">
-                  {course.price === 0 && <span className="badge badge-free">FREE</span>}
                   {course.isBestseller && <span className="badge badge-bestseller">Bestseller</span>}
                 </div>
                 <button type="button" className={`favorite-btn ${wishlist.includes(course.id) ? "active" : ""}`} onClick={(e) => { e.stopPropagation(); toggleWishlist(course.id); }}>
@@ -145,7 +141,6 @@ export default function CourseCatalog({ onEnroll, enrolledCourseIds = [] }) {
             <p><strong>Rating:</strong> {selectedCourse.rating}</p>
             <p><strong>Duration:</strong> {selectedCourse.duration}</p>
             <p><strong>Category:</strong> {selectedCourse.category}</p>
-            <p><strong>Price:</strong> {selectedCourse.price === 0 ? "Free" : `$${selectedCourse.price}`}</p>
             <div style={{ display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap" }}>
               {enrolledCourseIds.includes(selectedCourse.id) ? (
                 <button type="button" className="modal-enrolled-btn" disabled style={{ background: "#334155", cursor: "not-allowed" }}>✓ Already Enrolled</button>

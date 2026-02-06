@@ -29,7 +29,7 @@ export default function CourseForm({
 
   const handleChange = (event) => {
     const { name, value } = event.target;
-    const newValue = name === "price" || name === "lessons" ? Number(value) : value;
+    const newValue = name === "lessons" ? Number(value) : value;
 
     onChange({
       ...course,
@@ -62,8 +62,6 @@ export default function CourseForm({
       setErrors(prev => ({ ...prev, difficulty: 'Difficulty is required' }));
     } else if (name === 'duration' && (!value || value.trim() === '')) {
       setErrors(prev => ({ ...prev, duration: 'Duration is required' }));
-    } else if (name === 'price' && (isNaN(value) || value < 0)) {
-      setErrors(prev => ({ ...prev, price: 'Price must be a non-negative number' }));
     } else if (name === 'lessons' && (isNaN(value) || value < 1)) {
       setErrors(prev => ({ ...prev, lessons: 'Lessons must be at least 1' }));
     }
@@ -78,7 +76,6 @@ export default function CourseForm({
       category: true,
       difficulty: true,
       duration: true,
-      price: true,
       lessons: true,
     };
     setTouched(allTouched);
@@ -141,44 +138,6 @@ export default function CourseForm({
 
       <div className="course-form__row">
         <label className="course-form__group">
-          <span>Category *</span>
-          <input
-            name="category"
-            className={getInputClass('category')}
-            value={course.category}
-            onChange={handleChange}
-            onBlur={handleBlur}
-            placeholder="e.g., Web Development"
-          />
-          {touched.category && errors.category && (
-            <span className="course-form__error">{errors.category}</span>
-          )}
-        </label>
-
-        <label className="course-form__group">
-          <span>Difficulty *</span>
-          <select
-            name="difficulty"
-            className={`course-form__select ${touched.difficulty && errors.difficulty ? 'course-form__input--error' : ''}`}
-            value={course.difficulty}
-            onChange={handleChange}
-            onBlur={handleBlur}
-          >
-            <option value="">Select difficulty</option>
-            {difficultyOptions.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-          {touched.difficulty && errors.difficulty && (
-            <span className="course-form__error">{errors.difficulty}</span>
-          )}
-        </label>
-      </div>
-
-      <div className="course-form__row">
-        <label className="course-form__group">
           <span>Duration *</span>
           <input
             name="duration"
@@ -190,23 +149,6 @@ export default function CourseForm({
           />
           {touched.duration && errors.duration && (
             <span className="course-form__error">{errors.duration}</span>
-          )}
-        </label>
-
-        <label className="course-form__group">
-          <span>Price ($)</span>
-          <input
-            name="price"
-            type="number"
-            min="0"
-            className={getInputClass('price')}
-            value={course.price}
-            onChange={handleChange}
-            onBlur={handleBlur}
-            placeholder="0 for free courses"
-          />
-          {touched.price && errors.price && (
-            <span className="course-form__error">{errors.price}</span>
           )}
         </label>
       </div>

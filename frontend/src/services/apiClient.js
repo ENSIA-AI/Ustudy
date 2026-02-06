@@ -70,14 +70,12 @@ export const apiCall = async (endpoint, options = {}) => {
     }
   }
 
-  // Don't set Content-Type for FormData - browser will set it with boundary
   const headers = {};
 
   if (!(options.body instanceof FormData)) {
     headers['Content-Type'] = 'application/json';
   }
 
-  // Merge with any custom headers (but don't override Content-Type for FormData)
   if (options.headers) {
     Object.keys(options.headers).forEach(key => {
       if (options.headers[key]) {

@@ -5,7 +5,9 @@ exports.getAllCourses = async (req, res, next) => {
         const filters = {
             search: req.query.search,
             category: req.query.category,
-            difficulty: req.query.difficulty
+            difficulty: req.query.difficulty,
+            instructorId: req.query.instructorId,
+            excludeUserId: req.query.excludeUserId
         };
         const courses = await Course.getAll(filters);
         res.json(courses);
@@ -46,7 +48,7 @@ exports.updateCourse = async (req, res, next) => {
         const { id } = req.params;
         const existing = await Course.getById(id);
         if (!existing) return res.status(404).json({ error: 'Course not found' });
-        if (existing.instructor_id !== req.user.id) return res.status(403).json({ error: 'Not authorized' });
+        if (String(existing.instructor_id) !== String(req.user.id)) return res.status(403).json({ error: 'Not authorized' });
 
         const updated = await Course.update(id, req.body);
         res.json(updated);
@@ -60,7 +62,7 @@ exports.deleteCourse = async (req, res, next) => {
         const { id } = req.params;
         const existing = await Course.getById(id);
         if (!existing) return res.status(404).json({ error: 'Course not found' });
-        if (existing.instructor_id !== req.user.id) return res.status(403).json({ error: 'Not authorized' });
+        if (String(existing.instructor_id) !== String(req.user.id)) return res.status(403).json({ error: 'Not authorized' });
 
         await Course.delete(id);
         res.json({ message: 'Course deleted successfully' });
