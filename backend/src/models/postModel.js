@@ -13,7 +13,7 @@ Post.create = async (postData) => {
     [communityId, createdBy, title, textContent, image || null]
   );
 
-  // Update community editor count (unique authors)
+  
   await pool.query(
     `UPDATE community 
      SET community_members = (
@@ -343,7 +343,7 @@ Post.addComment = async (postId, userId, textContent) => {
 
   const comment = result.rows[0];
 
-  // Fetch user info for the comment
+  
   const userResult = await pool.query(
     `SELECT name, fullname, avatar FROM users WHERE id = $1`,
     [userId]
@@ -421,7 +421,7 @@ Post.deleteComment = async (commentId) => {
   return result.rowCount > 0;
 };
 
-// Get a single comment with owner and community info for permission checks
+
 Post.getComment = async (commentId) => {
   const result = await pool.query(
     `SELECT c.comment_id, c.post_id, c.owner_id, c.text_content, c.created_at,
@@ -451,7 +451,7 @@ Post.getComment = async (commentId) => {
   };
 };
 
-// Upvote a comment (toggle)
+
 Post.upvoteComment = async (commentId, userId) => {
   const client = await pool.connect();
   try {
@@ -495,7 +495,7 @@ Post.upvoteComment = async (commentId, userId) => {
   }
 };
 
-// Get comment vote count
+
 Post.getCommentVotes = async (commentId) => {
   const result = await pool.query(
     `SELECT COUNT(*) FILTER (WHERE vote = 'up') - COUNT(*) FILTER (WHERE vote = 'down') as votes
@@ -612,7 +612,7 @@ Post.getCommentReportsByCommunity = async (communityId, limit = 50, offset = 0) 
 };
 
 Post.deleteCommentReport = async (reportId) => {
-  // First verify report exists
+  
   const check = await pool.query('SELECT report_id FROM comment_reports WHERE report_id = $1', [reportId]);
   if (check.rows.length === 0) return false;
 
@@ -623,7 +623,7 @@ Post.deleteCommentReport = async (reportId) => {
   return result.rowCount > 0;
 };
 
-// Also we need to get a single comment report to verify ownership
+
 Post.getCommentReport = async (reportId) => {
   const result = await pool.query(
     `SELECT r.report_id, c.comment_id, p.community_id, comm.owner_id as community_owner

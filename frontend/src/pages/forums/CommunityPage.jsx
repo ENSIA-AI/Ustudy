@@ -68,7 +68,7 @@ export default function CommunityPage() {
             } else {
                 await postAPI.deleteReport(reportId);
             }
-            // Refresh the page data (loader revalidation would be better but navigate refetches)
+            
             navigate(".", { replace: true });
         } catch (err) {
             console.error('Error deleting report:', err);

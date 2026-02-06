@@ -18,7 +18,7 @@ export default function PostMenu({ post, onDelete, onEdit, community, onReport, 
     const isPostOwner = user && post.userId && user.id === post.userId;
     const isCommunityOwner = user && community && community.createdBy && user.id === community.createdBy;
 
-    // Permissions logic - respect props if provided, otherwise use internal logic
+    
     const canEdit = showEdit !== undefined ? showEdit : (isPostOwner || isCommunityOwner);
     const canDelete = showDelete !== undefined ? showDelete : (isPostOwner || isCommunityOwner);
     const canReport = showReport !== undefined ? showReport : (!isPostOwner && !isCommunityOwner);

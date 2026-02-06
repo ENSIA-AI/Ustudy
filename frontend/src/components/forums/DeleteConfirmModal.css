@@ -84,7 +84,7 @@
   }
 }
 
-/* Responsive Design */
+
 @media (max-width: 768px) {
     .delete-overlay .delete-modal {
         width: 90%;

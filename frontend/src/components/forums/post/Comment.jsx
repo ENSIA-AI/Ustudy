@@ -24,7 +24,7 @@ export default function Comment({
     const [hasVoted, setHasVoted] = useState(false);
     const [commentText, setCommentText] = useState(textContent);
 
-    // Determine permissions
+    
     const isOwner = currentUserId === ownerId;
     const isCommunityAdmin = currentUserId === communityOwnerId;
 
@@ -40,7 +40,7 @@ export default function Comment({
             setHasVoted(result.voteStatus === 'upvoted');
         } catch (err) {
             console.error("Failed to upvote:", err);
-            // Optimistic fallback
+            
             if (hasVoted) {
                 setVotes(votes - 1);
                 setHasVoted(false);

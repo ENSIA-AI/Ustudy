@@ -9,7 +9,7 @@ export const communityAPI = {
     fd.append('description', formData.description);
     fd.append('interests', JSON.stringify(formData.interests));
 
-    // Split multiline rules into array and send as JSON
+    
     if (formData.rules) {
       const rulesArray = formData.rules.split('\n').map(r => r.trim()).filter(r => r.length > 0);
       fd.append('rules', JSON.stringify(rulesArray));

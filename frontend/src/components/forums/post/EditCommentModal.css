@@ -147,7 +147,7 @@
     }
 }
 
-/* Responsive Design */
+
 @media (max-width: 768px) {
     .comment-edit-form {
         width: 90%;

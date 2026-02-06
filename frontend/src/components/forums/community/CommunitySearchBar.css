@@ -90,7 +90,7 @@
   text-align: center;
 }
 
-/* Responsive Design */
+
 @media (max-width: 768px) {
   .community-search-container {
     max-width: 100%;
