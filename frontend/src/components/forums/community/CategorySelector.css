@@ -46,7 +46,7 @@
   color: white;
 }
 
-
+/* Responsive Design */
 @media (max-width: 768px) {
     .category-header {
         font-size: 1.1rem;

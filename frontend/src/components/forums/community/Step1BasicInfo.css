@@ -220,7 +220,7 @@
   background-color: #0f172a;
   position: sticky;
   bottom: -2rem;
-  
+  /* Matches padding-bottom of modal */
   margin-bottom: -2rem;
   padding-bottom: 1.5rem;
 }
@@ -272,7 +272,7 @@
   }
 }
 
-
+/* Responsive Design */
 @media (max-width: 768px) {
   .create-community-modal {
     width: 90%;

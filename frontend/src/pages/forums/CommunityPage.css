@@ -434,7 +434,7 @@
     transform: scale(0.95);
 }
 
-
+/* Responsive Design */
 @media (max-width: 1024px) {
     .community-page-body {
         flex-direction: column;

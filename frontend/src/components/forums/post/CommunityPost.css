@@ -151,7 +151,7 @@ button {
     font-size: 0.85rem;
 }
 
-
+/* Responsive Design for Posts */
 @media (max-width: 768px) {
     .post {
         padding: 1rem;

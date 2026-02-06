@@ -273,7 +273,7 @@ div {
     width: 1.2em;
 }
 
-
+/* Responsive Design */
 @media (max-width: 1024px) {
     .single-post-container {
         padding: 15px;

@@ -18,7 +18,7 @@ export default function CommunityPost({ title, textContent, image, createdBy, cr
     const [now, setNow] = useState(() => getServerTime());
     const navigate = useNavigate();
     useEffect(() => {
-        const timer = setInterval(() => setNow(getServerTime()), 1000 * 60) 
+        const timer = setInterval(() => setNow(getServerTime()), 1000 * 60) // Refreshes every minute
         return () => clearInterval(timer);
     }, [])
 
@@ -54,7 +54,7 @@ export default function CommunityPost({ title, textContent, image, createdBy, cr
         try {
             await postAPI.deletePost(id);
             alert("Post deleted successfully");
-            window.location.reload(); 
+            window.location.reload(); // Simple refresh for now
         } catch (err) {
             console.error(err);
             alert("Failed to delete post");
@@ -73,7 +73,7 @@ export default function CommunityPost({ title, textContent, image, createdBy, cr
     }
 
     function handleEdit() {
-        
+        // PostMenu handles the modal opening
     }
 
     function handleClick(e) {

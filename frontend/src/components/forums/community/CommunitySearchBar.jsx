@@ -39,7 +39,7 @@ export default function CommunitySearchBar({ communities = [] }) {
       try {
         const results = await communityAPI.listCommunities(4, null, null, trimmedQuery);
 
-        
+        // Only update if this query is still active
         if (activeQueryRef.current === trimmedQuery) {
           setSearchResults(results);
           setLastFetchedQuery(trimmedQuery);
@@ -60,12 +60,12 @@ export default function CommunitySearchBar({ communities = [] }) {
     const trimmedQuery = query.trim();
     if (trimmedQuery === "") return [];
 
-    
+    // ONLY show backend results if they match the current query
     if (lastFetchedQuery.toLowerCase() === trimmedQuery.toLowerCase()) {
       return searchResults;
     }
 
-    
+    // Don't show anything while waiting for backend to avoid showing wrong results
     return [];
   }, [query, searchResults, lastFetchedQuery]);
 

@@ -76,7 +76,7 @@ li {
     translate: dropDownIn 0.18s ease-in forwards;
 }
 
-
+/* Responsive Design */
 @media (max-width: 768px) {
     .dropdown-menu {
         font-size: 0.7rem;

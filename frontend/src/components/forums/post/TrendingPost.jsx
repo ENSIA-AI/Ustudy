@@ -23,7 +23,7 @@ export default function TrendingPost({ title, textContent, image, communityName,
     const [now, setNow] = useState(() => getServerTime());
 
     useEffect(() => {
-        const timer = setInterval(() => setNow(getServerTime()), 1000 * 60) 
+        const timer = setInterval(() => setNow(getServerTime()), 1000 * 60) // Refreshes every minute
         return () => clearInterval(timer);
     }, [])
 

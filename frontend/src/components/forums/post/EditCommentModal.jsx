@@ -9,7 +9,7 @@ export default function EditCommentModal({ onClose, comment, onSave }) {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    
+    // Disable scrolling
     document.body.style.overflow = "hidden";
     document.body.classList.add("no-scrollbar");
 

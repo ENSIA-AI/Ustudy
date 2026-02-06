@@ -28,7 +28,7 @@ export default function SinglePostPage() {
     const [now, setNow] = useState(() => getServerTime());
     const [refreshComments, setRefreshComments] = useState(0);
 
-    
+    // Fetch community data
     useEffect(() => {
         async function fetchCommunity() {
             if (communityId) {
@@ -44,7 +44,7 @@ export default function SinglePostPage() {
     }, [communityId]);
 
     useEffect(() => {
-        const interval = setInterval(() => setNow(getServerTime()), 1000 * 60); 
+        const interval = setInterval(() => setNow(getServerTime()), 1000 * 60); // Refreshes every minute
         return () => clearInterval(interval);
     }, [])
     function handleChangeComment(e) {
@@ -92,8 +92,8 @@ export default function SinglePostPage() {
             setSubmitting(true);
             await postAPI.addComment(id, commentText);
             setCommentText('');
-            setRefreshComments(prev => prev + 1); 
-            
+            setRefreshComments(prev => prev + 1); // Trigger comment list refresh
+            // Reset textarea height
             const textarea = e.target.querySelector('textarea');
             if (textarea) {
                 textarea.style.height = 'auto';

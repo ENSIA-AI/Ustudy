@@ -83,7 +83,7 @@
     background-color: #1E2A3E;
 }
 
-
+/* Responsive Design */
 @media (max-width: 768px) {
     .single-comment .comment-body {
         font-size: 0.8rem;

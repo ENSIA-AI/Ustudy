@@ -147,11 +147,11 @@
     display: none;
 }
 
-
+/* Hide scrollbar on Firefox */
 #input-post-text {
     scrollbar-width: none;
     -ms-overflow-style: none;
-    
+    /* for older IE/Edge */
 }
 
 
@@ -284,7 +284,7 @@
     }
 }
 
-
+/* Responsive Design */
 @media (max-width: 768px) {
     .post-form {
         width: 90%;
