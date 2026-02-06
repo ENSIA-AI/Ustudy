@@ -6,6 +6,7 @@ import { useAuth } from "../../context/AuthContext";
 import "./CommunityPage.css"
 import { getMonthYear } from "../../../utils/helpers";
 import image from "../../assets/images/pfp-image.jpeg";
+import defaultCommunityImage from "../../assets/images/default-community.jpeg";
 import { useLoaderData } from "react-router-dom";
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
@@ -90,7 +91,15 @@ export default function CommunityPage() {
 
                     <div className="about-community">
                         <div className="community-image-container">
-                            <img className="community-image" src={community.image} alt={name} />
+                            <img
+                                className="community-image"
+                                src={community.image || defaultCommunityImage}
+                                alt={name}
+                                onError={(e) => {
+                                    e.target.onerror = null;
+                                    e.target.src = defaultCommunityImage;
+                                }}
+                            />
                         </div>
 
                         <div className="community-info">
@@ -103,7 +112,7 @@ export default function CommunityPage() {
                             <div className="community-additional">
                                 <div className="community-members-number">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-users w-4 h-4" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>
-                                    <span>{membersCount} members</span>
+                                    <span>{membersCount} editors</span>
                                 </div>
                                 <div className="community-creation-date">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-calendar w-4 h-4" ariaHidden="true"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path></svg>

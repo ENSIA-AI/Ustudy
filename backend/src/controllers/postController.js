@@ -1,6 +1,7 @@
 const Post = require('../models/postModel');
 const Community = require('../models/communityModel');
 const supabaseService = require('../services/supabaseService');
+const moderationService = require('../services/moderationService');
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -56,6 +57,16 @@ exports.createPost = async (req, res, next) => {
     //   return res.status(403).json({ error: 'Must be a community member to post' });
     // }
 
+    if (req.file) {
+      const moderation = await supabaseService.moderateImage(req.file.buffer);
+      if (moderation.isNSFW) {
+        return res.status(400).json({
+          error: 'Image contains inappropriate content and cannot be uploaded',
+          details: 'Please upload a different image'
+        });
+      }
+    }
+
     let imageUrl = null;
     if (req.file) {
       imageUrl = await supabaseService.uploadFile(req.file);
@@ -66,11 +77,14 @@ exports.createPost = async (req, res, next) => {
     console.log(`[DEBUG] Creating post for community ${communityId} with imageUrl: ${imageUrl}`);
     console.log(`[DEBUG] Creating post for community ${communityId} with imageUrl: ${imageUrl}`);
 
+    const cleanTitle = await moderationService.cleanText(title.trim());
+    const cleanContent = await moderationService.cleanText(textContent.trim());
+
     const post = await Post.create({
       communityId,
       createdBy: req.user.id,
-      title: title.trim(),
-      textContent: textContent.trim(),
+      title: cleanTitle,
+      textContent: cleanContent,
       image: imageUrl,
       imageFilename: imageFilename || null
     });
@@ -179,14 +193,27 @@ exports.updatePost = async (req, res, next) => {
       return res.status(400).json({ error: 'Only JPEG, PNG, WebP, and GIF images are allowed' });
     }
 
+    if (req.file) {
+      const moderation = await supabaseService.moderateImage(req.file.buffer);
+      if (moderation.isNSFW) {
+        return res.status(400).json({
+          error: 'Image contains inappropriate content and cannot be uploaded',
+          details: 'Please upload a different image'
+        });
+      }
+    }
+
     let imageUrl = undefined;
     if (req.file) {
       imageUrl = await supabaseService.uploadFile(req.file);
     }
 
+    const cleanTitle = title ? await moderationService.cleanText(title.trim()) : undefined;
+    const cleanContent = textContent ? await moderationService.cleanText(textContent.trim()) : undefined;
+
     const updated = await Post.update(postId, {
-      title: title ? title.trim() : undefined,
-      textContent: textContent ? textContent.trim() : undefined,
+      title: cleanTitle,
+      textContent: cleanContent,
       image: imageUrl,
       imageFilename: imageFilename || undefined
     });
@@ -283,6 +310,8 @@ exports.addComment = async (req, res, next) => {
       return res.status(400).json({ error: 'Comment cannot be empty' });
     }
 
+    const cleanComment = moderationService.cleanText(textContent.trim());
+
     if (textContent.length > 2000) {
       return res.status(400).json({ error: 'Comment must not exceed 2000 characters' });
     }
@@ -292,7 +321,7 @@ exports.addComment = async (req, res, next) => {
       return res.status(404).json({ error: 'Post not found' });
     }
 
-    const comment = await Post.addComment(postId, req.user.id, textContent.trim());
+    const comment = await Post.addComment(postId, req.user.id, cleanComment);
 
     res.status(201).json(comment);
   } catch (err) {
@@ -339,6 +368,8 @@ exports.updateComment = async (req, res, next) => {
       return res.status(400).json({ error: 'Comment must not exceed 2000 characters' });
     }
 
+    const cleanComment = moderationService.cleanText(textContent.trim());
+
     // Check if comment exists and get owner info
     const comment = await Post.getComment(commentId);
     if (!comment) {
@@ -350,7 +381,7 @@ exports.updateComment = async (req, res, next) => {
       return res.status(403).json({ error: 'Only comment owner or community admin can edit this comment' });
     }
 
-    const updatedComment = await Post.updateComment(commentId, textContent.trim());
+    const updatedComment = await Post.updateComment(commentId, cleanComment);
 
     res.json(updatedComment);
   } catch (err) {

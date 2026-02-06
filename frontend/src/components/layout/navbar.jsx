@@ -175,7 +175,15 @@ export default function Navbar() {
                 }
               }}
             >
-              <img src={user.avatar || profile} alt="Profile" className="profile-pic" />
+              <img
+                src={user.avatar || defaultUserImage}
+                alt="Profile"
+                className="profile-pic"
+                onError={(e) => {
+                  e.target.onerror = null;
+                  e.target.src = defaultUserImage;
+                }}
+              />
             </div>
           </div>
         </div>

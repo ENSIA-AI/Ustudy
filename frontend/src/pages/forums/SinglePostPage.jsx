@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLoaderData } from 'react-router-dom';
 import { getPassedTime } from '../../../utils/helpers'
-import userImage from '../../assets/images/tswira.jpeg'
+import defaultUserImage from '../../assets/images/default-user.jpeg'
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -173,7 +173,15 @@ export default function SinglePostPage() {
                         <div className="comments-part">
                             <div className="create-comment">
                                 <div className="pfp-container ">
-                                    <img className="pfp-image" src={userImage} alt="" />
+                                    <img
+                                        className="pfp-image"
+                                        src={user?.avatar || defaultUserImage}
+                                        alt=""
+                                        onError={(e) => {
+                                            e.target.onerror = null;
+                                            e.target.src = defaultUserImage;
+                                        }}
+                                    />
                                 </div>
                                 <form className="comment-form" onSubmit={handleCommentSubmit}>
                                     <textarea

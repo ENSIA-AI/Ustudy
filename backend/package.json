@@ -13,6 +13,8 @@
   "license": "ISC",
   "dependencies": {
     "@supabase/supabase-js": "^2.95.2",
+    "@tensorflow/tfjs-node": "^4.22.0",
+    "bad-words": "^3.0.4",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
@@ -21,6 +23,7 @@
     "googleapis": "^171.3.0",
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.0.2",
+    "nsfwjs": "^4.2.1",
     "passport": "^0.7.0",
     "passport-local": "^1.0.0",
     "pg": "^8.16.3"

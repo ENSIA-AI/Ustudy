@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowUp, ArrowDown, User } from "lucide-react"
 import { getPassedTime } from '../../../../utils/helpers';
 import pfpImage from '../../../assets/images/pfp-image.jpeg'
+import defaultUserImage from '../../../assets/images/default-user.jpeg'
 import { useNavigate } from 'react-router-dom';
 import { postAPI } from '../../../services/forumAPI';
 
@@ -101,8 +102,12 @@ export default function CommunityPost({ title, textContent, image, createdBy, cr
                         <div className="pfp-container">
                             <img
                                 className="pfp-image"
-                                src={createdBy?.avatar || pfpImage}
+                                src={createdBy?.avatar || defaultUserImage}
                                 alt={createdBy?.name || "User"}
+                                onError={(e) => {
+                                    e.target.onerror = null;
+                                    e.target.src = defaultUserImage;
+                                }}
                             />
                         </div>
                         <div className="user-id">{createdBy?.name || createdBy}</div>

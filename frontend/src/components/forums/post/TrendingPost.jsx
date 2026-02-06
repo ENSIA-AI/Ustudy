@@ -11,6 +11,7 @@ import './TrendingPost.css';
 
 
 import communitiesData from '../../../../seeds/forums/communities.json';
+import defaultCommunityImage from '../../../assets/images/default-community.jpeg';
 
 export default function TrendingPost({ title, textContent, image, communityName, createdAt, upVotes: initialUpVotes, commentsCount, id, createdBy }) {
     const post = { title, textContent, image, communityName, createdAt, upVotes: initialUpVotes, commentsCount, id, userId: createdBy?.id || createdBy }
