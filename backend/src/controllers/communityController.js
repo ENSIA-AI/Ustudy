@@ -1,5 +1,6 @@
 const Community = require('../models/communityModel');
 const supabaseService = require('../services/supabaseService');
+const moderationService = require('../services/moderationService');
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -28,6 +29,14 @@ exports.createCommunity = async (req, res, next) => {
       return res.status(400).json({ error: 'Name cannot contain spaces or #' });
     }
 
+    if (moderationService.isProfane(name)) {
+      return res.status(400).json({ error: 'Community name contains inappropriate language' });
+    }
+
+    if (moderationService.isProfane(description)) {
+      return res.status(400).json({ error: 'Community description contains inappropriate language' });
+    }
+
     if (description.length < 10 || description.length > 500) {
       return res.status(400).json({ error: 'Description must be between 10 and 500 characters' });
     }
@@ -38,6 +47,13 @@ exports.createCommunity = async (req, res, next) => {
 
     if (req.file && !ALLOWED_IMAGE_TYPES.includes(req.file.mimetype)) {
       return res.status(400).json({ error: 'Only JPEG, PNG, WebP, and GIF images are allowed' });
+    }
+
+    if (req.file) {
+      const moderationResult = await moderationService.checkImage(req.file.buffer);
+      if (!moderationResult.isSafe) {
+        return res.status(400).json({ error: moderationResult.reason });
+      }
     }
 
     const existing = await Community.findByName(name);
@@ -59,6 +75,11 @@ exports.createCommunity = async (req, res, next) => {
     const validatedInterests = parsedInterests && Array.isArray(parsedInterests)
       ? parsedInterests.filter(i => typeof i === 'string' && i.trim().length > 0).slice(0, 20)
       : [];
+
+    // Validate rules raw length if it's a string from FormData
+    if (typeof rules === 'string' && rules.length > 500) {
+      return res.status(400).json({ error: 'Community rules must be less than 500 characters' });
+    }
 
     // Parse rules if it's a JSON string
     let parsedRules = rules;
@@ -127,8 +148,9 @@ exports.listCommunities = async (req, res, next) => {
     const limit = Math.min(parseInt(req.query.limit) || 50, 100);
     const beforeMembers = req.query.beforeMembers !== undefined ? parseInt(req.query.beforeMembers) : null;
     const beforeId = req.query.beforeId || null;
+    const search = req.query.search || null;
 
-    const communities = await Community.getAll(limit, beforeMembers, beforeId);
+    const communities = await Community.getAll(limit, beforeMembers, beforeId, search);
 
     res.json(communities);
   } catch (err) {
@@ -154,7 +176,7 @@ exports.checkNameExists = async (req, res, next) => {
 exports.updateCommunity = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { description, interests } = req.body;
+    const { name, description, interests } = req.body;
     const image = req.file?.buffer;
     const imageFilename = req.file?.originalname;
 
@@ -171,6 +193,25 @@ exports.updateCommunity = async (req, res, next) => {
       return res.status(403).json({ error: 'Only community creator can update' });
     }
 
+    if (name) {
+      if (name.length < 3 || name.length > 50) {
+        return res.status(400).json({ error: 'Name must be between 3 and 50 characters' });
+      }
+
+      if (/\s/.test(name) || name.includes('#')) {
+        return res.status(400).json({ error: 'Name cannot contain spaces or #' });
+      }
+
+      if (moderationService.isProfane(name)) {
+        return res.status(400).json({ error: 'Community name contains inappropriate language' });
+      }
+
+      const existing = await Community.findByName(name);
+      if (existing && existing.id !== id) {
+        return res.status(409).json({ error: 'Community name already exists' });
+      }
+    }
+
     if (description && (description.length < 10 || description.length > 500)) {
       return res.status(400).json({ error: 'Description must be between 10 and 500 characters' });
     }
@@ -181,6 +222,17 @@ exports.updateCommunity = async (req, res, next) => {
 
     if (req.file && !ALLOWED_IMAGE_TYPES.includes(req.file.mimetype)) {
       return res.status(400).json({ error: 'Only JPEG, PNG, WebP, and GIF images are allowed' });
+    }
+
+    if (description && moderationService.isProfane(description)) {
+      return res.status(400).json({ error: 'Community description contains inappropriate language' });
+    }
+
+    if (req.file) {
+      const moderationResult = await moderationService.checkImage(req.file.buffer);
+      if (!moderationResult.isSafe) {
+        return res.status(400).json({ error: moderationResult.reason });
+      }
     }
 
     // Parse interests
@@ -197,16 +249,41 @@ exports.updateCommunity = async (req, res, next) => {
       ? parsedInterests.filter(i => typeof i === 'string' && i.trim().length > 0).slice(0, 20)
       : undefined;
 
+    const { rules } = req.body;
+    let validatedRules = undefined;
+
+    if (rules !== undefined) {
+      if (typeof rules === 'string' && rules.length > 500) {
+        return res.status(400).json({ error: 'Community rules must be less than 500 characters' });
+      }
+
+      let parsedRules = rules;
+      if (typeof rules === 'string') {
+        try {
+          parsedRules = JSON.parse(rules);
+        } catch (e) {
+          // If not JSON, split by newlines
+          parsedRules = rules.split('\n').map(r => r.trim()).filter(r => r.length > 0);
+        }
+      }
+
+      validatedRules = parsedRules && Array.isArray(parsedRules)
+        ? parsedRules.filter(r => typeof r === 'string' && r.trim().length > 0).slice(0, 20)
+        : [];
+    }
+
     let imageUrl = undefined;
     if (req.file) {
       imageUrl = await supabaseService.uploadFile(req.file);
     }
 
     const updated = await Community.update(id, {
+      name: name || undefined,
       description: description || undefined,
       image: imageUrl,
       imageFilename: imageFilename || undefined,
-      interests: validatedInterests
+      interests: validatedInterests,
+      rules: validatedRules
     });
 
     res.json(updated);

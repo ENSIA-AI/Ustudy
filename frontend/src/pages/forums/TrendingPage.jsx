@@ -1,6 +1,6 @@
 import TrendingPostList from "../../components/forums/post/TrendingPostList";
 import CommunitySearchBar from "../../components/forums/community/CommunitySearchBar"
-import image from '../../assets/images/pfp-image.jpeg'
+import image from '../../assets/images/default-community.jpeg'
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { Plus } from "lucide-react";
@@ -158,7 +158,7 @@ export default function TrendingPage() {
                         <div className="trending-page-side">
                             <div className="trending-communities">
                                 <div className="list-header">
-                                    <h2>popular communities</h2>
+                                    <h2>Popular Communities</h2>
                                     <button className="create-community-button"
                                         onClick={() => setOpenForm(true)}>
                                         <Plus size={16} />
@@ -169,14 +169,22 @@ export default function TrendingPage() {
                                     {topCommunities.map((c) => {
                                         return (<div className="trending-community-container" key={c.id} onClick={() => navigate(`/forums/${c.name}`)}>
                                             <div className="community-image-container">
-                                                <img className="trending-community-image" src={image} alt="" />
+                                                <img
+                                                    className="trending-community-image"
+                                                    src={c.image || image}
+                                                    alt=""
+                                                    onError={(e) => {
+                                                        e.target.onerror = null;
+                                                        e.target.src = image;
+                                                    }}
+                                                />
                                             </div>
                                             <div className="trending-community-info">
                                                 <div className="trending-community-name"> #{c.name}</div>
                                                 <div className="trending-community-description">{c.description}</div>
                                                 <div className="trending-community-members-count">
                                                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-users w-4 h-4" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>
-                                                    <span>{c.membersCount} members</span>
+                                                    <span>{c.membersCount} editors</span>
                                                 </div>
                                             </div>
                                         </div>);

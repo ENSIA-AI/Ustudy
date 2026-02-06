@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { ArrowUp, ArrowDown, User } from "lucide-react"
 import { getPassedTime } from '../../../../utils/helpers';
+import { getServerTime } from '../../../services/apiClient';
 import pfpImage from '../../../assets/images/pfp-image.jpeg'
+import defaultUserImage from '../../../assets/images/default-user.jpeg'
 import { useNavigate } from 'react-router-dom';
 import { postAPI } from '../../../services/forumAPI';
 
@@ -13,10 +15,11 @@ export default function CommunityPost({ title, textContent, image, createdBy, cr
     const post = { title, textContent, image, id, userId: createdBy?.id || createdBy }
     const [upVotes, setUpVotes] = useState(() => initialUpVotes);
     const [userVote, setUserVote] = useState(() => null);
-    const [now, setNow] = useState(() => new Date);
+    const [now, setNow] = useState(() => getServerTime());
     const navigate = useNavigate();
     useEffect(() => {
-        setInterval(() => setNow(new Date), 1000 * 60 * 3) //refreshes the actual time every 3 minutes
+        const timer = setInterval(() => setNow(getServerTime()), 1000 * 60) // Refreshes every minute
+        return () => clearInterval(timer);
     }, [])
 
     function handleUpVote() {
@@ -101,8 +104,12 @@ export default function CommunityPost({ title, textContent, image, createdBy, cr
                         <div className="pfp-container">
                             <img
                                 className="pfp-image"
-                                src={createdBy?.avatar || pfpImage}
+                                src={createdBy?.avatar || defaultUserImage}
                                 alt={createdBy?.name || "User"}
+                                onError={(e) => {
+                                    e.target.onerror = null;
+                                    e.target.src = defaultUserImage;
+                                }}
                             />
                         </div>
                         <div className="user-id">{createdBy?.name || createdBy}</div>

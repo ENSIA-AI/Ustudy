@@ -344,6 +344,12 @@
         word-wrap: break-word;
     }
 
+    .trending-page-container .trending-page-header .community-search-container {
+        max-width: 100%;
+        padding: 0 0.5rem;
+    }
+
+
     .trending-page-container .trending-page-main {
         width: 100%;
         min-width: 0;

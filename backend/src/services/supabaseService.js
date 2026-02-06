@@ -1,4 +1,6 @@
 const { createClient } = require('@supabase/supabase-js');
+const tf = require('@tensorflow/tfjs-node');
+const nsfw = require('nsfwjs');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_KEY;
@@ -19,6 +21,40 @@ const supabase = (SUPABASE_URL && SUPABASE_KEY)
             })
         }
     };
+
+let nsfwModel = null;
+
+async function loadNSFWModel() {
+    if (!nsfwModel) {
+        nsfwModel = await nsfw.load();
+    }
+    return nsfwModel;
+}
+
+async function moderateImage(buffer) {
+    try {
+        const model = await loadNSFWModel();
+        const image = await tf.node.decodeImage(buffer, 3);
+        const predictions = await model.classify(image);
+        image.dispose();
+
+        const scores = {};
+        predictions.forEach(pred => {
+            scores[pred.className] = pred.probability;
+        });
+
+        const isNSFW = scores.Porn > 0.6 || scores.Hentai > 0.6 || scores.Sexy > 0.8;
+
+        return {
+            isNSFW,
+            scores,
+            verdict: isNSFW ? 'REJECTED' : 'APPROVED'
+        };
+    } catch (error) {
+        console.warn('Image moderation failed:', error.message);
+        return { isNSFW: false, scores: {}, verdict: 'APPROVED' };
+    }
+}
 
 async function uploadFile(file) {
     if (!SUPABASE_URL || !SUPABASE_KEY) {
@@ -73,11 +109,6 @@ async function deleteFile(fileUrl) {
     }
 }
 
-/**
- * Get public URL for default images
- * @param {string} type - 'pfp', 'community', or 'post'
- * @returns {string} - The public URL for the default image
- */
 function getDefaultUrl(type) {
     const defaults = {
         pfp: 'default_pfp.png',
@@ -97,5 +128,7 @@ function getDefaultUrl(type) {
 module.exports = {
     uploadFile,
     deleteFile,
-    getDefaultUrl
+    getDefaultUrl,
+    moderateImage
 };
+

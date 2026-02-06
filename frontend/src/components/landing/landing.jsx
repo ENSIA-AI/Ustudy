@@ -187,8 +187,9 @@ export default function Landing() {
       return;
     }
 
-    if (!password || password.length < 6) {
-      alert('Password must be at least 6 characters');
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+    if (!password || !passwordRegex.test(password)) {
+      alert('Password must be at least 8 characters and contain at least one uppercase letter, one lowercase letter, one number, and one special character');
       return;
     }
 
@@ -313,8 +314,11 @@ export default function Landing() {
 
     if (!data.password) {
       errors.password = 'Password is required';
-    } else if (data.password.length < 6) {
-      errors.password = 'Password must be at least 6 characters';
+    } else {
+      const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+      if (!passwordRegex.test(data.password)) {
+        errors.password = 'Password must be at least 8 chars with uppercase, lowercase, number and special char';
+      }
     }
 
     return errors;
@@ -617,10 +621,14 @@ export default function Landing() {
                 <input
                   type="password"
                   placeholder="Create a strong password"
-                  className="form-input-full"
+                  className={`form-input-full ${formErrors.password && !formData.password ? 'error' : ''}`}
                   required
-                  minLength={6}
+                  onChange={(e) => handleInputChange('password', e.target.value)}
                 />
+                <p className="password-hint">
+                  Min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special char
+                </p>
+                {formErrors.password && <span className="error-message">{formErrors.password}</span>}
               </div>
 
               <div className="form-group">

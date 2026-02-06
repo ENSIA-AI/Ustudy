@@ -13,6 +13,18 @@ Post.create = async (postData) => {
     [communityId, createdBy, title, textContent, image || null]
   );
 
+  // Update community editor count (unique authors)
+  await pool.query(
+    `UPDATE community 
+     SET community_members = (
+       SELECT COUNT(DISTINCT author_id) 
+       FROM post 
+       WHERE community_id = $1
+     ) 
+     WHERE community_id = $1`,
+    [communityId]
+  );
+
   const post = result.rows[0];
   return {
     id: post.post_id,

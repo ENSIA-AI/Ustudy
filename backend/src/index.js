@@ -14,6 +14,10 @@ const enrollmentRoutes = require("./routes/enrollmentRoutes");
 const userRoutes = require("./routes/userRoutes");
 const eventRoutes = require("./routes/eventRoutes");
 const groupRoutes = require("./routes/groupRoutes");
+const moderationService = require("./services/moderationService");
+
+// Initialize moderation model
+moderationService.init();
 
 const requiredEnvVars = ['JWT_SECRET', 'JWT_REFRESH_SECRET', 'DB_USER', 'DB_PASSWORD', 'DB_HOST', 'DB_PORT', 'DB_NAME'];
 requiredEnvVars.forEach(envVar => {

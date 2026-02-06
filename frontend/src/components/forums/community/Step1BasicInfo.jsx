@@ -45,8 +45,18 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
     }
   }
 
+  function handleRulesChange(e) {
+    const value = e.target.value;
+    if (value.length <= 500) {
+      setFormData({ ...formData, rules: value });
+      if (errors.rules) {
+        setErrors({ ...errors, rules: "" });
+      }
+    }
+  }
+
   async function handleNext() {
-    const newErrors = { name: "", description: "" };
+    const newErrors = { name: "", description: "", rules: "" };
 
     // Validate name
     if (!formData.name.trim()) {
@@ -70,14 +80,20 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
       newErrors.description = "Description must be less than 500 characters";
     }
 
+    // Validate rules length
+    if (formData.rules && formData.rules.length > 500) {
+      newErrors.rules = "Rules must be less than 500 characters";
+    }
+
     setErrors(newErrors);
     const hasLocalErrors = Object.values(newErrors).some((e) => e !== "");
     if (hasLocalErrors) {
       return;
     }
 
-    // Check name uniqueness (only for new communities, not edits)
-    if (!isEdit) {
+    // Check name uniqueness
+    const nameChanged = isEdit && formData.name.trim() !== formData.originalName;
+    if (!isEdit || nameChanged) {
       try {
         setIsCheckingName(true);
         const result = await communityAPI.checkNameExists(formData.name.trim());
@@ -112,7 +128,6 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
           value={formData.name}
           onChange={handleNameChange}
           className={errors.name ? "error" : ""}
-          disabled={isEdit}
         />
         {errors.name && <span className="error-span">{errors.name}</span>}
       </div>
@@ -130,14 +145,22 @@ export default function Step1BasicInfo({ formData, setFormData, next, onClose, i
       </div>
 
       <div className="create-community-row">
-        <label htmlFor="input-community-rules">Community Rules</label>
+        <label htmlFor="input-community-rules">
+          Community Rules
+          <span className={`rules-char-count ${formData.rules.length >= 500 ? 'limit-reached' : ''}`}>
+            {formData.rules.length}/500
+          </span>
+        </label>
         <textarea
           id="input-community-rules"
           placeholder="Community Rules"
           value={formData.rules}
-          onChange={(e) => setFormData({ ...formData, rules: e.target.value })}
+          onChange={handleRulesChange}
+          maxLength={500}
+          className={errors.rules ? "error" : ""}
         />
         <span className="input-reminder">Write each rule in a separate line</span>
+        {errors.rules && <span className="error-span">{errors.rules}</span>}
       </div>
 
       <div className="create-community-row">

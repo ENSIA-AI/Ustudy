@@ -51,6 +51,7 @@ export default function CommentsList({ postId, refreshTrigger = 0, currentUserId
           id={c.id}
           ownerId={c.userId || c.user?.id}
           ownerName={c.user?.name || 'Anonymous'}
+          ownerAvatar={c.user?.avatar}
           textContent={c.textContent}
           createdAt={c.createdAt}
           upvotes={c.upvotes || 0}

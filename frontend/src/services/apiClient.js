@@ -1,5 +1,11 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
+let timeOffset = 0;
+
+export const getServerTime = () => {
+  return new Date(Date.now() + timeOffset);
+};
+
 const getTokens = () => {
   const accessToken = localStorage.getItem("accessToken");
   const refreshToken = localStorage.getItem("refreshToken");
@@ -45,7 +51,7 @@ const refreshAccessToken = async () => {
       localStorage.removeItem("accessToken");
       localStorage.removeItem("refreshToken");
       localStorage.removeItem("user");
-      window.location.href = '/login';
+      window.location.href = '/';
       return null;
     }
 
@@ -93,6 +99,16 @@ export const apiCall = async (endpoint, options = {}) => {
     headers
   });
 
+  const serverDateHeader = response.headers.get('Date');
+  if (serverDateHeader) {
+    const serverDate = new Date(serverDateHeader);
+    const clientDate = new Date();
+    // Only update if it's a valid date and we haven't synced or it's a significant drift
+    if (!isNaN(serverDate.getTime())) {
+      timeOffset = serverDate.getTime() - clientDate.getTime();
+    }
+  }
+
   if (response.status === 401) {
     const errorData = await response.json();
     if (errorData.code === 'TOKEN_EXPIRED') {
@@ -111,7 +127,7 @@ export const apiCall = async (endpoint, options = {}) => {
     localStorage.removeItem("accessToken");
     localStorage.removeItem("refreshToken");
     localStorage.removeItem("user");
-    window.location.href = '/login';
+    window.location.href = '/';
     throw new Error(errorData.error || 'Unauthorized');
   }
 

@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { getPassedTime } from '../../../../utils/helpers';
+import { getServerTime } from '../../../services/apiClient';
 import pfpImage from '../../../assets/images/pfp-image.jpeg';
+import defaultUserImage from '../../../assets/images/default-user.jpeg';
 import PostMenu from './PostMenu';
 import { postAPI } from '../../../services/forumAPI';
 import './Comment.css';
@@ -9,6 +11,7 @@ export default function Comment({
     id,
     ownerId,
     ownerName,
+    ownerAvatar,
     textContent,
     createdAt,
     upvotes = 0,
@@ -16,7 +19,7 @@ export default function Comment({
     currentUserId,
     communityOwnerId
 }) {
-    const [now, setNow] = useState(() => new Date());
+    const [now, setNow] = useState(() => getServerTime());
     const [votes, setVotes] = useState(() => upvotes);
     const [hasVoted, setHasVoted] = useState(false);
     const [commentText, setCommentText] = useState(textContent);
@@ -26,7 +29,7 @@ export default function Comment({
     const isCommunityAdmin = currentUserId === communityOwnerId;
 
     useEffect(() => {
-        const interval = setInterval(() => setNow(new Date()), 1000 * 60 * 3);
+        const interval = setInterval(() => setNow(getServerTime()), 1000 * 60);
         return () => clearInterval(interval);
     }, []);
 
@@ -86,7 +89,16 @@ export default function Comment({
             <div className="comment-head">
                 <div className="comment-user">
                     <div className="pfp-container">
-                        <img className="pfp-image" src={pfpImage} alt="user avatar" style={{ width: '30px', height: '30px', borderRadius: '50%' }} />
+                        <img
+                            className="pfp-image"
+                            src={ownerAvatar || defaultUserImage}
+                            alt="user avatar"
+                            style={{ width: '30px', height: '30px', borderRadius: '50%' }}
+                            onError={(e) => {
+                                e.target.onerror = null;
+                                e.target.src = defaultUserImage;
+                            }}
+                        />
                     </div>
                     <div className="user-id">{ownerName || 'Anonymous'}</div>
                     <div className="time-passed">{getPassedTime(createdAt, now)}</div>
