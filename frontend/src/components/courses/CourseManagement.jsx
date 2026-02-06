@@ -2,7 +2,7 @@ import { useMemo, useState, useCallback, useEffect } from "react";
 import CourseCard from "./CourseCard";
 import CourseForm from "./CourseForm";
 import SearchBar from "./SearchBar";
-import Filters from "./Filters";
+import CourseDetailModal from "./CourseDetailModal";
 import Dialog from "./Dialog";
 import AlertDialog from "./AlertDialog";
 import Button from "./button";
@@ -24,24 +24,6 @@ const REQUIRED = [
   { k: "duration", l: "Duration" }, { k: "lessons", l: "Lessons" }
 ];
 
-function CourseView({ course }) {
-  if (!course) return null;
-  return (
-    <div className="course-view">
-      <p><strong>Description:</strong> {course.description}</p>
-      <p><strong>Category:</strong> {course.category}</p>
-      <p><strong>Difficulty:</strong> {course.difficulty}</p>
-      <p><strong>Duration:</strong> {course.duration}</p>
-      <p><strong>Lessons:</strong> {course.lessons}</p>
-      <p><strong>Students:</strong> {course.students}</p>
-      <p><strong>Rating:</strong> {course.rating}</p>
-      <p><strong>Status:</strong> {course.status || "Published"}</p>
-      <p><strong>Created:</strong> {course.created_at}</p>
-      <p><strong>Updated:</strong> {course.updated_at}</p>
-    </div>
-  );
-}
-
 function validate(c) {
   for (const f of REQUIRED) {
     if (!c[f.k]) { alert(`${f.l} is required.`); return false; }
@@ -53,11 +35,12 @@ function validate(c) {
 export function CourseManagement() {
   const [courses, setCourses] = useState([]);
   const [search, setSearch] = useState("");
-  const [catFilter, setCatFilter] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
+  const [catFilter, setCatFilter] = useState("All");
+  const [statusFilter, setStatusFilter] = useState("All");
   const [loading, setLoading] = useState(true);
   const [dialog, setDialog] = useState({ type: null, course: null, delId: null });
   const [form, setForm] = useState({ ...EMPTY_COURSE });
+  const [selectedCourse, setSelectedCourse] = useState(null);
 
   useEffect(() => {
     (async () => {
@@ -77,8 +60,8 @@ export function CourseManagement() {
     const q = search.toLowerCase();
     return courses.filter(c => {
       const matchSearch = c.title.toLowerCase().includes(q) || c.description.toLowerCase().includes(q) || c.category.toLowerCase().includes(q);
-      const matchCat = !catFilter || c.category === catFilter;
-      const matchStatus = !statusFilter || (c.status || "Published") === statusFilter;
+      const matchCat = catFilter === "All" || c.category === catFilter;
+      const matchStatus = statusFilter === "All" || (c.status || "Published") === statusFilter;
       return matchSearch && matchCat && matchStatus;
     });
   }, [courses, search, catFilter, statusFilter]);
@@ -91,6 +74,7 @@ export function CourseManagement() {
   const closeDialog = useCallback(() => {
     setDialog({ type: null, course: null, delId: null });
     setForm({ ...EMPTY_COURSE });
+    setSelectedCourse(null);
   }, []);
 
   const handleCreate = useCallback(async () => {
@@ -99,7 +83,6 @@ export function CourseManagement() {
       const created = await coursesAPI.create(form);
       setCourses(prev => [created, ...prev]);
       closeDialog();
-      alert("Course created.");
     } catch { alert("Failed to create course"); }
   }, [form, closeDialog]);
 
@@ -109,17 +92,16 @@ export function CourseManagement() {
       const updated = await coursesAPI.update(form.id, form);
       setCourses(prev => prev.map(c => c.id === updated.id ? updated : c));
       closeDialog();
-      alert("Course updated.");
     } catch { alert("Failed to update course."); }
   }, [form, closeDialog]);
 
-  const handleDelete = useCallback(async () => {
-    if (!dialog.delId) return;
+  const handleDelete = useCallback(async (id) => {
+    const targetId = id || dialog.delId;
+    if (!targetId) return;
     try {
-      await coursesAPI.delete(dialog.delId);
-      setCourses(prev => prev.filter(c => c.id !== dialog.delId));
+      await coursesAPI.delete(targetId);
+      setCourses(prev => prev.filter(c => c.id !== targetId));
       closeDialog();
-      alert("Course deleted.");
     } catch { alert("Failed to delete course"); }
   }, [dialog.delId, closeDialog]);
 
@@ -132,25 +114,39 @@ export function CourseManagement() {
 
       <div className="course-management__controls">
         <SearchBar value={search} onChange={setSearch} />
-        <Filters categories={CATEGORIES} statuses={STATUSES} filterCategory={catFilter} filterStatus={statusFilter}
-          onCategoryChange={setCatFilter} onStatusChange={setStatusFilter} onClear={() => { setCatFilter(""); setStatusFilter(""); }} />
+
+        <div className="filter-controls" style={{ display: 'flex', gap: '1rem' }}>
+          <select value={catFilter} onChange={e => setCatFilter(e.target.value)} className="filter-select" style={{ padding: '0.5rem', borderRadius: '8px', border: '1px solid #ddd' }}>
+            <option value="All">All Categories</option>
+            {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+          </select>
+
+          <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="filter-select" style={{ padding: '0.5rem', borderRadius: '8px', border: '1px solid #ddd' }}>
+            <option value="All">All Statuses</option>
+            {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
+          </select>
+        </div>
       </div>
 
       <div className="course-management__summary">
         <span>{filtered.length} courses</span>
-        {(catFilter || statusFilter) && (
-          <div className="active-filters">
-            {catFilter && <span className="badge">{catFilter} <button onClick={() => setCatFilter("")}>×</button></span>}
-            {statusFilter && <span className="badge">{statusFilter} <button onClick={() => setStatusFilter("")}>×</button></span>}
-          </div>
-        )}
       </div>
 
-      {filtered.length === 0 ? <p className="course-management__empty">No courses found.</p> : (
+      {loading ? (
+        <div className="loading-message">Loading your courses...</div>
+      ) : filtered.length === 0 ? (
+        <p className="course-management__empty">No courses found.</p>
+      ) : (
         <div className="course-grid">
           {filtered.map(c => (
-            <CourseCard key={c.id} course={c} onView={() => openDialog("view", c)} onEdit={() => openDialog("edit", c)}
-              onDelete={(cc) => setDialog({ type: "delete", course: null, delId: cc.id })} />
+            <div key={c.id} className="course-card-wrapper">
+              <CourseCard
+                course={c}
+                onView={() => setSelectedCourse(c)}
+                onEdit={() => openDialog("edit", c)}
+                onDelete={(cc) => setDialog({ type: "delete", course: null, delId: cc.id })}
+              />
+            </div>
           ))}
         </div>
       )}
@@ -163,11 +159,15 @@ export function CourseManagement() {
         <CourseForm course={form} onChange={setForm} onSubmit={handleUpdate} onCancel={closeDialog} isEditing />
       </Dialog>}
 
-      {dialog.type === "view" && dialog.course && <Dialog title={dialog.course.title} onClose={closeDialog}>
-        <CourseView course={dialog.course} />
-      </Dialog>}
+      {selectedCourse && (
+        <CourseDetailModal
+          course={selectedCourse}
+          onClose={() => setSelectedCourse(null)}
+          onRemove={handleDelete}
+        />
+      )}
 
-      {dialog.type === "delete" && <AlertDialog title="Delete course" message="Are you sure?" confirmLabel="Delete" onConfirm={handleDelete} onCancel={closeDialog} />}
+      {dialog.type === "delete" && <AlertDialog title="Delete course" message="Are you sure?" confirmLabel="Delete" onConfirm={() => handleDelete()} onCancel={closeDialog} />}
     </section>
   );
 }

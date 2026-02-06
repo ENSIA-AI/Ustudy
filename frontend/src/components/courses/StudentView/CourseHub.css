@@ -1,0 +1,84 @@
+.course-hub-dashboard {
+    width: 100%;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0f1419 100%);
+}
+
+.dashboard-header {
+    background: linear-gradient(135deg, #1a1f3a 0%, #2d3250 100%);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.1);
+    padding: 40px 60px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.header-content {
+    margin-bottom: 30px;
+}
+
+.dashboard-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 8px;
+}
+
+.dashboard-subtitle {
+    color: #94a3b8;
+    font-size: 1.1rem;
+}
+
+.dashboard-nav {
+    display: flex;
+    gap: 12px;
+}
+
+.nav-btn {
+    padding: 12px 28px;
+    background: transparent;
+    border: 1px solid #334155;
+    border-radius: 30px;
+    color: #94a3b8;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.nav-btn:hover {
+    border-color: #38bdf8;
+    color: #38bdf8;
+    transform: translateY(-1px);
+}
+
+.nav-btn.active {
+    background: linear-gradient(135deg, #38bdf8, #3b82f6);
+    border-color: transparent;
+    color: white;
+    box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+}
+
+.dashboard-content {
+    padding: 40px 60px;
+}
+
+@media (max-width: 768px) {
+    .dashboard-header {
+        padding: 30px 20px;
+    }
+
+    .dashboard-content {
+        padding: 30px 20px;
+    }
+
+    .dashboard-title {
+        font-size: 2rem;
+    }
+
+    .dashboard-nav {
+        flex-direction: column;
+    }
+
+    .nav-btn {
+        width: 100%;
+    }
+}

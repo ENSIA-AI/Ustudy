@@ -5,10 +5,12 @@ const Course = {};
 Course.create = async (data) => {
     const { title, description, category, difficulty, duration, lessons, price, thumbnail, instructorName, instructorId } = data;
     const result = await pool.query(
-        `INSERT INTO course (title, description, category, difficulty, duration, lessons, price, thumbnail, instructor, instructor_id, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), NOW()) RETURNING *`,
+        `INSERT INTO course (
+            title, description, category, difficulty, duration, lessons, price, thumbnail, instructor, instructor_id, created_at, updated_at
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), NOW()) RETURNING *`,
         [title, description, category, difficulty, duration, lessons, price || 0, thumbnail, instructorName, instructorId]
     );
-    return { ...result.rows[0], status: 'Published' };
+    return result.rows[0];
 };
 
 Course.getAll = async (filters = {}) => {
@@ -33,21 +35,31 @@ Course.getAll = async (filters = {}) => {
     query += ' ORDER BY created_at DESC';
 
     const result = await pool.query(query, params);
-    return result.rows.map(row => ({ ...row, status: 'Published' }));
+    return result.rows;
 };
 
 Course.getById = async (id) => {
     const result = await pool.query('SELECT * FROM course WHERE course_id = $1', [id]);
-    return result.rows.length ? { ...result.rows[0], status: 'Published' } : null;
+    return result.rows[0];
 };
 
 Course.update = async (id, data) => {
     const { title, description, category, difficulty, duration, lessons, price, thumbnail } = data;
     const result = await pool.query(
-        `UPDATE course SET title = COALESCE($1, title), description = COALESCE($2, description), category = COALESCE($3, category), difficulty = COALESCE($4, difficulty), duration = COALESCE($5, duration), lessons = COALESCE($6, lessons), price = COALESCE($7, price), thumbnail = COALESCE($8, thumbnail), updated_at = NOW() WHERE course_id = $9 RETURNING *`,
+        `UPDATE course SET 
+            title = COALESCE($1, title), 
+            description = COALESCE($2, description), 
+            category = COALESCE($3, category), 
+            difficulty = COALESCE($4, difficulty), 
+            duration = COALESCE($5, duration), 
+            lessons = COALESCE($6, lessons), 
+            price = COALESCE($7, price), 
+            thumbnail = COALESCE($8, thumbnail), 
+            updated_at = NOW() 
+        WHERE course_id = $9 RETURNING *`,
         [title, description, category, difficulty, duration, lessons, price, thumbnail, id]
     );
-    return result.rows.length ? { ...result.rows[0], status: 'Published' } : null;
+    return result.rows[0];
 };
 
 Course.delete = async (id) => {
@@ -69,10 +81,14 @@ Course.unenroll = async (userId, courseId) => {
 
 Course.getEnrolledByUser = async (userId) => {
     const result = await pool.query(
-        `SELECT c.*, e.created_at as enrollment_date FROM course c JOIN enrollments e ON c.course_id = e.course_id WHERE e.user_id = $1 ORDER BY e.created_at DESC`,
+        `SELECT c.*, e.created_at as enrollment_date 
+         FROM course c 
+         JOIN enrollments e ON c.course_id = e.course_id 
+         WHERE e.user_id = $1 
+         ORDER BY e.created_at DESC`,
         [userId]
     );
-    return result.rows.map(row => ({ ...row, status: 'Published' }));
+    return result.rows;
 };
 
 module.exports = Course;

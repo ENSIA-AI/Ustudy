@@ -1,0 +1,140 @@
+.course-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 0.5rem;
+}
+
+.course-form__group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    color: #b0b0b0;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.course-form__group span {
+    color: #9ca3af;
+    margin-left: 0.25rem;
+}
+
+.course-form__input,
+.course-form__select,
+.course-form__textarea {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.6);
+    color: #e0e0e0;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+.course-form__input:focus,
+.course-form__select:focus,
+.course-form__textarea:focus {
+    outline: none;
+    border-color: #38bdf8;
+    background: rgba(30, 41, 59, 0.8);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.1);
+}
+
+.course-form__textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.course-form__select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%239ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 1.5em 1.5em;
+    padding-right: 2.5rem;
+}
+
+.course-form__select option {
+    background: #0f172a;
+    color: #e0e0e0;
+}
+
+.course-form__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.course-form__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.course-form__button {
+    padding: 0.75rem 1.5rem;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+}
+
+.course-form__button--cancel {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #94a3b8;
+}
+
+.course-form__button--cancel:hover {
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+.course-form__button--submit {
+    background: linear-gradient(135deg, #38bdf8, #3b82f6);
+    color: white;
+    box-shadow: 0 4px 12px rgba(56, 189, 248, 0.2);
+}
+
+.course-form__button--submit:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(56, 189, 248, 0.3);
+}
+
+.course-form__button--submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.course-form__error {
+    color: #ef4444;
+    font-size: 0.85rem;
+    margin-top: 0.25rem;
+}
+
+.course-form__input--error {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.05);
+}
+
+.course-form__input--error:focus {
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+    border-color: #ef4444;
+}
+
+@media (max-width: 640px) {
+    .course-form__row {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+}
