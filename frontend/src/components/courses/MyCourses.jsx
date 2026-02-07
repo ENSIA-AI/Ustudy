@@ -124,13 +124,26 @@ function MyCourses({ onUnenroll, onNavigateToCatalogue }) {
                                             <h3 className="card-title">{course.title}</h3>
                                             <p className="card-instructor">By {course.instructor || 'Instructor'}</p>
 
-                                            <div className="card-footer">
+                                            <div className="card-footer" style={{ display: 'flex', gap: '8px' }}>
+                                                {course.content_url && (
+                                                    <button
+                                                        className="card-btn start-btn"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            window.open(course.content_url, '_blank');
+                                                        }}
+                                                        style={{ flex: 1, background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', border: 'none' }}
+                                                    >
+                                                        Start Learning
+                                                    </button>
+                                                )}
                                                 <button
                                                     className="card-btn unenroll-btn"
                                                     onClick={(e) => {
                                                         e.stopPropagation();
                                                         setCourseToUnenroll(course);
                                                     }}
+                                                    style={{ flex: 1 }}
                                                 >
                                                     Unenroll
                                                 </button>

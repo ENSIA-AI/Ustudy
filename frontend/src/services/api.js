@@ -1,6 +1,6 @@
 import apiCall from './apiClient';
 
-const COURSES_API_URL = import.meta.env.VITE_COURSES_API_URL || 'http://localhost:4000';
+const COURSES_API_URL = import.meta.env.VITE_COURSES_API_URL || 'http://localhost:3000/api/courses';
 
 export const coursesAPI = {
   getCatalogue: async () => {
@@ -31,7 +31,7 @@ export const coursesAPI = {
   },
 
   createCourse: async (data) => {
-    return apiCall('/courses', {
+    return apiCall('/', {
       method: 'POST',
       baseUrl: COURSES_API_URL,
       body: JSON.stringify(data)
@@ -39,7 +39,7 @@ export const coursesAPI = {
   },
 
   updateCourse: async (courseId, data) => {
-    return apiCall(`/courses/${courseId}`, {
+    return apiCall(`/${courseId}`, {
       method: 'PUT',
       baseUrl: COURSES_API_URL,
       body: JSON.stringify(data)
@@ -47,7 +47,7 @@ export const coursesAPI = {
   },
 
   deleteCourse: async (courseId) => {
-    return apiCall(`/courses/${courseId}`, {
+    return apiCall(`/${courseId}`, {
       method: 'DELETE',
       baseUrl: COURSES_API_URL
     });

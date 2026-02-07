@@ -110,7 +110,7 @@ function Catalogue({ onEnroll }) {
                                                 handleEnroll(course.course_id);
                                             }}
                                         >
-                                            Enroll Free
+                                            Enroll Now
                                         </button>
                                     </div>
                                 </div>

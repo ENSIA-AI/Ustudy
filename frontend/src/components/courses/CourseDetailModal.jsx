@@ -1,6 +1,6 @@
 import './CourseDetailModal.css';
 
-function CourseDetailModal({ course, onClose, onEnroll, isInstructor, onDelete, onEdit }) {
+function CourseDetailModal({ course, onClose, onEnroll, isEnrolled, isInstructor, onDelete, onEdit }) {
     return (
         <div className="modal-overlay" onClick={onClose}>
             <div className="modal-content detail-modal" onClick={e => e.stopPropagation()}>
@@ -47,10 +47,43 @@ function CourseDetailModal({ course, onClose, onEnroll, isInstructor, onDelete, 
                     </div>
 
                     <div className="modal-actions">
-                        {onEnroll && !isInstructor && (
+                        {isEnrolled && (
+                            <button
+                                className="enroll-btn start-course-btn"
+                                onClick={() => {
+                                    if (course.content_url) {
+                                        window.open(course.content_url, '_blank');
+                                    } else {
+                                        alert('No content URL available for this course.');
+                                    }
+                                }}
+                                style={{ backgroundColor: '#10b981' }}
+                            >
+                                Start Course
+                            </button>
+                        )}
+                        {onEnroll && !isInstructor && !isEnrolled && (
                             <button className="enroll-btn" onClick={() => onEnroll(course.course_id)}>
                                 Enroll Now
                             </button>
+                        )}
+                        {isInstructor && (
+                            <div style={{ display: 'flex', gap: '10px', width: '100%' }}>
+                                <button
+                                    className="enroll-btn"
+                                    onClick={() => onEdit && onEdit(course)}
+                                    style={{ flex: 1, backgroundColor: '#3b82f6' }}
+                                >
+                                    Edit Course
+                                </button>
+                                <button
+                                    className="enroll-btn"
+                                    onClick={() => onDelete && onDelete()}
+                                    style={{ flex: 1, backgroundColor: '#ef4444' }}
+                                >
+                                    Delete Course
+                                </button>
+                            </div>
                         )}
                     </div>
                 </div>

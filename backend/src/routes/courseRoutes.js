@@ -13,6 +13,7 @@ router.post('/enroll', courseController.enroll);
 router.delete('/enroll/:courseId', courseController.unenroll);
 
 router.post('/', courseController.createCourse);
+router.put('/:courseId', courseController.updateCourse);
 router.delete('/:courseId', courseController.deleteCourse);
 
 module.exports = router;

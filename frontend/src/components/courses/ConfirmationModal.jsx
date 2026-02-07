@@ -1,3 +1,5 @@
+import './ConfirmationModal.css';
+
 export default function ConfirmationModal({
   title,
   message,
