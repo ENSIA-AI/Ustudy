@@ -69,7 +69,6 @@
     background: #1e293b;
     border: 1px solid #334155;
     border-radius: 30px;
-    /* Fully rounded */
     padding: 14px 20px;
     color: #e2e8f0;
     font-size: 0.95rem;
@@ -120,9 +119,6 @@
     font-size: 1.1em;
 }
 
-/* Specific Pill Styles from Image */
-
-/* All Courses: Blue/Cyan Gradient Background */
 .filter-pill.pill-all.active {
     background: linear-gradient(90deg, #06b6d4 0%, #3b82f6 100%);
     border-color: transparent;
@@ -130,7 +126,6 @@
     box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
 }
 
-/* Bestsellers: Yellow Outline/Text */
 .filter-pill.pill-bestseller.active {
     background: rgba(234, 179, 8, 0.1);
     border-color: #eab308;
@@ -138,7 +133,6 @@
     box-shadow: 0 0 12px rgba(234, 179, 8, 0.2);
 }
 
-/* New: Green Outline/Text */
 .filter-pill.pill-new.active {
     background: rgba(34, 197, 94, 0.1);
     border-color: #22c55e;
@@ -146,13 +140,13 @@
     box-shadow: 0 0 12px rgba(34, 197, 94, 0.2);
 }
 
-/* Free: Purple Outline/Text */
 .filter-pill.pill-free.active {
     background: rgba(168, 85, 247, 0.1);
     border-color: #a855f7;
     color: #a855f7;
     box-shadow: 0 0 12px rgba(168, 85, 247, 0.2);
 }
+
 
 .filter-pill:hover {
     filter: brightness(1.2);
