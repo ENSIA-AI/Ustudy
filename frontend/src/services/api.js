@@ -4,27 +4,15 @@ const COURSES_API_URL = import.meta.env.VITE_COURSES_API_URL || 'http://localhos
 
 export const coursesAPI = {
   getCatalogue: async () => {
-    return apiCall('/catalogue', {
-      baseUrl: COURSES_API_URL
-    });
+    return apiCall('/catalogue', { baseUrl: COURSES_API_URL });
   },
 
   getMyCourses: async () => {
-    return apiCall('/my-courses', {
-      baseUrl: COURSES_API_URL
-    });
+    return apiCall('/my-courses', { baseUrl: COURSES_API_URL });
   },
 
   getInstructorCourses: async () => {
-    return apiCall('/instructor', {
-      baseUrl: COURSES_API_URL
-    });
-  },
-
-  getEnrolledCourses: async (userId) => {
-    return apiCall(`/enrollments/${userId}`, {
-      baseUrl: COURSES_API_URL
-    });
+    return apiCall('/instructor', { baseUrl: COURSES_API_URL });
   },
 
   enroll: async (courseId) => {
@@ -43,15 +31,23 @@ export const coursesAPI = {
   },
 
   createCourse: async (data) => {
-    return apiCall('/', {
+    return apiCall('/courses', {
       method: 'POST',
       baseUrl: COURSES_API_URL,
       body: JSON.stringify(data)
     });
   },
 
+  updateCourse: async (courseId, data) => {
+    return apiCall(`/courses/${courseId}`, {
+      method: 'PUT',
+      baseUrl: COURSES_API_URL,
+      body: JSON.stringify(data)
+    });
+  },
+
   deleteCourse: async (courseId) => {
-    return apiCall(`/${courseId}`, {
+    return apiCall(`/courses/${courseId}`, {
       method: 'DELETE',
       baseUrl: COURSES_API_URL
     });

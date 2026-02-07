@@ -1,6 +1,6 @@
 import './CourseDetailModal.css';
 
-function CourseDetailModal({ course, onClose, onEnroll }) {
+function CourseDetailModal({ course, onClose, onEnroll, isInstructor, onDelete, onEdit }) {
     return (
         <div className="modal-overlay" onClick={onClose}>
             <div className="modal-content detail-modal" onClick={e => e.stopPropagation()}>
@@ -37,11 +37,7 @@ function CourseDetailModal({ course, onClose, onEnroll }) {
                         </div>
                         <div className="stat-item">
                             <span className="stat-icon">👥</span>
-                            <span>{course.students || 0} students</span>
-                        </div>
-                        <div className="stat-item">
-                            <span className="stat-icon">⭐</span>
-                            <span>{course.rating || 0} rating</span>
+                            <span>{course.student_count || 0} students</span>
                         </div>
                     </div>
 
@@ -50,11 +46,13 @@ function CourseDetailModal({ course, onClose, onEnroll }) {
                         <p>{course.description}</p>
                     </div>
 
-                    {onEnroll && (
-                        <button className="enroll-btn" onClick={() => onEnroll(course.course_id)}>
-                            Enroll Now
-                        </button>
-                    )}
+                    <div className="modal-actions">
+                        {onEnroll && !isInstructor && (
+                            <button className="enroll-btn" onClick={() => onEnroll(course.course_id)}>
+                                Enroll Now
+                            </button>
+                        )}
+                    </div>
                 </div>
             </div>
         </div>

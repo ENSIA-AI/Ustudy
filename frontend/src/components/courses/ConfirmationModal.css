@@ -4,95 +4,145 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(0, 0, 0, 0.7);
+    background: rgba(0, 0, 0, 0.85);
     display: flex;
     justify-content: center;
     align-items: center;
-    z-index: 1000;
-    backdrop-filter: blur(4px);
-    animation: fadeIn 0.2s ease-out;
+    z-index: 2000;
+    backdrop-filter: blur(12px);
+    animation: fadeIn 0.25s ease-out;
 }
 
 .confirmation-modal {
-    background: #1e293b;
-    border: 1px solid #334155;
-    border-radius: 16px;
+    background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    border-radius: 24px;
     width: 90%;
-    max-width: 450px;
+    max-width: 480px;
     padding: 0;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
     overflow: hidden;
-    animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .confirmation-modal__header {
-    padding: 24px 24px 0 24px;
+    padding: 32px 32px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.confirmation-modal__icon-container {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    background: rgba(148, 163, 184, 0.1);
+    border: 2px solid rgba(148, 163, 184, 0.2);
+}
+
+.confirmation-modal__icon-container.danger {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: #ef4444;
+}
+
+.confirmation-modal__icon-container.info {
+    background: rgba(59, 130, 246, 0.1);
+    border-color: #3b82f6;
+}
+
+.confirmation-modal__icon {
+    font-size: 2rem;
+    font-weight: 800;
+    font-family: inherit;
+}
+
+.danger .confirmation-modal__icon {
+    color: #ef4444;
+}
+
+.info .confirmation-modal__icon {
+    color: #3b82f6;
 }
 
 .confirmation-modal__title {
     margin: 0;
-    font-size: 1.5rem;
-    color: #f8fafc;
-    font-weight: 600;
+    font-size: 1.75rem;
+    color: white;
+    font-weight: 700;
+    letter-spacing: -0.5px;
 }
 
 .confirmation-modal__body {
-    padding: 16px 24px;
+    padding: 0 32px 32px;
+    text-align: center;
 }
 
 .confirmation-modal__message {
-    color: #94a3b8;
-    line-height: 1.6;
+    color: #cbd5e1;
+    line-height: 1.7;
     margin: 0;
-    font-size: 1rem;
+    font-size: 1.1rem;
 }
 
 .confirmation-modal__footer {
-    padding: 24px;
+    padding: 24px 32px;
     display: flex;
     justify-content: flex-end;
-    gap: 12px;
-    background: #0f172a;
-    border-top: 1px solid #334155;
+    gap: 16px;
+    background: rgba(30, 41, 59, 0.5);
+    border-top: 1px solid rgba(148, 163, 184, 0.1);
 }
 
 .confirmation-modal__button {
-    padding: 10px 20px;
-    border-radius: 8px;
-    font-weight: 600;
+    padding: 12px 28px;
+    border-radius: 12px;
+    font-weight: 700;
     cursor: pointer;
-    font-size: 0.95rem;
-    transition: all 0.2s;
+    font-size: 1rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .confirmation-modal__button--cancel {
-    background: transparent;
+    background: rgba(148, 163, 184, 0.1);
     color: #94a3b8;
-    border: 1px solid #334155;
+    border: 1px solid rgba(148, 163, 184, 0.2);
 }
 
 .confirmation-modal__button--cancel:hover {
-    background: #334155;
+    background: rgba(148, 163, 184, 0.2);
     color: white;
+    border-color: #94a3b8;
 }
 
 .confirmation-modal__button--confirm {
-    background: #3b82f6;
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
     color: white;
+    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
 }
 
 .confirmation-modal__button--confirm:hover {
-    background: #2563eb;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(37, 99, 235, 0.5);
 }
 
 .confirmation-modal__button--danger {
-    background: #ef4444;
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
     color: white;
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
 }
 
 .confirmation-modal__button--danger:hover {
-    background: #dc2626;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(239, 68, 68, 0.5);
 }
 
 @keyframes fadeIn {
@@ -107,7 +157,7 @@
 
 @keyframes slideUp {
     from {
-        transform: translateY(20px);
+        transform: translateY(30px);
         opacity: 0;
     }
 

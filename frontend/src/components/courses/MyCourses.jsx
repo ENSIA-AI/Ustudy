@@ -39,15 +39,15 @@ function MyCourses({ onUnenroll, onNavigateToCatalogue }) {
         setCourseToUnenroll(courseId);
     }
 
-    async function handleUnenrollConfirm() {
-        if (!courseToUnenroll) return;
+    async function handleUnenrollConfirm(courseId) {
+        if (!courseId) return;
         try {
-            await onUnenroll(courseToUnenroll);
+            await onUnenroll(courseId);
             setCourseToUnenroll(null);
             setSelectedCourse(null);
             loadCourses();
         } catch (err) {
-            alert(err.message);
+            setError(err.message);
         }
     }
 
@@ -106,15 +106,15 @@ function MyCourses({ onUnenroll, onNavigateToCatalogue }) {
                         setActiveTab={setActiveTab}
                     />
 
-                    <div className="courses-grid">
-                        {filteredCourses.length === 0 ? (
-                            <div className="empty-state-container">
-                                <div className="empty-state-icon">📚</div>
-                                <h3>No matches found</h3>
-                                <p>Try adjusting your search filters.</p>
-                            </div>
-                        ) : (
-                            filteredCourses.map(course => (
+                    {filteredCourses.length === 0 ? (
+                        <div className="empty-state-container">
+                            <div className="empty-state-icon">📚</div>
+                            <h3>No matches found</h3>
+                            <p>Try adjusting your search filters to find your enrolled courses.</p>
+                        </div>
+                    ) : (
+                        <div className="courses-grid">
+                            {filteredCourses.map(course => (
                                 <div key={course.course_id} className="course-card-wrapper" onClick={() => setSelectedCourse(course)}>
                                     <div className="course-card grid-variant">
                                         <div className="card-image">
@@ -122,14 +122,14 @@ function MyCourses({ onUnenroll, onNavigateToCatalogue }) {
                                         </div>
                                         <div className="card-content">
                                             <h3 className="card-title">{course.title}</h3>
-                                            <p className="card-instructor">By {course.instructor_name || 'Instructor'}</p>
+                                            <p className="card-instructor">By {course.instructor || 'Instructor'}</p>
+
                                             <div className="card-footer">
                                                 <button
                                                     className="card-btn unenroll-btn"
-                                                    style={{ background: 'rgba(239, 68, 68, 0.2)', color: '#f87171', border: '1px solid rgba(239, 68, 68, 0.3)' }}
                                                     onClick={(e) => {
                                                         e.stopPropagation();
-                                                        handleUnenrollClick(course.course_id);
+                                                        setCourseToUnenroll(course);
                                                     }}
                                                 >
                                                     Unenroll
@@ -138,9 +138,9 @@ function MyCourses({ onUnenroll, onNavigateToCatalogue }) {
                                         </div>
                                     </div>
                                 </div>
-                            ))
-                        )}
-                    </div>
+                            ))}
+                        </div>
+                    )}
 
                     {selectedCourse && (
                         <CourseDetailModal
@@ -153,10 +153,10 @@ function MyCourses({ onUnenroll, onNavigateToCatalogue }) {
                     {courseToUnenroll && (
                         <ConfirmationModal
                             title="Unenroll from Course"
-                            message="Are you sure you want to unenroll from this course? You will lose access to all course materials."
-                            onConfirm={handleUnenrollConfirm}
+                            message={`Are you sure you want to unenroll from "${courseToUnenroll.title}"? You will lose immediate access to all course materials.`}
+                            onConfirm={() => handleUnenrollConfirm(courseToUnenroll.course_id)}
                             onCancel={() => setCourseToUnenroll(null)}
-                            confirmLabel="Unenroll"
+                            confirmLabel="Unenroll Now"
                             isDanger={true}
                         />
                     )}
