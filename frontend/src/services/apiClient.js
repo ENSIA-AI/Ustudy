@@ -71,42 +71,28 @@ export const apiCall = async (endpoint, options = {}) => {
 
   if (accessToken && isTokenExpired(accessToken)) {
     accessToken = await refreshAccessToken();
-    if (!accessToken) {
-      throw new Error('Session expired. Please login again.');
-    }
+    if (!accessToken) throw new Error('Expired');
   }
 
   const headers = {};
-
-  if (!(options.body instanceof FormData)) {
-    headers['Content-Type'] = 'application/json';
-  }
+  if (!(options.body instanceof FormData)) headers['Content-Type'] = 'application/json';
 
   if (options.headers) {
     Object.keys(options.headers).forEach(key => {
-      if (options.headers[key]) {
-        headers[key] = options.headers[key];
-      }
+      if (options.headers[key]) headers[key] = options.headers[key];
     });
   }
 
-  if (accessToken) {
-    headers['Authorization'] = `Bearer ${accessToken}`;
-  }
+  if (accessToken) headers['Authorization'] = `Bearer ${accessToken}`;
 
-  const response = await fetch(`${API_URL}${endpoint}`, {
-    ...options,
-    headers
-  });
+  const baseUrl = options.baseUrl || API_URL;
+  const response = await fetch(`${baseUrl}${endpoint}`, { ...options, headers });
 
   const serverDateHeader = response.headers.get('Date');
   if (serverDateHeader) {
     const serverDate = new Date(serverDateHeader);
     const clientDate = new Date();
-    // Only update if it's a valid date and we haven't synced or it's a significant drift
-    if (!isNaN(serverDate.getTime())) {
-      timeOffset = serverDate.getTime() - clientDate.getTime();
-    }
+    if (!isNaN(serverDate.getTime())) timeOffset = serverDate.getTime() - clientDate.getTime();
   }
 
   if (response.status === 401) {
@@ -116,11 +102,7 @@ export const apiCall = async (endpoint, options = {}) => {
       if (newAccessToken) {
         return apiCall(endpoint, {
           ...options,
-          headers: {
-            ...options.headers,
-            'Authorization': `Bearer ${newAccessToken}`,
-            'Content-Type': 'application/json'
-          }
+          headers: { ...options.headers, 'Authorization': `Bearer ${newAccessToken}`, 'Content-Type': 'application/json' }
         });
       }
     }
@@ -128,15 +110,16 @@ export const apiCall = async (endpoint, options = {}) => {
     localStorage.removeItem("refreshToken");
     localStorage.removeItem("user");
     window.location.href = '/';
-    throw new Error(errorData.error || 'Unauthorized');
+    throw new Error('Unauthorized');
   }
 
   if (!response.ok) {
-    const errorData = await response.json();
-    throw new Error(errorData.error || 'API request failed');
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.error || `Failed: ${response.status}`);
   }
 
   return response.json();
 };
 
 export default apiCall;
+

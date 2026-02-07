@@ -374,9 +374,10 @@ function ManageCourses() {
                         {formErrors.description && <span className="error-text">{formErrors.description}</span>}
                     </div>
 
-                    <button type="submit" className="create-btn" style={{ width: '100%' }}>
+                    <button type="submit" className="submit-btn" style={{ width: '100%' }}>
                         Publish Course
                     </button>
+
                 </form>
             )}
 
