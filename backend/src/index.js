@@ -5,6 +5,9 @@ const cors = require("cors");
 const morgan = require("morgan");
 const pool = require("./config/db");
 const AppError = require("./utils/AppError");
+const helmet = require("helmet");
+const rateLimit = require("express-rate-limit");
+
 
 const authRoutes = require("./routes/authRoutes");
 const communityRoutes = require("./routes/communityRoutes");
@@ -34,6 +37,17 @@ if (process.env.JWT_REFRESH_SECRET.length < 32) {
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+app.use(helmet());
+
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // limit each IP to 100 requests per windowMs
+  message: { error: "Too many requests from this IP, please try again after 15 minutes" }
+});
+
+app.use("/api/auth/login", limiter);
+app.use("/api/auth/signup", limiter);
 
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ limit: '10kb' }));
