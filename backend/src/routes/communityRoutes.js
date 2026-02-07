@@ -20,7 +20,7 @@ const upload = multer({
 
 router.post('/', protect, upload.single('image'), communityController.createCommunity);
 router.get('/', protect, communityController.listCommunities);
-router.get('/check-name/:name', communityController.checkNameExists);
+router.post('/check-unique', communityController.checkUnique);
 router.get('/:id', protect, communityController.getCommunity);
 router.put('/:id', protect, upload.single('image'), communityController.updateCommunity);
 router.delete('/:id', protect, communityController.deleteCommunity);

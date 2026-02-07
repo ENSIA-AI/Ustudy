@@ -4,6 +4,7 @@ import { getServerTime } from '../../../services/apiClient';
 import pfpImage from '../../../assets/images/pfp-image.jpeg';
 import defaultUserImage from '../../../assets/images/default-user.jpeg';
 import PostMenu from './PostMenu';
+import EditCommentModal from './EditCommentModal';
 import { postAPI } from '../../../services/forumAPI';
 import './Comment.css';
 
@@ -23,6 +24,7 @@ export default function Comment({
     const [votes, setVotes] = useState(() => upvotes);
     const [hasVoted, setHasVoted] = useState(false);
     const [commentText, setCommentText] = useState(textContent);
+    const [showEditModal, setShowEditModal] = useState(false);
 
     const isOwner = currentUserId === ownerId;
     const isCommunityAdmin = currentUserId === communityOwnerId;
@@ -71,15 +73,9 @@ export default function Comment({
         }
     }
 
-    async function handleEdit(newText) {
-        try {
-            await postAPI.updateComment(id, newText);
-            setCommentText(newText);
-            alert("Comment updated");
-        } catch (err) {
-            console.error(err);
-            alert(err.message || "Failed to update comment");
-        }
+    function handleSave(updatedText) {
+        setCommentText(updatedText);
+        alert("Comment updated");
     }
 
     return (
@@ -105,7 +101,7 @@ export default function Comment({
                     post={{ id, textContent: commentText }}
                     onDelete={(isOwner || isCommunityAdmin) ? handleDelete : null}
                     onReport={handleReport}
-                    onEdit={(isOwner || isCommunityAdmin) ? handleEdit : null}
+                    onEdit={(isOwner || isCommunityAdmin) ? () => setShowEditModal(true) : null}
                     showEdit={isOwner || isCommunityAdmin}
                     showDelete={isOwner || isCommunityAdmin}
                     showReport={!isOwner && !isCommunityAdmin}
@@ -114,6 +110,14 @@ export default function Comment({
             <div className="comment-body">
                 {commentText}
             </div>
+
+            {showEditModal && (
+                <EditCommentModal
+                    comment={{ id, textContent: commentText }}
+                    onClose={() => setShowEditModal(false)}
+                    onSave={handleSave}
+                />
+            )}
             <div className="comment-footer">
                 <div className="comment-vote">
                     <button onClick={handleUpVote}>

@@ -123,7 +123,7 @@ export default function CommunityPost({ title, textContent, image, createdBy, cr
                 <div className="post-body">
                     <div className="post-title">{title}</div>
                     <div className="post-text">{textContent}</div>
-                    {image && (
+                    {image && !image.includes('default_post.png') && (
                         <div className="post-image-container">
                             <img src={image} alt="Post image" className="post-image" />
                         </div>

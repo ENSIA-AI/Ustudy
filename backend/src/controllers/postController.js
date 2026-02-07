@@ -68,7 +68,7 @@ exports.createPost = async (req, res, next) => {
       }
       imageUrl = await supabaseService.uploadFile(req.file);
     } else {
-      imageUrl = supabaseService.getDefaultUrl('post');
+      imageUrl = null;
     }
 
     console.log(`[DEBUG] Creating post for community ${communityId} with imageUrl: ${imageUrl}`);

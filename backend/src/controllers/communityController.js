@@ -1,10 +1,10 @@
 const Community = require('../models/communityModel');
 const supabaseService = require('../services/supabaseService');
-const moderationService = require('../services/moderationService');
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
+// ID validation helper
 const isValidUUID = (id) => {
   const regex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   return regex.test(id);
@@ -13,7 +13,7 @@ const isValidUUID = (id) => {
 exports.createCommunity = async (req, res, next) => {
   try {
     const { name, description, interests, rules } = req.body;
-    const image = req.file?.buffer;
+    const image = req.file?.buffer; // Binary data
     const imageFilename = req.file?.originalname;
 
     if (!name || !description) {
@@ -28,14 +28,6 @@ exports.createCommunity = async (req, res, next) => {
       return res.status(400).json({ error: 'Name cannot contain spaces or #' });
     }
 
-    if (moderationService.isProfane(name)) {
-      return res.status(400).json({ error: 'Community name contains inappropriate language' });
-    }
-
-    if (moderationService.isProfane(description)) {
-      return res.status(400).json({ error: 'Community description contains inappropriate language' });
-    }
-
     if (description.length < 10 || description.length > 500) {
       return res.status(400).json({ error: 'Description must be between 10 and 500 characters' });
     }
@@ -48,23 +40,18 @@ exports.createCommunity = async (req, res, next) => {
       return res.status(400).json({ error: 'Only JPEG, PNG, WebP, and GIF images are allowed' });
     }
 
-    if (req.file) {
-      const moderationResult = await moderationService.checkImage(req.file.buffer);
-      if (!moderationResult.isSafe) {
-        return res.status(400).json({ error: moderationResult.reason });
-      }
-    }
-
     const existing = await Community.findByName(name);
     if (existing) {
       return res.status(409).json({ error: 'Community name already exists' });
     }
 
+    // Parse interests if it's a JSON string (FormData behavior)
     let parsedInterests = interests;
     if (typeof interests === 'string') {
       try {
         parsedInterests = JSON.parse(interests);
       } catch (e) {
+        // If not JSON, treat as single string or leave as is
         parsedInterests = [interests];
       }
     }
@@ -73,26 +60,11 @@ exports.createCommunity = async (req, res, next) => {
       ? parsedInterests.filter(i => typeof i === 'string' && i.trim().length > 0).slice(0, 20)
       : [];
 
-    if (typeof rules === 'string' && rules.length > 500) {
-      return res.status(400).json({ error: 'Community rules must be less than 500 characters' });
-    }
-
-    let parsedRules = rules;
-    if (typeof rules === 'string') {
-      try {
-        parsedRules = JSON.parse(rules);
-      } catch (e) {
-        parsedRules = rules.split('\n').map(r => r.trim()).filter(r => r.length > 0);
-      }
-    }
-
-    const validatedRules = parsedRules && Array.isArray(parsedRules)
-      ? parsedRules.filter(r => typeof r === 'string' && r.trim().length > 0).slice(0, 20)
-      : [];
-
     let imageUrl = null;
     if (req.file) {
       imageUrl = await supabaseService.uploadFile(req.file);
+    } else {
+      imageUrl = supabaseService.getDefaultUrl('community');
     }
 
     const community = await Community.create({
@@ -102,7 +74,7 @@ exports.createCommunity = async (req, res, next) => {
       imageFilename: imageFilename || null,
       createdBy: req.user.id,
       interests: validatedInterests,
-      rules: validatedRules
+      rules: rules
     });
 
     res.status(201).json(community);
@@ -138,28 +110,14 @@ exports.getCommunity = async (req, res, next) => {
 exports.listCommunities = async (req, res, next) => {
   try {
     const limit = Math.min(parseInt(req.query.limit) || 50, 100);
-    const beforeMembers = req.query.beforeMembers !== undefined ? parseInt(req.query.beforeMembers) : null;
-    const beforeId = req.query.beforeId || null;
-    const search = req.query.search || null;
+    const offset = Math.max(parseInt(req.query.offset) || 0, 0);
+    const { search } = req.query;
+    console.log(`[DEBUG] listCommunities search: "${search}", limit: ${limit}, offset: ${offset}`);
 
-    const communities = await Community.getAll(limit, beforeMembers, beforeId, search);
+    const communities = await Community.getAll(limit, offset, search);
+    console.log(`[DEBUG] listCommunities found: ${communities.length} communities`);
 
     res.json(communities);
-  } catch (err) {
-    next(err);
-  }
-};
-
-exports.checkNameExists = async (req, res, next) => {
-  try {
-    const { name } = req.params;
-
-    if (!name) {
-      return res.status(400).json({ error: 'Name is required' });
-    }
-
-    const existing = await Community.findByName(name);
-    res.json({ exists: !!existing });
   } catch (err) {
     next(err);
   }
@@ -168,7 +126,7 @@ exports.checkNameExists = async (req, res, next) => {
 exports.updateCommunity = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { name, description, interests } = req.body;
+    const { description, interests, rules } = req.body;
     const image = req.file?.buffer;
     const imageFilename = req.file?.originalname;
 
@@ -185,25 +143,6 @@ exports.updateCommunity = async (req, res, next) => {
       return res.status(403).json({ error: 'Only community creator can update' });
     }
 
-    if (name) {
-      if (name.length < 3 || name.length > 50) {
-        return res.status(400).json({ error: 'Name must be between 3 and 50 characters' });
-      }
-
-      if (/\s/.test(name) || name.includes('#')) {
-        return res.status(400).json({ error: 'Name cannot contain spaces or #' });
-      }
-
-      if (moderationService.isProfane(name)) {
-        return res.status(400).json({ error: 'Community name contains inappropriate language' });
-      }
-
-      const existing = await Community.findByName(name);
-      if (existing && existing.id !== id) {
-        return res.status(409).json({ error: 'Community name already exists' });
-      }
-    }
-
     if (description && (description.length < 10 || description.length > 500)) {
       return res.status(400).json({ error: 'Description must be between 10 and 500 characters' });
     }
@@ -216,17 +155,17 @@ exports.updateCommunity = async (req, res, next) => {
       return res.status(400).json({ error: 'Only JPEG, PNG, WebP, and GIF images are allowed' });
     }
 
-    if (description && moderationService.isProfane(description)) {
-      return res.status(400).json({ error: 'Community description contains inappropriate language' });
-    }
-
+    // Upload new image if provided
+    let imageUrl = undefined;
     if (req.file) {
-      const moderationResult = await moderationService.checkImage(req.file.buffer);
-      if (!moderationResult.isSafe) {
-        return res.status(400).json({ error: moderationResult.reason });
+      imageUrl = await supabaseService.uploadFile(req.file);
+      // Optional: Delete old image if it wasn't a default one
+      if (community.image && !community.image.includes('default')) {
+        await supabaseService.deleteFile(community.image);
       }
     }
 
+    // Parse interests
     let parsedInterests = interests;
     if (typeof interests === 'string') {
       try {
@@ -240,39 +179,12 @@ exports.updateCommunity = async (req, res, next) => {
       ? parsedInterests.filter(i => typeof i === 'string' && i.trim().length > 0).slice(0, 20)
       : undefined;
 
-    const { rules } = req.body;
-    let validatedRules = undefined;
-
-    if (rules !== undefined) {
-      if (typeof rules === 'string' && rules.length > 500) {
-        return res.status(400).json({ error: 'Community rules must be less than 500 characters' });
-      }
-
-      let parsedRules = rules;
-      if (typeof rules === 'string') {
-        try {
-          parsedRules = JSON.parse(rules);
-        } catch (e) {
-          parsedRules = rules.split('\n').map(r => r.trim()).filter(r => r.length > 0);
-        }
-      }
-
-      validatedRules = parsedRules && Array.isArray(parsedRules)
-        ? parsedRules.filter(r => typeof r === 'string' && r.trim().length > 0).slice(0, 20)
-        : [];
-    }
-
-    let imageUrl = undefined;
-    if (req.file) {
-      imageUrl = await supabaseService.uploadFile(req.file);
-    }
-
     const updated = await Community.update(id, {
-      name: name || undefined,
       description: description || undefined,
       image: imageUrl,
+      imageFilename: imageFilename || undefined,
       interests: validatedInterests,
-      rules: validatedRules
+      rules: rules
     });
 
     res.json(updated);
@@ -318,6 +230,7 @@ exports.joinCommunity = async (req, res, next) => {
       return res.status(404).json({ error: 'Community not found' });
     }
 
+    // Supabase schema doesn't track membership well yet, but we'll try
     const alreadyMember = await Community.isMember(id, req.user.id);
     if (alreadyMember) {
       return res.status(409).json({ error: 'Already a member of this community' });
@@ -376,11 +289,21 @@ exports.getCommunityMembers = async (req, res, next) => {
   }
 };
 
+exports.checkUnique = async (req, res, next) => {
+  try {
+    const { name } = req.body;
+    if (!name) return res.status(400).json({ error: 'Name is required' });
+
+    const existing = await Community.findByName(name);
+    res.json({ exists: !!existing });
+  } catch (err) {
+    next(err);
+  }
+};
+
 exports.getCommunityReports = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const limit = Math.min(parseInt(req.query.limit) || 50, 100);
-    const offset = Math.max(parseInt(req.query.offset) || 0, 0);
 
     if (!isValidUUID(id)) {
       return res.status(400).json({ error: 'Invalid community ID' });
@@ -391,18 +314,22 @@ exports.getCommunityReports = async (req, res, next) => {
       return res.status(404).json({ error: 'Community not found' });
     }
 
+    // Check if the user is the owner
     if (community.createdBy !== req.user.id) {
-      return res.status(403).json({ error: 'Only community owner can view reports' });
+      return res.status(403).json({ error: 'Only community owner can access reports' });
     }
 
     const Post = require('../models/postModel');
-    const postReports = await Post.getReportsByCommunity(id, limit, offset);
+    const [postReports, commentReports] = await Promise.all([
+      Post.getReportsByCommunity(id, 50, 0),
+      Post.getCommentReportsByCommunity(id, 50, 0)
+    ]);
 
-    const commentReports = await Post.getCommentReportsByCommunity(id, limit, offset);
+    const combinedReports = [...postReports, ...commentReports].sort((a, b) =>
+      new Date(b.createdAt) - new Date(a.createdAt)
+    );
 
-    const allReports = [...postReports, ...commentReports].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-
-    res.json(allReports);
+    res.json(combinedReports);
   } catch (err) {
     next(err);
   }

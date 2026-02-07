@@ -35,9 +35,8 @@ export default function CommunitySearchBar({ communities = [] }) {
 
     const timer = setTimeout(async () => {
       try {
-        const results = await communityAPI.listCommunities(4, null, null, trimmedQuery);
-
         if (activeQueryRef.current === trimmedQuery) {
+          const results = await communityAPI.listCommunities(4, 0, trimmedQuery);
           setSearchResults(results);
           setLastFetchedQuery(trimmedQuery);
           setIsSearching(false);

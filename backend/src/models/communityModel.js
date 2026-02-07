@@ -2,6 +2,13 @@ const pool = require('../config/db');
 
 const Community = {};
 
+// Supabase schema uses:
+// - community table (not communities)
+// - community_id (UUID, not integer)
+// - community_name (not name)
+// - owner_id (not created_by)
+// - community_interests joins to interest table
+
 Community.create = async (communityData) => {
   const client = await pool.connect();
   try {
@@ -9,6 +16,7 @@ Community.create = async (communityData) => {
 
     const { name, description, image, imageFilename, createdBy, interests, rules } = communityData;
 
+    // Insert into community table
     const result = await client.query(
       `INSERT INTO community (community_name, community_description, communinty_image, owner_id, community_members)
        VALUES ($1, $2, $3, $4, 1)
@@ -18,8 +26,10 @@ Community.create = async (communityData) => {
 
     const communityId = result.rows[0].community_id;
 
+    // Add interests if provided (need to find interest UUIDs from interest table)
     if (interests && interests.length > 0) {
       for (const interestName of interests) {
+        // Find or skip if interest doesn't exist
         const interestResult = await client.query(
           `SELECT interest_id FROM interest WHERE LOWER(interest_name) = LOWER($1) LIMIT 1`,
           [interestName]
@@ -36,12 +46,14 @@ Community.create = async (communityData) => {
       }
     }
 
-    if (rules && rules.length > 0) {
-      for (let i = 0; i < rules.length; i++) {
+    // Add rules if provided
+    if (rules) {
+      const rulesArray = Array.isArray(rules) ? rules : rules.split('\n').filter(r => r.trim());
+      for (let i = 0; i < rulesArray.length; i++) {
         await client.query(
           `INSERT INTO community_rules (community_id, text_content, order_index)
            VALUES ($1, $2, $3)`,
-          [communityId, rules[i].trim(), i]
+          [communityId, rulesArray[i].trim(), i]
         );
       }
     }
@@ -58,7 +70,7 @@ Community.create = async (communityData) => {
       membersCount: community.community_members,
       createdAt: community.created_at,
       interests: interests || [],
-      rules: rules || []
+      rules: Array.isArray(rules) ? rules : (rules ? rules.split('\n').filter(r => r.trim()) : [])
     };
   } catch (err) {
     await client.query('ROLLBACK');
@@ -79,6 +91,7 @@ Community.findById = async (id) => {
 
   const community = result.rows[0];
 
+  // Get interests
   const interestsResult = await pool.query(
     `SELECT i.interest_name 
      FROM community_interests ci
@@ -87,14 +100,16 @@ Community.findById = async (id) => {
     [id]
   );
 
+  community.interests = interestsResult.rows.map(row => row.interest_name);
+
+  // Get rules
   const rulesResult = await pool.query(
-    `SELECT text_content FROM community_rules WHERE community_id = $1 ORDER BY order_index, community_rule_id`,
+    `SELECT text_content FROM community_rules WHERE community_id = $1 ORDER BY order_index ASC`,
     [id]
   );
-
-  community.interests = interestsResult.rows.map(row => row.interest_name);
   community.rules = rulesResult.rows.map(row => row.text_content);
 
+  // Map to expected format
   return {
     id: community.community_id,
     name: community.community_name,
@@ -127,12 +142,13 @@ Community.findByName = async (name) => {
     [community.community_id]
   );
 
+  community.interests = interestsResult.rows.map(row => row.interest_name);
+
+  // Get rules
   const rulesResult = await pool.query(
-    `SELECT text_content FROM community_rules WHERE community_id = $1 ORDER BY order_index, community_rule_id`,
+    `SELECT text_content FROM community_rules WHERE community_id = $1 ORDER BY order_index ASC`,
     [community.community_id]
   );
-
-  community.interests = interestsResult.rows.map(row => row.interest_name);
   community.rules = rulesResult.rows.map(row => row.text_content);
 
   return {
@@ -148,40 +164,24 @@ Community.findByName = async (name) => {
   };
 };
 
-Community.getAll = async (limit = 50, beforeMembers = null, beforeId = null, search = null) => {
+Community.getAll = async (limit = 50, offset = 0, search = "") => {
   let query = `
     SELECT community_id, community_name, community_description, communinty_image, owner_id, created_at, community_members
     FROM community
   `;
-
-  const params = [];
+  let queryParams = [];
   let paramIndex = 1;
 
   if (search) {
-    query += ` WHERE community_name ILIKE $${paramIndex++}`;
-    params.push(`%${search}%`);
-
-    query += ` ORDER BY 
-      (CASE 
-        WHEN community_name ILIKE $${paramIndex} THEN 0
-        WHEN community_name ILIKE ($${paramIndex} || '%') THEN 1
-        ELSE 2
-      END) ASC,
-      community_members DESC, 
-      community_id DESC 
-      LIMIT $${paramIndex + 1}`;
-    params.push(search);
-    params.push(limit);
-  } else {
-    if (beforeMembers !== null && beforeId !== null) {
-      query += ` WHERE (community_members, community_id) < ($${paramIndex++}, $${paramIndex++})`;
-      params.push(beforeMembers, beforeId);
-    }
-    query += ` ORDER BY community_members DESC, community_id DESC LIMIT $${paramIndex++}`;
-    params.push(limit);
+    query += ` WHERE community_name ILIKE $${paramIndex} OR community_description ILIKE $${paramIndex}`;
+    queryParams.push(`%${search}%`);
+    paramIndex++;
   }
 
-  const result = await pool.query(query, params);
+  query += ` ORDER BY created_at DESC LIMIT $${paramIndex} OFFSET $${paramIndex + 1}`;
+  queryParams.push(limit, offset);
+
+  const result = await pool.query(query, queryParams);
 
   const communities = [];
   for (const row of result.rows) {
@@ -193,6 +193,12 @@ Community.getAll = async (limit = 50, beforeMembers = null, beforeId = null, sea
       [row.community_id]
     );
 
+    // Get rules
+    const rulesResult = await pool.query(
+      `SELECT text_content FROM community_rules WHERE community_id = $1 ORDER BY order_index ASC`,
+      [row.community_id]
+    );
+
     communities.push({
       id: row.community_id,
       name: row.community_name,
@@ -201,7 +207,8 @@ Community.getAll = async (limit = 50, beforeMembers = null, beforeId = null, sea
       createdBy: row.owner_id,
       membersCount: row.community_members,
       createdAt: row.created_at,
-      interests: interestsResult.rows.map(i => i.interest_name)
+      interests: interestsResult.rows.map(i => i.interest_name),
+      rules: rulesResult.rows.map(r => r.text_content)
     });
   }
 
@@ -213,16 +220,15 @@ Community.update = async (id, updates) => {
   try {
     await client.query('BEGIN');
 
-    const { name, description, image, interests, rules } = updates;
+    const { description, image, interests, rules } = updates;
 
     const result = await client.query(
       `UPDATE community SET 
-       community_name = COALESCE($1, community_name),
-       community_description = COALESCE($2, community_description),
-       communinty_image = COALESCE($3, communinty_image)
-       WHERE community_id = $4
+       community_description = COALESCE($1, community_description),
+       communinty_image = COALESCE($2, communinty_image)
+       WHERE community_id = $3
        RETURNING community_id, community_name, community_description, communinty_image, owner_id, created_at, community_members`,
-      [name || null, description || null, image || null, id]
+      [description || null, image || null, id]
     );
 
     if (result.rows.length === 0) {
@@ -230,6 +236,7 @@ Community.update = async (id, updates) => {
       return null;
     }
 
+    // Update interests if provided
     if (interests) {
       await client.query(
         `DELETE FROM community_interests WHERE community_id = $1`,
@@ -252,18 +259,22 @@ Community.update = async (id, updates) => {
       }
     }
 
-    if (rules) {
+    // Update rules if provided
+    if (rules !== undefined) {
       await client.query(
         `DELETE FROM community_rules WHERE community_id = $1`,
         [id]
       );
 
-      for (let i = 0; i < rules.length; i++) {
-        await client.query(
-          `INSERT INTO community_rules (community_id, text_content, order_index)
-           VALUES ($1, $2, $3)`,
-          [id, rules[i].trim(), i]
-        );
+      if (rules) {
+        const rulesArray = Array.isArray(rules) ? rules : rules.split('\n').filter(r => r.trim());
+        for (let i = 0; i < rulesArray.length; i++) {
+          await client.query(
+            `INSERT INTO community_rules (community_id, text_content, order_index)
+             VALUES ($1, $2, $3)`,
+            [id, rulesArray[i].trim(), i]
+          );
+        }
       }
     }
 
@@ -278,11 +289,6 @@ Community.update = async (id, updates) => {
       [id]
     );
 
-    const rulesResult = await pool.query(
-      `SELECT text_content FROM community_rules WHERE community_id = $1 ORDER BY order_index, community_rule_id`,
-      [id]
-    );
-
     return {
       id: community.community_id,
       name: community.community_name,
@@ -292,7 +298,7 @@ Community.update = async (id, updates) => {
       membersCount: community.community_members,
       createdAt: community.created_at,
       interests: interestsResult.rows.map(row => row.interest_name),
-      rules: rulesResult.rows.map(row => row.text_content)
+      rules: rules !== undefined ? (Array.isArray(rules) ? rules : (rules ? rules.split('\n').filter(r => r.trim()) : [])) : undefined
     };
   } catch (err) {
     await client.query('ROLLBACK');
@@ -303,68 +309,18 @@ Community.update = async (id, updates) => {
 };
 
 Community.delete = async (id) => {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  const result = await pool.query(
+    `DELETE FROM community WHERE community_id = $1 RETURNING community_id`,
+    [id]
+  );
 
-    // 1. Delete comment-related records (reports and votes) for all posts in the community
-    await client.query(
-      `DELETE FROM comment_reports 
-       WHERE comment_id IN (
-         SELECT comment_id FROM comment 
-         WHERE post_id IN (SELECT post_id FROM post WHERE community_id = $1)
-       )`,
-      [id]
-    );
-    await client.query(
-      `DELETE FROM comment_votes 
-       WHERE comment_id IN (
-         SELECT comment_id FROM comment 
-         WHERE post_id IN (SELECT post_id FROM post WHERE community_id = $1)
-       )`,
-      [id]
-    );
-
-    // 2. Delete comments for all posts in the community
-    await client.query(
-      `DELETE FROM comment WHERE post_id IN (SELECT post_id FROM post WHERE community_id = $1)`,
-      [id]
-    );
-
-    // 3. Delete post-related records (votes and reports) for all posts in the community
-    await client.query(
-      `DELETE FROM post_votes WHERE post_id IN (SELECT post_id FROM post WHERE community_id = $1)`,
-      [id]
-    );
-    await client.query(
-      `DELETE FROM post_reports WHERE post_id IN (SELECT post_id FROM post WHERE community_id = $1)`,
-      [id]
-    );
-
-    // 4. Delete posts in the community
-    await client.query(`DELETE FROM post WHERE community_id = $1`, [id]);
-
-    // 5. Delete community rules and interests
-    await client.query(`DELETE FROM community_rules WHERE community_id = $1`, [id]);
-    await client.query(`DELETE FROM community_interests WHERE community_id = $1`, [id]);
-
-    // 6. Delete the community itself
-    const result = await client.query(
-      `DELETE FROM community WHERE community_id = $1 RETURNING community_id`,
-      [id]
-    );
-
-    await client.query('COMMIT');
-    return result.rowCount > 0;
-  } catch (err) {
-    await client.query('ROLLBACK');
-    throw err;
-  } finally {
-    client.release();
-  }
+  return result.rowCount > 0;
 };
 
+// Note: Supabase schema doesn't have community_members table
+// Communities track member count but not individual memberships
 Community.joinMember = async (communityId, userId) => {
+  // Update community_members count
   await pool.query(
     `UPDATE community SET community_members = community_members + 1 WHERE community_id = $1`,
     [communityId]
@@ -381,10 +337,13 @@ Community.leaveMember = async (communityId, userId) => {
 };
 
 Community.isMember = async (communityId, userId) => {
+  // Without a membership table, we can't track this
+  // Return false for now
   return false;
 };
 
 Community.getMembers = async (communityId, limit = 50, offset = 0) => {
+  // Without a membership table, return empty array
   return [];
 };
 
