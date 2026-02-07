@@ -139,3 +139,33 @@
         height: 200px;
     }
 }
+
+@media (max-width: 430px) {
+    .course-card {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        margin: 0;
+    }
+
+    .card-content {
+        padding: 16px;
+    }
+
+    .card-title {
+        font-size: 1.1rem;
+    }
+
+    .card-description {
+        font-size: 0.9rem;
+    }
+
+    .card-image {
+        height: 180px;
+    }
+
+    .start-course-btn {
+        padding: 10px;
+        font-size: 0.9rem;
+    }
+}

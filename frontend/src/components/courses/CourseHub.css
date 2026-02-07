@@ -91,3 +91,25 @@
         width: 100%;
     }
 }
+
+@media (max-width: 430px) {
+    .course-hub-dashboard {
+        overflow-x: hidden;
+    }
+
+    .dashboard-header {
+        padding: 24px 12px;
+    }
+
+    .dashboard-content {
+        padding: 16px 8px;
+    }
+
+    .dashboard-title {
+        font-size: 1.75rem;
+    }
+
+    .dashboard-subtitle {
+        font-size: 0.95rem;
+    }
+}

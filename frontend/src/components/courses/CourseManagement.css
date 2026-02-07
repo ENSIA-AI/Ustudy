@@ -551,6 +551,30 @@
     }
 }
 
+@media (max-width: 430px) {
+    .section-container {
+        padding: 16px 12px;
+        overflow-x: hidden;
+    }
+
+    .courses-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 0 12px;
+        max-width: 100%;
+        width: 100%;
+        margin: 0;
+    }
+
+    .dashboard-header-centered {
+        padding: 0 8px;
+    }
+
+    .filters-section {
+        padding: 12px;
+    }
+}
+
 .input-error {
     border-color: #f87171 !important;
     box-shadow: 0 0 10px rgba(248, 113, 113, 0.2);
