@@ -215,9 +215,9 @@
 
 .courses-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-    gap: 30px;
-    padding: 0 10px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+    gap: 24px;
+    padding: 0 16px;
     box-sizing: border-box;
 }
 
@@ -537,8 +537,9 @@
 
     .courses-grid {
         grid-template-columns: 1fr;
-        gap: 16px;
-        padding: 0 5px;
+        gap: 20px;
+        padding: 0 16px;
+        max-width: 100%;
     }
 
     .form-row {
