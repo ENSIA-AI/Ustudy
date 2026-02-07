@@ -213,6 +213,10 @@ export function AuthProvider({ children }) {
       logoutAllDevices,
       updateAvatar,
       getAuthHeaders,
+      updateUser: (userData) => {
+        setUser(userData);
+        localStorage.setItem("user", JSON.stringify(userData));
+      },
       refreshAccessToken: () => refreshAccessToken(getTokens().refreshToken)
     }}>
       {children}

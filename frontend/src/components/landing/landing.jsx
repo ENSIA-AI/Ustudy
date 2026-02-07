@@ -156,40 +156,20 @@ export default function Landing() {
       console.error("Login failed", err);
       // Basic error handling - can be improved with UI feedback
       setFormErrors({ email: err.message || 'Login failed', password: err.message || 'Login failed' });
-      alert(err.message || 'Login failed. Please check your credentials.');
     }
   };
 
   const handleSignup = async (event) => {
     event.preventDefault();
-    // Get form data from signup form
-    const signupForm = event.target;
-    const nameInput = signupForm.querySelector('input[type="text"]');
-    const emailInput = signupForm.querySelector('input[type="email"]');
-    const passwordInput = signupForm.querySelector('input[type="password"]');
+    const { name, email, password } = formData;
 
-    if (!nameInput || !emailInput || !passwordInput) {
-      return;
-    }
+    setFormErrors({});
 
-    const name = nameInput.value.trim();
-    const email = emailInput.value.trim();
-    const password = passwordInput.value;
+    // Validate signup form using validateForm helper
+    const errors = validateForm(formData, true);
 
-    // Validate signup form
-    if (!name || name.length < 2) {
-      alert('Please enter a valid name (at least 2 characters)');
-      return;
-    }
-
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      alert('Please enter a valid email address');
-      return;
-    }
-
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
-    if (!password || !passwordRegex.test(password)) {
-      alert('Password must be at least 8 characters and contain at least one uppercase letter, one lowercase letter, one number, and one special character');
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
       return;
     }
 
@@ -203,19 +183,17 @@ export default function Landing() {
       await register(username, fullname, email, password, role);
 
       // Clear form
-      nameInput.value = '';
-      emailInput.value = '';
-      passwordInput.value = '';
+      setFormData({ email: '', password: '', name: '' });
+      setFormErrors({});
 
       // Navigate to a protected route after signup
       navigate('/forums');
     } catch (err) {
       console.error("Signup failed", err);
-      // alert(err.message || 'Signup failed. Please try again.');
       if (err.message === 'Email already exists') {
-        setFormErrors(prev => ({ ...prev, email: 'Email already exists' }));
+        setFormErrors({ email: 'Email already exists' });
       } else {
-        alert(err.message || 'Signup failed. Please try again.');
+        setFormErrors({ general: err.message || 'Signup failed. Please try again.' });
       }
     }
   };
@@ -298,7 +276,7 @@ export default function Landing() {
   const [formErrors, setFormErrors] = useState({});
   const [formData, setFormData] = useState({ email: '', password: '', name: '' });
 
-  const validateForm = (data) => {
+  const validateForm = (data, isSignup = false) => {
     const errors = {};
 
     if (data.name && data.name.trim().length < 2) {
@@ -306,7 +284,6 @@ export default function Landing() {
     }
 
     if (!data.email) {
-      4
       errors.email = 'Email is required';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
       errors.email = 'Please enter a valid email address';
@@ -314,7 +291,7 @@ export default function Landing() {
 
     if (!data.password) {
       errors.password = 'Password is required';
-    } else {
+    } else if (isSignup) {
       const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
       if (!passwordRegex.test(data.password)) {
         errors.password = 'Password must be at least 8 chars with uppercase, lowercase, number and special char';
@@ -333,7 +310,7 @@ export default function Landing() {
 
   const handleFormSubmit = (e) => {
     e.preventDefault();
-    const errors = validateForm(formData);
+    const errors = validateForm(formData, false); // false for login
     if (Object.keys(errors).length === 0) {
       handleLogin(e);
     } else {
@@ -599,10 +576,13 @@ export default function Landing() {
                   <input
                     type="text"
                     placeholder="Enter your full name"
-                    className="form-input"
+                    className={`form-input ${formErrors.name ? 'error' : ''}`}
                     required
                     minLength={2}
+                    value={formData.name}
+                    onChange={(e) => handleInputChange('name', e.target.value)}
                   />
+                  {formErrors.name && <span className="error-message">{formErrors.name}</span>}
                 </div>
                 <div className="form-field-wrapper">
                   <label className="form-field-label">Email Address</label>
@@ -611,6 +591,8 @@ export default function Landing() {
                     placeholder="Enter your email"
                     className={`form-input ${formErrors.email ? 'error' : ''}`}
                     required
+                    value={formData.email}
+                    onChange={(e) => handleInputChange('email', e.target.value)}
                   />
                   {formErrors.email && <span className="error-message">{formErrors.email}</span>}
                 </div>
@@ -621,14 +603,16 @@ export default function Landing() {
                 <input
                   type="password"
                   placeholder="Create a strong password"
-                  className={`form-input-full ${formErrors.password && !formData.password ? 'error' : ''}`}
+                  className={`form-input-full ${formErrors.password ? 'error' : ''}`}
                   required
+                  value={formData.password}
                   onChange={(e) => handleInputChange('password', e.target.value)}
                 />
                 <p className="password-hint">
                   Min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special char
                 </p>
                 {formErrors.password && <span className="error-message">{formErrors.password}</span>}
+                {formErrors.general && <span className="error-message">{formErrors.general}</span>}
               </div>
 
               <div className="form-group">

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import './ProfilePage.css';
@@ -15,10 +15,11 @@ const initialPreferences = {
 
 export default function ProfilePage() {
   const navigate = useNavigate();
-  const { user, logout, updateAvatar } = useAuth();
+  const { user, logout, updateUser } = useAuth();
   const [activeTab, setActiveTab] = useState('profile');
   const [preferences, setPreferences] = useState(initialPreferences);
   const [isEditing, setIsEditing] = useState(false);
+  const [saveStatus, setSaveStatus] = useState(null); // { type: 'success' | 'error', message: string }
   const [profileData, setProfileData] = useState({
     fullName: user?.fullname || user?.name || '',
     email: user?.email || '',
@@ -27,8 +28,27 @@ export default function ProfilePage() {
     country: user?.country || '',
     userType: user?.userType || user?.USER_TYPE || 'Student',
     bio: user?.bio || '',
-    avatar: user?.avatar || ''
+    avatar: user?.avatar || '',
+    avatarFile: null
   });
+
+  // Synchronize profileData when user object changes (e.g., after login/loading)
+  useEffect(() => {
+    if (user) {
+      setProfileData(prev => ({
+        ...prev,
+        fullName: user.fullname || user.name || '',
+        email: user.email || '',
+        phone: user.phone || '',
+        location: user.location || '',
+        country: user.country || '',
+        userType: user.userType || user.USER_TYPE || 'Student',
+        bio: user.bio || '',
+        avatar: user.avatar || ''
+      }));
+    }
+  }, [user]);
+
   const [profileErrors, setProfileErrors] = useState({});
 
   const togglePreference = (key) => {
@@ -39,10 +59,8 @@ export default function ProfilePage() {
   };
 
   const handleLogout = () => {
-    if (window.confirm('Are you sure you want to log out?')) {
-      logout();
-      navigate('/');
-    }
+    logout();
+    navigate('/');
   };
 
   const validateProfile = () => {
@@ -58,10 +76,10 @@ export default function ProfilePage() {
     if (profileData.phone && !/^[\d\s\-+()]+$/.test(profileData.phone)) {
       errors.phone = 'Please enter a valid phone number';
     }
-    if (!profileData.location || profileData.location.trim().length < 2) {
+    if (profileData.location && profileData.location.trim().length < 2) {
       errors.location = 'Location must be at least 2 characters';
     }
-    if (!profileData.country || profileData.country.trim().length < 2) {
+    if (profileData.country && profileData.country.trim().length < 2) {
       errors.country = 'Country must be at least 2 characters';
     }
     return errors;
@@ -79,15 +97,62 @@ export default function ProfilePage() {
     setProfileErrors({});
   };
 
-  const handleSaveProfile = () => {
+  const handleSaveProfile = async () => {
     const profileErrs = validateProfile();
     if (Object.keys(profileErrs).length > 0) {
       setProfileErrors(profileErrs);
       return;
     }
-    setIsEditing(false);
-    setProfileErrors({});
-    alert('Profile updated successfully!');
+
+    try {
+      setSaveStatus(null);
+      const formData = new FormData();
+      formData.append('fullname', profileData.fullName);
+      formData.append('phone', profileData.phone);
+      formData.append('location', profileData.location);
+      formData.append('country', profileData.country);
+      formData.append('bio', profileData.bio);
+
+      // Add avatar file if it exists
+      if (profileData.avatarFile) {
+        formData.append('avatar', profileData.avatarFile);
+      }
+
+      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3000/api'}/users/profile`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('accessToken')}`
+        },
+        body: formData
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to update profile');
+      }
+
+      const data = await response.json();
+
+      // Update local state and global context
+      if (data.user) {
+        updateUser(data.user);
+      }
+
+      setProfileData(prev => ({
+        ...prev,
+        avatarFile: null
+      }));
+
+      setIsEditing(false);
+      setProfileErrors({});
+      setSaveStatus({ type: 'success', message: 'Profile updated successfully!' });
+
+      // Clear success message after 3 seconds
+      setTimeout(() => setSaveStatus(null), 3000);
+    } catch (err) {
+      console.error('Failed to update profile:', err);
+      setSaveStatus({ type: 'error', message: err.message || 'Failed to update profile' });
+    }
   };
 
   const handleProfileChange = (field, value) => {
@@ -122,18 +187,13 @@ export default function ProfilePage() {
               onChange={(e) => {
                 const file = e.target.files[0];
                 if (file) {
-                  const reader = new FileReader();
-                  reader.onloadend = async () => {
-                    try {
-                      const newAvatar = reader.result;
-                      await updateAvatar(newAvatar);
-                      setProfileData(prev => ({ ...prev, avatar: newAvatar }));
-                    } catch (err) {
-                      console.error("Failed to update avatar", err);
-                      alert("Failed to update profile picture");
-                    }
-                  };
-                  reader.readAsDataURL(file);
+                  // Create a preview URL for the image
+                  const previewUrl = URL.createObjectURL(file);
+                  setProfileData(prev => ({
+                    ...prev,
+                    avatar: previewUrl,
+                    avatarFile: file // Store the file for upload
+                  }));
                 }
               }}
             />
@@ -143,6 +203,11 @@ export default function ProfilePage() {
           </div>
 
           <div className="action-buttons">
+            {saveStatus && (
+              <div className={`save-status ${saveStatus.type}`}>
+                {saveStatus.message}
+              </div>
+            )}
             {isEditing ? (
               <>
                 <button className="btn ghost" type="button" onClick={handleSaveProfile}>
@@ -230,9 +295,9 @@ export default function ProfilePage() {
               <input
                 id="userType"
                 value={profileData.userType}
-                onChange={(e) => handleProfileChange('userType', e.target.value)}
-                readOnly={!isEditing}
+                readOnly={true}
                 className="profile-input"
+                style={{ cursor: 'not-allowed', opacity: 0.7 }}
               />
             </div>
             <div className="form-field">

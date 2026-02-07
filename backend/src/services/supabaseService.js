@@ -4,8 +4,14 @@ const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_KEY;
 const SUPABASE_BUCKET = process.env.SUPABASE_BUCKET || 'uploads';
 
+console.log('Supabase Config Check:', {
+    hasUrl: !!SUPABASE_URL,
+    hasKey: !!SUPABASE_KEY,
+    bucket: SUPABASE_BUCKET
+});
+
 if (!SUPABASE_URL || !SUPABASE_KEY) {
-    console.warn('Supabase credentials missing in .env');
+    console.warn('CRITICAL: Supabase credentials missing in process.env');
 }
 
 const supabase = (SUPABASE_URL && SUPABASE_KEY)
@@ -100,4 +106,3 @@ module.exports = {
     getDefaultUrl,
     moderateImage
 };
-

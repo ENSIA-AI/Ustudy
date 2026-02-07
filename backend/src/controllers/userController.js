@@ -31,13 +31,17 @@ exports.updateProfile = async (req, res, next) => {
     try {
         const userId = req.user.id;
         const {
-            fullname, phone, bio, location, country, avatar,
+            fullname, phone, bio, location, country,
             university, major, graduation_year
         } = req.body;
 
-        const finalAvatar = avatar || supabaseService.getDefaultUrl('pfp');
-
         await client.query('BEGIN');
+
+        // Handle avatar upload if file is provided
+        let avatarUrl = undefined;
+        if (req.file) {
+            avatarUrl = await supabaseService.uploadFile(req.file);
+        }
 
         // Update users table
         const updateUserQuery = `
@@ -51,7 +55,7 @@ exports.updateProfile = async (req, res, next) => {
       WHERE id = $1
       RETURNING *
     `;
-        const userValues = [userId, fullname, phone, bio, location, country, finalAvatar];
+        const userValues = [userId, fullname, phone, bio, location, country, avatarUrl];
         await client.query(updateUserQuery, userValues);
 
         // Update academic table
