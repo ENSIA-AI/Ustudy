@@ -84,15 +84,15 @@ function Catalogue({ onEnroll }) {
                 setActiveTab={setActiveTab}
             />
 
-            <div className="courses-grid">
-                {filteredCourses.length === 0 ? (
-                    <div className="empty-state-container">
-                        <div className="empty-state-icon">🔍</div>
-                        <h3>No courses found</h3>
-                        <p>Try adjusting your search or filters.</p>
-                    </div>
-                ) : (
-                    filteredCourses.map(course => (
+            {filteredCourses.length === 0 ? (
+                <div className="empty-state-container">
+                    <div className="empty-state-icon">🔍</div>
+                    <h3>No courses found</h3>
+                    <p>Try adjusting your search or filters to find what you're looking for.</p>
+                </div>
+            ) : (
+                <div className="courses-grid">
+                    {filteredCourses.map(course => (
                         <div key={course.course_id} className="course-card-wrapper" onClick={() => setSelectedCourse(course)}>
                             <div className="course-card grid-variant">
                                 <div className="card-image">
@@ -100,7 +100,7 @@ function Catalogue({ onEnroll }) {
                                 </div>
                                 <div className="card-content">
                                     <h3 className="card-title">{course.title}</h3>
-                                    <p className="card-instructor">By {course.instructor_name || 'Instructor'}</p>
+                                    <p className="card-instructor">By {course.instructor || 'Instructor'}</p>
                                     <p className="card-description">{course.description}</p>
                                     <div className="card-footer">
                                         <button
@@ -110,15 +110,15 @@ function Catalogue({ onEnroll }) {
                                                 handleEnroll(course.course_id);
                                             }}
                                         >
-                                            Enroll Free
+                                            Enroll Now
                                         </button>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    ))
-                )}
-            </div>
+                    ))}
+                </div>
+            )}
 
             {selectedCourse && (
                 <CourseDetailModal

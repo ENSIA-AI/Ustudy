@@ -37,13 +37,13 @@ exports.updateProfile = async (req, res, next) => {
 
         await client.query('BEGIN');
 
-        // Handle avatar upload if file is provided
+
         let avatarUrl = undefined;
         if (req.file) {
             avatarUrl = await supabaseService.uploadFile(req.file);
         }
 
-        // Update users table
+
         const updateUserQuery = `
       UPDATE users 
       SET fullname = Coalesce($2, fullname),
@@ -58,9 +58,7 @@ exports.updateProfile = async (req, res, next) => {
         const userValues = [userId, fullname, phone, bio, location, country, avatarUrl];
         await client.query(updateUserQuery, userValues);
 
-        // Update academic table
-        // Note: academic record should exist because of referencing constraints, 
-        // but we use UPDATE to be safe.
+
         const updateAcademicQuery = `
       UPDATE academic
       SET university = Coalesce($2, university),
@@ -74,7 +72,7 @@ exports.updateProfile = async (req, res, next) => {
 
         await client.query('COMMIT');
 
-        // Fetch updated profile to return
+
         const query = `
       SELECT 
         u.id, u.name, u.fullname, u.email, u.phone, u.bio, u.location, u.country, u.avatar, u.rating, u."USER_TYPE",

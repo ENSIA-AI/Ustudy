@@ -1,3 +1,4 @@
+import './ConfirmationModal.css';
 
 export default function ConfirmationModal({
   title,
@@ -8,7 +9,6 @@ export default function ConfirmationModal({
   onCancel,
   isDanger = true
 }) {
-
   const handleOverlayClick = (e) => {
     if (e.target === e.currentTarget) {
       onCancel();
@@ -19,6 +19,9 @@ export default function ConfirmationModal({
     <div className="confirmation-modal-overlay" onClick={handleOverlayClick}>
       <div className="confirmation-modal">
         <div className="confirmation-modal__header">
+          <div className={`confirmation-modal__icon-container ${isDanger ? 'danger' : 'info'}`}>
+            <span className="confirmation-modal__icon">{isDanger ? '!' : 'i'}</span>
+          </div>
           <h2 className="confirmation-modal__title">{title}</h2>
         </div>
         <div className="confirmation-modal__body">

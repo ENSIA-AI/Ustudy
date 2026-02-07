@@ -82,12 +82,6 @@ const SearchFilters = ({
                 >
                     <span className="pill-icon">📈</span> New
                 </button>
-                <button
-                    className={`filter-pill pill-free ${activeTab === 'Free' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('Free')}
-                >
-                    Free Courses
-                </button>
             </div>
         </div>
     );

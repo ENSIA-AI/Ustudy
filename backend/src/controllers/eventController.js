@@ -29,7 +29,7 @@ exports.createEvent = async (req, res, next) => {
             interest_id
         } = req.body;
 
-        // Basic validation
+
         if (!event_title || !description || !date || !time || !location || !orgnizer_name) {
             return res.status(400).json({ error: 'Missing required fields' });
         }
@@ -43,12 +43,8 @@ exports.createEvent = async (req, res, next) => {
       RETURNING *
     `;
 
-        // Note: 'categorie' is an ENUM type in DB, skipping it in insert if not provided 
-        // to let it use default or if provided ensure it matches enum. 
-        // For simplicity, I'm omitting it from the direct insert list above to rely on default 
-        // unless strictly required. However, if the user sends it, we should include it.
-        // Let's refine the query to include 'categorie' if possible, but safely.
-        // Given usage of 'select categorie' as default, let's try to insert it if provided.
+
+
 
         let insertQuery = `
       INSERT INTO events (

@@ -94,13 +94,13 @@ exports.register = async (req, res, next) => {
     const defaultAvatar = null;
     const userRole = role === 'instructor' ? 'instructor' : 'student';
 
-    // 1. Insert into academic first to satisfy FK constraint fk_users_academic
+
     const academicResult = await client.query(
       `INSERT INTO academic DEFAULT VALUES RETURNING id`
     );
     const userId = academicResult.rows[0].id;
 
-    // 2. Insert into users using the same ID
+
     const result = await client.query(
       `
       INSERT INTO users (id, name, fullname, email, password, avatar, "USER_TYPE")
@@ -114,7 +114,7 @@ exports.register = async (req, res, next) => {
     const accessToken = signAccessToken(user);
     const refreshToken = signRefreshToken(user);
 
-    // Schema: id, user_id, token, created_at
+
     await client.query(
       `INSERT INTO refresh_tokens (user_id, token) 
        VALUES ($1, $2)`,
@@ -209,7 +209,7 @@ exports.refreshToken = async (req, res) => {
 
     const storedToken = storedTokenResult.rows[0];
 
-    // Remove old token (basic rotation: replace used token)
+
     await client.query(
       'DELETE FROM refresh_tokens WHERE id = $1',
       [storedToken.id]

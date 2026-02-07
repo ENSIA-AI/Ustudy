@@ -32,20 +32,22 @@ function ManageCourses() {
     const [courseToDelete, setCourseToDelete] = useState(null);
     const [selectedCourse, setSelectedCourse] = useState(null);
     const [isFormVisible, setIsFormVisible] = useState(false);
+    const [isEditing, setIsEditing] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     useEffect(() => {
         loadCourses();
     }, []);
 
-    async function loadCourses() {
+    async function loadCourses(showLoading = true) {
         try {
-            setLoading(true);
+            if (showLoading) setLoading(true);
             const data = await coursesAPI.getInstructorCourses();
             setCourses(data);
         } catch (err) {
             setError(err.message);
         } finally {
-            setLoading(false);
+            if (showLoading) setLoading(false);
         }
     }
 
@@ -132,7 +134,7 @@ function ManageCourses() {
         validateField(name, value);
     }
 
-    async function handleCreate(e) {
+    async function handleSubmit(e) {
         e.preventDefault();
 
         const errors = {};
@@ -181,7 +183,13 @@ function ManageCourses() {
         }
 
         try {
-            await coursesAPI.createCourse(formData);
+            setIsSubmitting(true);
+            if (isEditing && formData.course_id) {
+                await coursesAPI.updateCourse(formData.course_id, formData);
+            } else {
+                await coursesAPI.createCourse(formData);
+            }
+
             setFormData({
                 title: '',
                 description: '',
@@ -194,18 +202,21 @@ function ManageCourses() {
             });
             setFormErrors({});
             setIsFormVisible(false);
-            loadCourses();
+            setIsEditing(false);
+            loadCourses(false);
         } catch (err) {
             setError(err.message);
+        } finally {
+            setIsSubmitting(false);
         }
     }
 
-    async function handleDeleteConfirm() {
-        if (!courseToDelete) return;
+    async function handleDeleteConfirm(courseId) {
+        if (!courseId) return;
         try {
-            await coursesAPI.deleteCourse(courseToDelete);
+            await coursesAPI.deleteCourse(courseId);
             setCourseToDelete(null);
-            loadCourses();
+            loadCourses(false);
         } catch (err) {
             setError(err.message);
         }
@@ -225,7 +236,22 @@ function ManageCourses() {
                 <div className="header-actions-centered">
                     <button
                         className="create-btn-large"
-                        onClick={() => setIsFormVisible(!isFormVisible)}
+                        onClick={() => {
+                            if (isFormVisible) {
+                                setFormData({
+                                    title: '',
+                                    description: '',
+                                    category: 'Development',
+                                    difficulty: 'Beginner',
+                                    duration: '',
+                                    lessons: '',
+                                    thumbnail: '',
+                                    content_url: ''
+                                });
+                                setIsEditing(false);
+                            }
+                            setIsFormVisible(!isFormVisible);
+                        }}
                     >
                         {isFormVisible ? 'Cancel' : '+ Add New Course'}
                     </button>
@@ -250,8 +276,8 @@ function ManageCourses() {
             </div>
 
             {isFormVisible && (
-                <form onSubmit={handleCreate} className="course-form-panel">
-                    <h3 className="form-title">Create New Course</h3>
+                <form onSubmit={handleSubmit} className="course-form">
+                    <h3 className="form-title">{isEditing ? 'Edit Course' : 'Create New Course'}</h3>
 
                     <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
                         <div className="form-group">
@@ -287,7 +313,7 @@ function ManageCourses() {
                         </div>
 
                         <div className="form-group">
-                            <label className="form-label">Difficulty</label>
+                            <label className="form-label">Difficulty Level</label>
                             <select
                                 name="difficulty"
                                 value={formData.difficulty}
@@ -301,11 +327,11 @@ function ManageCourses() {
                         </div>
 
                         <div className="form-group">
-                            <label className="form-label">Duration</label>
+                            <label className="form-label">Estimated Duration</label>
                             <input
                                 type="text"
                                 name="duration"
-                                placeholder="e.g. 10h 30m"
+                                placeholder="e.g. 10 hours 30 mins"
                                 value={formData.duration}
                                 onChange={handleInputChange}
                                 className={`form-input ${formErrors.duration ? 'input-error' : ''}`}
@@ -317,7 +343,7 @@ function ManageCourses() {
                         </div>
 
                         <div className="form-group">
-                            <label className="form-label">Lessons Count</label>
+                            <label className="form-label">Total Lessons</label>
                             <input
                                 type="number"
                                 name="lessons"
@@ -346,11 +372,11 @@ function ManageCourses() {
                     </div>
 
                     <div className="form-group">
-                        <label className="form-label">Content Link (Google Drive, etc)</label>
+                        <label className="form-label">Course Content Link (External)</label>
                         <input
                             type="text"
                             name="content_url"
-                            placeholder="https://drive.google.com/..."
+                            placeholder="e.g. https://drive.google.com/share-link"
                             value={formData.content_url}
                             onChange={handleInputChange}
                             className={`form-input ${formErrors.content_url ? 'input-error' : ''}`}
@@ -374,8 +400,13 @@ function ManageCourses() {
                         {formErrors.description && <span className="error-text">{formErrors.description}</span>}
                     </div>
 
-                    <button type="submit" className="submit-btn" style={{ width: '100%' }}>
-                        Publish Course
+                    <button
+                        type="submit"
+                        className={`submit-btn ${isSubmitting ? 'submitting' : ''}`}
+                        disabled={isSubmitting}
+                        style={{ width: '100%' }}
+                    >
+                        {isSubmitting ? 'Processing...' : (isEditing ? 'Save Changes' : 'Create Course')}
                     </button>
 
                 </form>
@@ -432,9 +463,32 @@ function ManageCourses() {
                                         <span className="stat-badge">👥 {course.student_count || 0} Students</span>
                                     </div>
                                     <p className="card-description">{course.description}</p>
-                                    <div className="card-footer">
-                                        <button className="card-btn details-btn">
-                                            Manage Course
+                                    <div className="card-footer" style={{ display: 'flex', gap: '8px' }}>
+                                        <button
+                                            className="card-btn edit-btn"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                setFormData({
+                                                    ...course,
+                                                    category: course.category || 'Development',
+                                                    difficulty: course.difficulty || 'Beginner',
+                                                    content_url: course.content_url || ''
+                                                });
+                                                setIsEditing(true);
+                                                setIsFormVisible(true);
+                                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                                            }}
+                                        >
+                                            Edit
+                                        </button>
+                                        <button
+                                            className="card-btn delete-btn"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                setCourseToDelete(course);
+                                            }}
+                                        >
+                                            Delete
                                         </button>
                                     </div>
                                 </div>
@@ -447,9 +501,10 @@ function ManageCourses() {
             {courseToDelete && (
                 <ConfirmationModal
                     title="Delete Course"
-                    message="Are you sure you want to delete this course? This action cannot be undone and all enrollments will be lost."
-                    onConfirm={handleDeleteConfirm}
+                    message={`Are you sure you want to delete "${courseToDelete.title}"? This action is IRREVERSIBLE and will remove all student enrollments.`}
+                    onConfirm={() => handleDeleteConfirm(courseToDelete.course_id)}
                     onCancel={() => setCourseToDelete(null)}
+                    confirmLabel="Delete Permanently"
                     isDanger={true}
                 />
             )}
