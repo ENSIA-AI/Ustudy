@@ -43,11 +43,13 @@
 
 .courses-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
     gap: 30px;
     max-width: 1200px;
-    width: 95%;
+    width: 100%;
     margin-top: 20px;
+    padding: 0 10px;
+    box-sizing: border-box;
 }
 
 .course-catalog-container .empty-state-container {
@@ -113,7 +115,9 @@
 
     .courses-grid {
         grid-template-columns: 1fr;
-        gap: 20px;
+        gap: 16px;
+        width: 100%;
+        padding: 0 5px;
     }
 
     .course-catalog-container .empty-state-container {

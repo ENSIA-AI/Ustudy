@@ -215,8 +215,10 @@
 
 .courses-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
     gap: 30px;
+    padding: 0 10px;
+    box-sizing: border-box;
 }
 
 .course-card-wrapper {
@@ -535,6 +537,8 @@
 
     .courses-grid {
         grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 0 5px;
     }
 
     .form-row {
